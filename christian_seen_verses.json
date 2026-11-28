@@ -75,7 +75,8 @@
     "EXODUS 3:2",
     "MATTHEW 11:28",
     "1 KINGS 18:38-39",
-    "PSALM 119:105"
+    "PSALM 119:105",
+    "JAMES 1:19"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -154,7 +155,8 @@
     "thebushburnedwithfireyetthebushwasnotconsumed",
     "cometomeallyouwhoarewearyandiwillgiveyourest",
     "thenthefireofthelordfellandconsumedthesacrificethelordisgod",
-    "yourfeetwillstanduponlivinghistorywhereancientstonesstillechogodsunshakeabletruth"
+    "yourfeetwillstanduponlivinghistorywhereancientstonesstillechogodsunshakeabletruth",
+    "bequicktolistenslowtospeakandslowtobecomeangry"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -252,9 +254,18 @@
     "mystery_the_burning_bush_of_horeb",
     "matthew_11_28_come_unto_me_rest",
     "mystery_mount_carmel_fire_from_heaven",
-    "biblical_archaeology_jerusalem_stones"
+    "biblical_archaeology_jerusalem_stones",
+    "james_1_19_quick_to_listen_slow_to_speak"
   ],
   "records": [
+    {
+      "verse": "JAMES 1:19",
+      "headline": "Be quick to listen, slow to speak, and slow to become angry",
+      "topic_id": "james_1_19_quick_to_listen_slow_to_speak",
+      "category": "wisdom",
+      "timestamp": "2026-11-28 18:43:13",
+      "fb_video_id": "1182348121413333"
+    },
     {
       "verse": "PSALM 119:105",
       "headline": "Your feet will stand upon living history where ancient stones still echo God's unshakeable truth",
