@@ -76,7 +76,8 @@
     "MATTHEW 11:28",
     "1 KINGS 18:38-39",
     "PSALM 119:105",
-    "JAMES 1:19"
+    "JAMES 1:19",
+    "PROVERBS 4:23"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -156,7 +157,8 @@
     "cometomeallyouwhoarewearyandiwillgiveyourest",
     "thenthefireofthelordfellandconsumedthesacrificethelordisgod",
     "yourfeetwillstanduponlivinghistorywhereancientstonesstillechogodsunshakeabletruth",
-    "bequicktolistenslowtospeakandslowtobecomeangry"
+    "bequicktolistenslowtospeakandslowtobecomeangry",
+    "aboveallelseguardyourheartforeverythingyoudoflowsfromit"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -255,9 +257,18 @@
     "matthew_11_28_come_unto_me_rest",
     "mystery_mount_carmel_fire_from_heaven",
     "biblical_archaeology_jerusalem_stones",
-    "james_1_19_quick_to_listen_slow_to_speak"
+    "james_1_19_quick_to_listen_slow_to_speak",
+    "proverbs_4_23_guard_your_heart"
   ],
   "records": [
+    {
+      "verse": "PROVERBS 4:23",
+      "headline": "Above all else, guard your heart, for everything you do flows from it",
+      "topic_id": "proverbs_4_23_guard_your_heart",
+      "category": "wisdom",
+      "timestamp": "2026-11-29 00:15:43",
+      "fb_video_id": "1157302270366974"
+    },
     {
       "verse": "JAMES 1:19",
       "headline": "Be quick to listen, slow to speak, and slow to become angry",
