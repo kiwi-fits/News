@@ -79,7 +79,8 @@
     "JAMES 1:19",
     "PROVERBS 4:23",
     "MATTHEW 28:6",
-    "ISAIAH 43:2"
+    "ISAIAH 43:2",
+    "JOHN 14:27"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -162,7 +163,8 @@
     "bequicktolistenslowtospeakandslowtobecomeangry",
     "aboveallelseguardyourheartforeverythingyoudoflowsfromit",
     "heisnotherehehasrisenjustashesaid",
-    "whenyoupassthroughthewatersiwillbewithyou"
+    "whenyoupassthroughthewatersiwillbewithyou",
+    "peaceileavewithyoumypeaceigivetoyounotastheworldgives"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -264,9 +266,18 @@
     "james_1_19_quick_to_listen_slow_to_speak",
     "proverbs_4_23_guard_your_heart",
     "mystery_empty_tomb_garden_tomb",
-    "isaiah_43_2_when_you_pass_through_the_waters"
+    "isaiah_43_2_when_you_pass_through_the_waters",
+    "prayer_john_14_27_peace_i_leave_with_you"
   ],
   "records": [
+    {
+      "verse": "JOHN 14:27",
+      "headline": "Peace I leave with you; My peace I give to you, not as the world gives",
+      "topic_id": "prayer_john_14_27_peace_i_leave_with_you",
+      "category": "prayer",
+      "timestamp": "2026-11-29 23:01:09",
+      "fb_video_id": "29239331395734753"
+    },
     {
       "verse": "ISAIAH 43:2",
       "headline": "When you pass through the waters, I will be with you",
