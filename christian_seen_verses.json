@@ -77,7 +77,8 @@
     "1 KINGS 18:38-39",
     "PSALM 119:105",
     "JAMES 1:19",
-    "PROVERBS 4:23"
+    "PROVERBS 4:23",
+    "MATTHEW 28:6"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -158,7 +159,8 @@
     "thenthefireofthelordfellandconsumedthesacrificethelordisgod",
     "yourfeetwillstanduponlivinghistorywhereancientstonesstillechogodsunshakeabletruth",
     "bequicktolistenslowtospeakandslowtobecomeangry",
-    "aboveallelseguardyourheartforeverythingyoudoflowsfromit"
+    "aboveallelseguardyourheartforeverythingyoudoflowsfromit",
+    "heisnotherehehasrisenjustashesaid"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -258,9 +260,18 @@
     "mystery_mount_carmel_fire_from_heaven",
     "biblical_archaeology_jerusalem_stones",
     "james_1_19_quick_to_listen_slow_to_speak",
-    "proverbs_4_23_guard_your_heart"
+    "proverbs_4_23_guard_your_heart",
+    "mystery_empty_tomb_garden_tomb"
   ],
   "records": [
+    {
+      "verse": "MATTHEW 28:6",
+      "headline": "He is not here; He has risen, just as He said!",
+      "topic_id": "mystery_empty_tomb_garden_tomb",
+      "category": "mystery",
+      "timestamp": "2026-11-29 07:43:11",
+      "fb_video_id": "1095731533496380"
+    },
     {
       "verse": "PROVERBS 4:23",
       "headline": "Above all else, guard your heart, for everything you do flows from it",
