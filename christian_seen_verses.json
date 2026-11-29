@@ -78,7 +78,8 @@
     "PSALM 119:105",
     "JAMES 1:19",
     "PROVERBS 4:23",
-    "MATTHEW 28:6"
+    "MATTHEW 28:6",
+    "ISAIAH 43:2"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -160,7 +161,8 @@
     "yourfeetwillstanduponlivinghistorywhereancientstonesstillechogodsunshakeabletruth",
     "bequicktolistenslowtospeakandslowtobecomeangry",
     "aboveallelseguardyourheartforeverythingyoudoflowsfromit",
-    "heisnotherehehasrisenjustashesaid"
+    "heisnotherehehasrisenjustashesaid",
+    "whenyoupassthroughthewatersiwillbewithyou"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -261,9 +263,18 @@
     "biblical_archaeology_jerusalem_stones",
     "james_1_19_quick_to_listen_slow_to_speak",
     "proverbs_4_23_guard_your_heart",
-    "mystery_empty_tomb_garden_tomb"
+    "mystery_empty_tomb_garden_tomb",
+    "isaiah_43_2_when_you_pass_through_the_waters"
   ],
   "records": [
+    {
+      "verse": "ISAIAH 43:2",
+      "headline": "When you pass through the waters, I will be with you",
+      "topic_id": "isaiah_43_2_when_you_pass_through_the_waters",
+      "category": "promise",
+      "timestamp": "2026-11-29 16:48:21",
+      "fb_video_id": "2930497183980562"
+    },
     {
       "verse": "MATTHEW 28:6",
       "headline": "He is not here; He has risen, just as He said!",
