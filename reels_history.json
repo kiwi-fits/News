@@ -433,26 +433,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/992869256774783/",
     "youtube_video_id": "CbixACoKgnw",
     "youtube_url": "https://www.youtube.com/shorts/CbixACoKgnw"
-  },
-  {
-    "id": "reel_1795769982",
-    "headline": "ஒரு தங்கம் வாங்கினால் இன்னொரு தங்கம் இலவசம்னு சொன்னா யார் தான் நம்ப மாட்டாங்க?",
-    "voice_script": "மகிழ்ச்சியா இருக்கணும்னு நெனைக்கிறப்போலாம் நமக்கு எப்போவும் எதையாவது தொலைச்ச மாதிரி ஒரு பயம் இருக்கா? ஒரு ஞானி சொன்னாரு, நம்ம கையை இறுக மூடிக்கிட்டு எதையோ பிடிச்சுக்க பாக்கறோம், ஆனா கையைத் திறந்தா பாருங்க, காத்தே நமக்குத்தான் சொந்தம்! எதை விட்டுக் குடுக்க தயாரா இருக்கமோ, அதுவே நம்மள தேடி வரும். வாழ்க்கையும் அப்படித்தான்.",
-    "question": "உங்க வாழ்க்கையில நீங்க விட்டுக் கொடுத்ததுல எது ரொம்ப பெருசுனு நெனைக்கிறீங்க?",
-    "caption": "✨ ஒரு நிமிட ஞானக் கதை\n\n📌 ஒரு தங்கம் வாங்கினால் இன்னொரு தங்கம் இலவசம்னு சொன்னா யார் தான் நம்ப மாட்டாங்க?\n\n🔔 பயனுள்ள சுவாரசியமான தகவல்களை உடனுக்குடன் அறிய எமது பக்கத்தை Follow செய்யுங்கள்! 👍\n\n#TamilStories #Motivation #ZenStory #வாழ்க்கைத்_தத்துவம் #Wisdom #Reels",
-    "video_file": "reel_1795769981.mp4",
-    "video_path": "/Users/vinith/Desktop/tamil-ai-news-reels-bot/generated/reel_1795769981.mp4",
-    "voice_file": "voice_1795769945.mp3",
-    "visual_file": [
-      "evergreen_visual_1795769950_0.jpg",
-      "evergreen_visual_1795769958_1.jpg"
-    ],
-    "media_type": "2_scenes",
-    "duration": 23.208,
-    "article_link": null,
-    "source": "✨ ஞானச் சிறுகதை",
-    "timestamp": "2026-11-27 14:29:42",
-    "status": "FB Error: ('Connection aborted.', ConnectionResetError(54, 'Connection reset by peer'))",
-    "youtube_error": "YouTube upload exception: ('Connection aborted.', ConnectionResetError(54, 'Connection reset by peer'))"
   }
 ]
