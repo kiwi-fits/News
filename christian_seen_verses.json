@@ -80,7 +80,8 @@
     "PROVERBS 4:23",
     "MATTHEW 28:6",
     "ISAIAH 43:2",
-    "JOHN 14:27"
+    "JOHN 14:27",
+    "LUKE 19:9-10"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -164,7 +165,8 @@
     "aboveallelseguardyourheartforeverythingyoudoflowsfromit",
     "heisnotherehehasrisenjustashesaid",
     "whenyoupassthroughthewatersiwillbewithyou",
-    "peaceileavewithyoumypeaceigivetoyounotastheworldgives"
+    "peaceileavewithyoumypeaceigivetoyounotastheworldgives",
+    "todaysalvationhascometothishouseforthesonofmancametosave"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -267,9 +269,18 @@
     "proverbs_4_23_guard_your_heart",
     "mystery_empty_tomb_garden_tomb",
     "isaiah_43_2_when_you_pass_through_the_waters",
-    "prayer_john_14_27_peace_i_leave_with_you"
+    "prayer_john_14_27_peace_i_leave_with_you",
+    "story_zacchaeus_come_down_salvation"
   ],
   "records": [
+    {
+      "verse": "LUKE 19:9-10",
+      "headline": "Today salvation has come to this house, for the Son of Man came to save",
+      "topic_id": "story_zacchaeus_come_down_salvation",
+      "category": "parable",
+      "timestamp": "2026-11-30 04:20:00",
+      "fb_video_id": "2111992313537477"
+    },
     {
       "verse": "JOHN 14:27",
       "headline": "Peace I leave with you; My peace I give to you, not as the world gives",
