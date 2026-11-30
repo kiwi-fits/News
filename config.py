@@ -148,3 +148,82 @@ NEWS_FEEDS = [
         "category": "world"
     }
 ]
+
+# =====================================================================
+# WORLD NEWS SPACE CONFIGURATION (English International Broadcast Page)
+# =====================================================================
+WORLD_FB_PAGE_ID = clean_fb_pid(os.getenv("WORLD_FB_PAGE_ID", ""))
+WORLD_FB_ACCESS_TOKEN = clean_fb_token(os.getenv("WORLD_FB_ACCESS_TOKEN", ""))
+ENABLE_WORLD_FB_PUBLISH = os.getenv("ENABLE_WORLD_FB_PUBLISH", "true").lower() in ("true", "1", "yes")
+
+WORLD_VOICE_NAME = os.getenv("WORLD_VOICE_NAME", "en-GB-RyanNeural")
+WORLD_VOICE_RATE = os.getenv("WORLD_VOICE_RATE", "+4%")
+WORLD_VOICE_PITCH = os.getenv("WORLD_VOICE_PITCH", "+0Hz")
+WORLD_SENTENCE_GAP_MS = int(os.getenv("WORLD_SENTENCE_GAP_MS", "500"))
+
+WORLD_POST_INTERVAL_MINUTES = int(os.getenv("WORLD_POST_INTERVAL_MINUTES", "30"))
+WORLD_DAILY_TARGET = int(os.getenv("WORLD_DAILY_TARGET", "0"))  # 0 = unlimited
+
+WORLD_HISTORY_FILE = os.path.join(BASE_DIR, "world_history.json")
+WORLD_STATE_FILE = os.path.join(BASE_DIR, "world_state.json")
+WORLD_SEEN_ARTICLES_FILE = os.path.join(BASE_DIR, "world_seen_articles.json")
+WORLD_SEEN_TOPICS_FILE = os.path.join(BASE_DIR, "world_seen_topics.json")
+WORLD_REJECTED_ARTICLES_FILE = os.path.join(BASE_DIR, "world_rejected_articles.json")
+
+WORLD_NEWS_FEEDS = [
+    {
+        "name": "BBC World News",
+        "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+        "category": "world"
+    },
+    {
+        "name": "Al Jazeera English",
+        "url": "https://www.aljazeera.com/xml/rss/all.xml",
+        "category": "geopolitics"
+    },
+    {
+        "name": "The Guardian World",
+        "url": "https://www.theguardian.com/world/rss",
+        "category": "world"
+    },
+    {
+        "name": "Sky News World",
+        "url": "https://feeds.skynews.com/feeds/rss/world.xml",
+        "category": "breaking"
+    },
+    {
+        "name": "France 24 English",
+        "url": "https://www.france24.com/en/rss",
+        "category": "europe"
+    },
+    {
+        "name": "NPR World",
+        "url": "https://feeds.npr.org/1004/rss.xml",
+        "category": "global"
+    },
+    {
+        "name": "CNBC World",
+        "url": "https://www.cnbc.com/id/100727362/device/rss/rss.html",
+        "category": "economy"
+    },
+    {
+        "name": "AP News",
+        "url": "https://news.google.com/rss/search?q=site:apnews.com&hl=en-US&gl=US&ceid=US:en",
+        "category": "breaking"
+    },
+    {
+        "name": "Reuters",
+        "url": "https://news.google.com/rss/search?q=site:reuters.com&hl=en-US&gl=US&ceid=US:en",
+        "category": "economy"
+    },
+    {
+        "name": "Google News Tech",
+        "url": "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=en-US&gl=US&ceid=US:en",
+        "category": "tech"
+    },
+    {
+        "name": "Google News Science",
+        "url": "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=en-US&gl=US&ceid=US:en",
+        "category": "science"
+    }
+]
