@@ -81,7 +81,8 @@
     "MATTHEW 28:6",
     "ISAIAH 43:2",
     "JOHN 14:27",
-    "LUKE 19:9-10"
+    "LUKE 19:9-10",
+    "ROMANS 8:31"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -166,7 +167,8 @@
     "heisnotherehehasrisenjustashesaid",
     "whenyoupassthroughthewatersiwillbewithyou",
     "peaceileavewithyoumypeaceigivetoyounotastheworldgives",
-    "todaysalvationhascometothishouseforthesonofmancametosave"
+    "todaysalvationhascometothishouseforthesonofmancametosave",
+    "ifgodisforuswhocaneverstandagainstus"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -270,9 +272,18 @@
     "mystery_empty_tomb_garden_tomb",
     "isaiah_43_2_when_you_pass_through_the_waters",
     "prayer_john_14_27_peace_i_leave_with_you",
-    "story_zacchaeus_come_down_salvation"
+    "story_zacchaeus_come_down_salvation",
+    "romans_8_31_if_god_is_for_us"
   ],
   "records": [
+    {
+      "verse": "ROMANS 8:31",
+      "headline": "If God is for us, who can ever stand against us?",
+      "topic_id": "romans_8_31_if_god_is_for_us",
+      "category": "promise",
+      "timestamp": "2026-11-30 15:51:53",
+      "fb_video_id": "1516556510350839"
+    },
     {
       "verse": "LUKE 19:9-10",
       "headline": "Today salvation has come to this house, for the Son of Man came to save",
