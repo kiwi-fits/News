@@ -82,7 +82,8 @@
     "ISAIAH 43:2",
     "JOHN 14:27",
     "LUKE 19:9-10",
-    "ROMANS 8:31"
+    "ROMANS 8:31",
+    "ISAIAH 41:10"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -168,7 +169,8 @@
     "whenyoupassthroughthewatersiwillbewithyou",
     "peaceileavewithyoumypeaceigivetoyounotastheworldgives",
     "todaysalvationhascometothishouseforthesonofmancametosave",
-    "ifgodisforuswhocaneverstandagainstus"
+    "ifgodisforuswhocaneverstandagainstus",
+    "sodonotfearforiamwithyoudonotbedismayedforiamyourgod"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -273,9 +275,18 @@
     "isaiah_43_2_when_you_pass_through_the_waters",
     "prayer_john_14_27_peace_i_leave_with_you",
     "story_zacchaeus_come_down_salvation",
-    "romans_8_31_if_god_is_for_us"
+    "romans_8_31_if_god_is_for_us",
+    "isaiah_41_10_do_not_fear"
   ],
   "records": [
+    {
+      "verse": "ISAIAH 41:10",
+      "headline": "So do not fear, for I am with you; do not be dismayed, for I am your God.",
+      "topic_id": "isaiah_41_10_do_not_fear",
+      "category": "promise",
+      "timestamp": "2026-12-01 06:33:38",
+      "fb_video_id": "1478697731069144"
+    },
     {
       "verse": "ROMANS 8:31",
       "headline": "If God is for us, who can ever stand against us?",
