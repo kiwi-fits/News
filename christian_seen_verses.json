@@ -106,7 +106,8 @@
     "PHILIPPIANS 4:13",
     "LUKE 15:20-24",
     "PSALM 125:2",
-    "PSALM 147:3"
+    "PSALM 147:3",
+    "ISAIAH 41:10"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -219,7 +220,13 @@
     "asthemountainssurroundjerusalemsothelordsurroundshispeopleforever",
     "godgivesstrengthtothewearyandthosewhohavenomight",
     "thosewhowaitonthelordshallrenewtheirstrengthlikeeagles",
-    "commityourworkstothelordandyourthoughtswillbeestablished"
+    "commityourworkstothelordandyourthoughtswillbeestablished",
+    "ilaydownandsleptiawokeagainforthelordsustainedme",
+    "thelordhimselfgoesbeforeyouandwillneverforsakeyou",
+    "faithassmallasamustardseedcanmovemountains",
+    "whenthepeopleshoutedwithagreatshoutthewallfelldownflat",
+    "fearnotforiamwithyoudonotbedismayed",
+    "iwillbothliedowninpeaceandsleepforyoualonemakemedwellinsafety"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -349,9 +356,22 @@
     "psalm_125_2_mountain_protection",
     "psalm_147_3_healing_heart",
     "isaiah_40_31_mount_up_with_wings_like_eagles",
-    "proverbs_16_3_commit_your_works_to_the_lord"
+    "proverbs_16_3_commit_your_works_to_the_lord",
+    "prayer_psalm_3_5_i_lay_down_and_slept",
+    "deuteronomy_31_8_the_lord_goes_before_you",
+    "parable_mustard_seed_faith_moves_mountains",
+    "mystery_walls_of_jericho_fallen",
+    "prayer_psalm_4_8_sleep_in_peace"
   ],
   "records": [
+    {
+      "verse": "ISAIAH 41:10",
+      "headline": "Fear not, for I am with you; do not be dismayed",
+      "topic_id": "isaiah_41_10_fear_not_i_am_with_you",
+      "category": "promise",
+      "timestamp": "2026-12-02 13:00:19",
+      "fb_video_id": "1503306245002103"
+    },
     {
       "verse": "PSALM 147:3",
       "headline": "God gives strength to the weary and those who have no might",

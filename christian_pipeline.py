@@ -54,7 +54,7 @@ def get_today_christian_post_count():
 
 def save_christian_history(item):
     """
-    Saves a reel to christian_history.json, keeping the last 100 entries.
+    Saves a reel to christian_history.json, keeping the last 10 entries.
     """
     history = load_christian_history()
     # Check if entry already exists (by ID) and update it
@@ -63,13 +63,13 @@ def save_christian_history(item):
             history[i] = item
             try:
                 with open(CHRISTIAN_HISTORY_FILE, "w", encoding="utf-8") as f:
-                    json.dump(history[:100], f, ensure_ascii=False, indent=2)
+                    json.dump(history[:10], f, ensure_ascii=False, indent=2)
             except Exception:
                 pass
             return
 
     history.insert(0, item)
-    history = history[:150]
+    history = history[:10]
     try:
         with open(CHRISTIAN_HISTORY_FILE, "w", encoding="utf-8") as f:
             json.dump(history, f, ensure_ascii=False, indent=2)

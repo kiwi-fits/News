@@ -626,6 +626,53 @@ def api_youtube_comments_history():
 def serve_media(filename):
     return send_from_directory(OUTPUT_DIR, filename)
 
+
+KIDS_OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kids_bot", "output")
+
+
+@app.route("/kids_output/<path:filename>")
+def serve_kids_media(filename):
+    return send_from_directory(KIDS_OUTPUT_DIR, filename)
+
+
+@app.route("/api/kids/status")
+def api_kids_status():
+    os.makedirs(KIDS_OUTPUT_DIR, exist_ok=True)
+    videos = []
+    for name in sorted(os.listdir(KIDS_OUTPUT_DIR), reverse=True):
+        if name.endswith(".mp4"):
+            p = os.path.join(KIDS_OUTPUT_DIR, name)
+            videos.append({
+                "name": name,
+                "size_mb": round(os.path.getsize(p) / (1024 * 1024), 2),
+            })
+    progress = {"percent": 0, "stage": "Idle", "running": False}
+    prog_file = os.path.join(KIDS_OUTPUT_DIR, "progress.json")
+    if os.path.exists(prog_file):
+        try:
+            with open(prog_file, "r", encoding="utf-8") as pf:
+                progress = json.load(pf)
+        except Exception:
+            pass
+    return jsonify({"videos": videos, "progress": progress})
+
+
+@app.route("/api/kids/generate", methods=["POST"])
+def api_kids_generate():
+    import subprocess
+    import sys
+    data = request.get_json(silent=True) or {}
+    variety = data.get("variety", "morning_song")
+    base = os.path.dirname(os.path.abspath(__file__))
+    py = os.path.join(base, "kids_bot", ".venv312", "bin", "python")
+    if not os.path.exists(py):
+        py = sys.executable
+    script = os.path.join(base, "kids_bot", "generate_kids_song.py")
+    if not os.path.exists(script):
+        return jsonify({"error": "kids_bot/generate_kids_song.py not found"}), 404
+    subprocess.Popen([py, script, variety], cwd=os.path.join(base, "kids_bot"))
+    return jsonify({"status": "started", "variety": variety})
+
 if __name__ == "__main__":
     from heartbeat import start_heartbeat_loop
     start_heartbeat_loop()

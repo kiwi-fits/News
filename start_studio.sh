@@ -26,4 +26,12 @@ echo "🎙️ Voice:      Tamil Male Anchor (Anbu)"
 echo "📱 Output:     1080x1920 (9:16 Vertical Facebook Reels)"
 echo "=========================================================="
 
+# Start Kids Song & Story Scheduler in background
+if [ -f "$SCRIPT_DIR/kids_bot/scheduler.py" ]; then
+    KIDS_PYTHON="$SCRIPT_DIR/kids_bot/.venv312/bin/python"
+    [ ! -f "$KIDS_PYTHON" ] && KIDS_PYTHON="$VENV_PYTHON"
+    echo "🧸 Starting Kids Song & Story Scheduler..."
+    nohup "$KIDS_PYTHON" "$SCRIPT_DIR/kids_bot/scheduler.py" > "$SCRIPT_DIR/kids_bot/scheduler.log" 2>&1 &
+fi
+
 exec "$VENV_PYTHON" app.py

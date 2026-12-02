@@ -1018,6 +1018,14 @@
                 <span class="channel-pill-subtitle">Divine Devotional • Every 20 Mins (72/Day)</span>
             </div>
         </button>
+
+        <button class="channel-pill-btn christian" id="pillKids" onclick="switchSpace('kids')">
+            <span class="channel-pill-icon">🧸</span>
+            <div class="channel-pill-text">
+                <span class="channel-pill-title">Kids Song & Story</span>
+                <span class="channel-pill-subtitle">Cartoon Reels • 5/Day (9:30 AM–4:50 PM)</span>
+            </div>
+        </button>
     </div>
 
     <!-- NEWS REELS SPACE -->
@@ -1743,6 +1751,37 @@
     <!-- iOS Floating Toast -->
     <div class="ios-toast" id="toastMessage"></div>
 
+    <!-- KIDS SONG & STORY SPACE -->
+    <div id="spaceKids" style="display:none;max-width:1100px;margin:24px auto;padding:0 20px;">
+        <div style="background:rgba(28,28,30,0.85);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+                <div>
+                    <h1 style="margin:0;font-size:22px;color:#fff;">🧸 Kids Song & Story • Cartoon Reels Studio</h1>
+                    <p style="margin:6px 0 0;color:#8e8e93;font-size:13px;">5 Daily Varieties (9:30 AM – 4:50 PM) • Local ACE-Step + SDXL-Turbo + FFmpeg ($0/video)</p>
+                </div>
+                <button onclick="loadKidsStatus()" style="padding:8px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:#fff;cursor:pointer;">↻ Refresh</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px;">
+                <button onclick="generateKidsReel('morning_song')" style="padding:10px 16px;border-radius:12px;border:none;background:#0a84ff;color:#fff;font-weight:600;cursor:pointer;">🎵 Morning Song (9:30 AM)</button>
+                <button onclick="generateKidsReel('moral_story')" style="padding:10px 16px;border-radius:12px;border:none;background:#30d158;color:#000;font-weight:600;cursor:pointer;">📖 Moral Story (11:20 AM)</button>
+                <button onclick="generateKidsReel('learning_rhyme')" style="padding:10px 16px;border-radius:12px;border:none;background:#bf5af2;color:#fff;font-weight:600;cursor:pointer;">🔢 Learning Rhyme (1:10 PM)</button>
+                <button onclick="generateKidsReel('adventure_story')" style="padding:10px 16px;border-radius:12px;border:none;background:#ff9f0a;color:#000;font-weight:600;cursor:pointer;">🌙 Adventure Story (3:00 PM)</button>
+                <button onclick="generateKidsReel('dance_song')" style="padding:10px 16px;border-radius:12px;border:none;background:#ff375f;color:#fff;font-weight:600;cursor:pointer;">💃 Dance Song (4:50 PM)</button>
+            </div>
+            <div id="kidsProgressWrap" style="display:none;margin-bottom:18px;background:rgba(255,255,255,0.05);border-radius:12px;padding:12px 14px;">
+                <div style="display:flex;justify-content:space-between;font-size:13px;color:#fff;margin-bottom:8px;">
+                    <span id="kidsProgressStage">Starting...</span>
+                    <span id="kidsProgressPct">0%</span>
+                </div>
+                <div style="width:100%;height:8px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;">
+                    <div id="kidsProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#0a84ff,#30d158);transition:width 0.3s ease;"></div>
+                </div>
+            </div>
+            <h3 style="margin:0 0 12px;font-size:15px;color:#d1d1d6;">Generated Videos (kids_bot/output/)</h3>
+            <div id="kidsVideosList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+    </div>
+
     <script>
         let countdownSeconds = 600;
         let currentIntervalMinutes = 10;
@@ -1860,7 +1899,78 @@
 
                     if (prevProcessing && !isProcessing) {
                         loadNewsStream();
-                        loadAllStatus();
+                        let kidsPollTimer = null;
+
+        async function loadKidsStatus() {
+            const listEl = document.getElementById('kidsVideosList');
+            const wrapEl = document.getElementById('kidsProgressWrap');
+            const stageEl = document.getElementById('kidsProgressStage');
+            const pctEl = document.getElementById('kidsProgressPct');
+            const barEl = document.getElementById('kidsProgressBar');
+            if (!listEl) return;
+            try {
+                const res = await fetch('/api/kids/status');
+                const data = await res.json();
+                const prog = data.progress || {};
+                if (wrapEl && (prog.running || (prog.percent > 0 && prog.percent < 100))) {
+                    wrapEl.style.display = 'block';
+                    stageEl.innerText = prog.stage || 'Working...';
+                    pctEl.innerText = `${prog.percent || 0}%`;
+                    barEl.style.width = `${prog.percent || 0}%`;
+                    if (!kidsPollTimer) {
+                        kidsPollTimer = setInterval(loadKidsStatus, 2000);
+                    }
+                } else {
+                    if (kidsPollTimer) {
+                        clearInterval(kidsPollTimer);
+                        kidsPollTimer = null;
+                    }
+                    if (wrapEl && prog.percent === 100) {
+                        wrapEl.style.display = 'block';
+                        stageEl.innerText = prog.stage || 'Completed!';
+                        pctEl.innerText = '100%';
+                        barEl.style.width = '100%';
+                    }
+                }
+                if (!data.videos || data.videos.length === 0) {
+                    listEl.innerHTML = '<div style="color:#8e8e93;padding:16px;">No kids videos generated yet. Click a variety above to generate one!</div>';
+                    return;
+                }
+                listEl.innerHTML = data.videos.map(v => `
+                    <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                        <div>
+                            <div style="font-weight:600;color:#fff;">${v.name}</div>
+                            <div style="font-size:12px;color:#8e8e93;">${v.size_mb} MB</div>
+                        </div>
+                        <a href="/kids_output/${v.name}" target="_blank" style="padding:8px 14px;border-radius:8px;background:#0a84ff;color:#fff;text-decoration:none;font-size:13px;font-weight:600;">▶ Watch</a>
+                    </div>
+                `).join('');
+            } catch (e) {
+                listEl.innerHTML = '<div style="color:#ff453a;padding:16px;">Failed to load kids videos.</div>';
+            }
+        }
+
+        async function generateKidsReel(variety) {
+            showToast(`🧸 Generating Kids Reel (${variety})...`, '#0a84ff');
+            try {
+                const res = await fetch('/api/kids/generate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({variety})
+                });
+                const data = await res.json();
+                if (data.status === 'started') {
+                    showToast(`🎬 Started ${variety} in background!`, '#30d158');
+                    setTimeout(loadKidsStatus, 500);
+                } else {
+                    showToast(`⚠️ ${data.error || 'Could not start'}`, '#ff453a');
+                }
+            } catch (e) {
+                showToast('❌ Error starting kids generator', '#ff453a');
+            }
+        }
+
+        loadAllStatus();
                     }
 
                     if (sched.logs && sched.logs.length > 0) {
@@ -1921,7 +2031,78 @@
                 const data = await res.json();
                 if (data.success) {
                     showToast(data.enabled ? '📺 News YouTube Shorts publishing ENABLED!' : '📺 News YouTube Shorts publishing disabled.', '#ff453a');
-                    loadAllStatus();
+                    let kidsPollTimer = null;
+
+        async function loadKidsStatus() {
+            const listEl = document.getElementById('kidsVideosList');
+            const wrapEl = document.getElementById('kidsProgressWrap');
+            const stageEl = document.getElementById('kidsProgressStage');
+            const pctEl = document.getElementById('kidsProgressPct');
+            const barEl = document.getElementById('kidsProgressBar');
+            if (!listEl) return;
+            try {
+                const res = await fetch('/api/kids/status');
+                const data = await res.json();
+                const prog = data.progress || {};
+                if (wrapEl && (prog.running || (prog.percent > 0 && prog.percent < 100))) {
+                    wrapEl.style.display = 'block';
+                    stageEl.innerText = prog.stage || 'Working...';
+                    pctEl.innerText = `${prog.percent || 0}%`;
+                    barEl.style.width = `${prog.percent || 0}%`;
+                    if (!kidsPollTimer) {
+                        kidsPollTimer = setInterval(loadKidsStatus, 2000);
+                    }
+                } else {
+                    if (kidsPollTimer) {
+                        clearInterval(kidsPollTimer);
+                        kidsPollTimer = null;
+                    }
+                    if (wrapEl && prog.percent === 100) {
+                        wrapEl.style.display = 'block';
+                        stageEl.innerText = prog.stage || 'Completed!';
+                        pctEl.innerText = '100%';
+                        barEl.style.width = '100%';
+                    }
+                }
+                if (!data.videos || data.videos.length === 0) {
+                    listEl.innerHTML = '<div style="color:#8e8e93;padding:16px;">No kids videos generated yet. Click a variety above to generate one!</div>';
+                    return;
+                }
+                listEl.innerHTML = data.videos.map(v => `
+                    <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                        <div>
+                            <div style="font-weight:600;color:#fff;">${v.name}</div>
+                            <div style="font-size:12px;color:#8e8e93;">${v.size_mb} MB</div>
+                        </div>
+                        <a href="/kids_output/${v.name}" target="_blank" style="padding:8px 14px;border-radius:8px;background:#0a84ff;color:#fff;text-decoration:none;font-size:13px;font-weight:600;">▶ Watch</a>
+                    </div>
+                `).join('');
+            } catch (e) {
+                listEl.innerHTML = '<div style="color:#ff453a;padding:16px;">Failed to load kids videos.</div>';
+            }
+        }
+
+        async function generateKidsReel(variety) {
+            showToast(`🧸 Generating Kids Reel (${variety})...`, '#0a84ff');
+            try {
+                const res = await fetch('/api/kids/generate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({variety})
+                });
+                const data = await res.json();
+                if (data.status === 'started') {
+                    showToast(`🎬 Started ${variety} in background!`, '#30d158');
+                    setTimeout(loadKidsStatus, 500);
+                } else {
+                    showToast(`⚠️ ${data.error || 'Could not start'}`, '#ff453a');
+                }
+            } catch (e) {
+                showToast('❌ Error starting kids generator', '#ff453a');
+            }
+        }
+
+        loadAllStatus();
                 }
             } catch (e) {
                 console.error("News YouTube toggle error:", e);
@@ -2120,7 +2301,78 @@
                 if (data.success && data.reel) {
                     showToast('🎉 Reel created and published to Facebook!', '#30d158');
                     loadNewsStream();
-                    loadAllStatus();
+                    let kidsPollTimer = null;
+
+        async function loadKidsStatus() {
+            const listEl = document.getElementById('kidsVideosList');
+            const wrapEl = document.getElementById('kidsProgressWrap');
+            const stageEl = document.getElementById('kidsProgressStage');
+            const pctEl = document.getElementById('kidsProgressPct');
+            const barEl = document.getElementById('kidsProgressBar');
+            if (!listEl) return;
+            try {
+                const res = await fetch('/api/kids/status');
+                const data = await res.json();
+                const prog = data.progress || {};
+                if (wrapEl && (prog.running || (prog.percent > 0 && prog.percent < 100))) {
+                    wrapEl.style.display = 'block';
+                    stageEl.innerText = prog.stage || 'Working...';
+                    pctEl.innerText = `${prog.percent || 0}%`;
+                    barEl.style.width = `${prog.percent || 0}%`;
+                    if (!kidsPollTimer) {
+                        kidsPollTimer = setInterval(loadKidsStatus, 2000);
+                    }
+                } else {
+                    if (kidsPollTimer) {
+                        clearInterval(kidsPollTimer);
+                        kidsPollTimer = null;
+                    }
+                    if (wrapEl && prog.percent === 100) {
+                        wrapEl.style.display = 'block';
+                        stageEl.innerText = prog.stage || 'Completed!';
+                        pctEl.innerText = '100%';
+                        barEl.style.width = '100%';
+                    }
+                }
+                if (!data.videos || data.videos.length === 0) {
+                    listEl.innerHTML = '<div style="color:#8e8e93;padding:16px;">No kids videos generated yet. Click a variety above to generate one!</div>';
+                    return;
+                }
+                listEl.innerHTML = data.videos.map(v => `
+                    <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                        <div>
+                            <div style="font-weight:600;color:#fff;">${v.name}</div>
+                            <div style="font-size:12px;color:#8e8e93;">${v.size_mb} MB</div>
+                        </div>
+                        <a href="/kids_output/${v.name}" target="_blank" style="padding:8px 14px;border-radius:8px;background:#0a84ff;color:#fff;text-decoration:none;font-size:13px;font-weight:600;">▶ Watch</a>
+                    </div>
+                `).join('');
+            } catch (e) {
+                listEl.innerHTML = '<div style="color:#ff453a;padding:16px;">Failed to load kids videos.</div>';
+            }
+        }
+
+        async function generateKidsReel(variety) {
+            showToast(`🧸 Generating Kids Reel (${variety})...`, '#0a84ff');
+            try {
+                const res = await fetch('/api/kids/generate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({variety})
+                });
+                const data = await res.json();
+                if (data.status === 'started') {
+                    showToast(`🎬 Started ${variety} in background!`, '#30d158');
+                    setTimeout(loadKidsStatus, 500);
+                } else {
+                    showToast(`⚠️ ${data.error || 'Could not start'}`, '#ff453a');
+                }
+            } catch (e) {
+                showToast('❌ Error starting kids generator', '#ff453a');
+            }
+        }
+
+        loadAllStatus();
                     switchTab('posted');
                 } else {
                     showToast('Error: ' + (data.error || 'Pipeline failed'), '#ff453a');
@@ -2235,21 +2487,31 @@
         function switchSpace(space) {
             const pillNews = document.getElementById('pillNews');
             const pillChristian = document.getElementById('pillChristian');
+            const pillKids = document.getElementById('pillKids');
             const spaceNews = document.getElementById('spaceNews');
             const spaceChristian = document.getElementById('spaceChristian');
+            const spaceKids = document.getElementById('spaceKids');
+
+            if (pillNews) pillNews.classList.remove('active');
+            if (pillChristian) pillChristian.classList.remove('active');
+            if (pillKids) pillKids.classList.remove('active');
+            if (spaceNews) spaceNews.style.display = 'none';
+            if (spaceChristian) spaceChristian.style.display = 'none';
+            if (spaceKids) spaceKids.style.display = 'none';
 
             if (space === 'christian') {
-                if (pillNews) pillNews.classList.remove('active');
                 if (pillChristian) pillChristian.classList.add('active');
-                if (spaceNews) spaceNews.style.display = 'none';
                 if (spaceChristian) spaceChristian.style.display = 'block';
                 localStorage.setItem('activeSpace', 'christian');
                 syncChristianStatus();
                 loadChristianHistory();
+            } else if (space === 'kids') {
+                if (pillKids) pillKids.classList.add('active');
+                if (spaceKids) spaceKids.style.display = 'block';
+                localStorage.setItem('activeSpace', 'kids');
+                loadKidsStatus();
             } else {
-                if (pillChristian) pillChristian.classList.remove('active');
                 if (pillNews) pillNews.classList.add('active');
-                if (spaceChristian) spaceChristian.style.display = 'none';
                 if (spaceNews) spaceNews.style.display = 'block';
                 localStorage.setItem('activeSpace', 'news');
             }
@@ -2751,12 +3013,85 @@
         const savedSpace = localStorage.getItem('activeSpace');
         if (savedSpace === 'christian') {
             switchSpace('christian');
+        } else if (savedSpace === 'kids') {
+            switchSpace('kids');
         }
         setInterval(() => {
             if (localStorage.getItem('activeSpace') === 'christian') {
                 syncChristianStatus();
             }
         }, 10000);
+
+        let kidsPollTimer = null;
+
+        async function loadKidsStatus() {
+            const listEl = document.getElementById('kidsVideosList');
+            const wrapEl = document.getElementById('kidsProgressWrap');
+            const stageEl = document.getElementById('kidsProgressStage');
+            const pctEl = document.getElementById('kidsProgressPct');
+            const barEl = document.getElementById('kidsProgressBar');
+            if (!listEl) return;
+            try {
+                const res = await fetch('/api/kids/status');
+                const data = await res.json();
+                const prog = data.progress || {};
+                if (wrapEl && (prog.running || (prog.percent > 0 && prog.percent < 100))) {
+                    wrapEl.style.display = 'block';
+                    stageEl.innerText = prog.stage || 'Working...';
+                    pctEl.innerText = `${prog.percent || 0}%`;
+                    barEl.style.width = `${prog.percent || 0}%`;
+                    if (!kidsPollTimer) {
+                        kidsPollTimer = setInterval(loadKidsStatus, 2000);
+                    }
+                } else {
+                    if (kidsPollTimer) {
+                        clearInterval(kidsPollTimer);
+                        kidsPollTimer = null;
+                    }
+                    if (wrapEl && prog.percent === 100) {
+                        wrapEl.style.display = 'block';
+                        stageEl.innerText = prog.stage || 'Completed!';
+                        pctEl.innerText = '100%';
+                        barEl.style.width = '100%';
+                    }
+                }
+                if (!data.videos || data.videos.length === 0) {
+                    listEl.innerHTML = '<div style="color:#8e8e93;padding:16px;">No kids videos generated yet. Click a variety above to generate one!</div>';
+                    return;
+                }
+                listEl.innerHTML = data.videos.map(v => `
+                    <div style="background:rgba(255,255,255,0.05);border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                        <div>
+                            <div style="font-weight:600;color:#fff;">${v.name}</div>
+                            <div style="font-size:12px;color:#8e8e93;">${v.size_mb} MB</div>
+                        </div>
+                        <a href="/kids_output/${v.name}" target="_blank" style="padding:8px 14px;border-radius:8px;background:#0a84ff;color:#fff;text-decoration:none;font-size:13px;font-weight:600;">▶ Watch</a>
+                    </div>
+                `).join('');
+            } catch (e) {
+                listEl.innerHTML = '<div style="color:#ff453a;padding:16px;">Failed to load kids videos.</div>';
+            }
+        }
+
+        async function generateKidsReel(variety) {
+            showToast(`🧸 Generating Kids Reel (${variety})...`, '#0a84ff');
+            try {
+                const res = await fetch('/api/kids/generate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({variety})
+                });
+                const data = await res.json();
+                if (data.status === 'started') {
+                    showToast(`🎬 Started ${variety} in background!`, '#30d158');
+                    setTimeout(loadKidsStatus, 500);
+                } else {
+                    showToast(`⚠️ ${data.error || 'Could not start'}`, '#ff453a');
+                }
+            } catch (e) {
+                showToast('❌ Error starting kids generator', '#ff453a');
+            }
+        }
 
         loadAllStatus();
         loadNewsStream();
