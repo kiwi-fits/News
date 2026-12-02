@@ -6,7 +6,7 @@ import tempfile
 import subprocess
 from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont
-from config import OUTPUT_DIR, CHRISTIAN_BG_AUDIO_PATH, VIDEO_WIDTH, VIDEO_HEIGHT, BASE_DIR
+from config import OUTPUT_DIR, CHRISTIAN_BG_AUDIO_PATH, VIDEO_WIDTH, VIDEO_HEIGHT, BASE_DIR, CHRISTIAN_REEL_TEMPLATE, CHRISTIAN_REEL_SAFE_MARGIN
 
 SERIF_BOLD_FONTS = [
     # macOS
@@ -240,13 +240,13 @@ def create_christian_overlay_card(headline, verse_reference=None, category="prom
     draw.line([(brand_x + 8, arc_y), (brand_x + brand_w - 8, arc_y)], fill=(235, 195, 85, 220), width=2)
 
     # 4. SCRIPTURE HEADLINE (SAFE ZONE: Y = 945 to 1140, max width = 880 to clear right action buttons)
-    max_title_w = 880
+    max_title_w = max(600, width - max(80, CHRISTIAN_REEL_SAFE_MARGIN) * 2)
     chosen_fs = 62
     chosen_lh = 74
-    for fs, lh in [(62, 74), (54, 64), (48, 58), (44, 52)]:
+    for fs, lh in [(62, 74), (54, 64), (48, 58), (44, 52), (40, 48), (36, 44), (32, 40)]:
         font_t_test = get_devotional_font(fs, bold=True)
         t_lines = wrap_text(headline, font_t_test, max_title_w, draw)
-        if len(t_lines) <= 2 or fs <= 48:
+        if len(t_lines) <= 2 or fs == 32:
             chosen_fs, chosen_lh = fs, lh
             break
 
@@ -263,7 +263,9 @@ def create_christian_overlay_card(headline, verse_reference=None, category="prom
 
     total_block_h = title_h + gap1 + verse_h + gap2 + div_h
     # Center block vertically in the upper safe-zone container (Y = 945..1240, height = 295)
-    top_y = 945 + max(0, (295 - total_block_h) // 2)
+    block_top = 900 if CHRISTIAN_REEL_TEMPLATE == "clean" else 945
+    block_height = 370 if CHRISTIAN_REEL_TEMPLATE == "clean" else 295
+    top_y = block_top + max(0, (block_height - total_block_h) // 2)
 
     cur_y = top_y
     for line in title_lines:
@@ -300,11 +302,12 @@ def create_christian_overlay_card(headline, verse_reference=None, category="prom
 
     # 7. 3D METALLIC GOLD CTA BUTTON (SAFE ZONE: Y = 1430 to 1520, Width = 640)
     # Positioned safely above Y=1580, completely avoiding Reels caption text and audio pills
-    cta_img, cta_mask = get_christian_cta_pill()
-    cta_w, cta_h = cta_img.size
-    cta_x1 = (width - cta_w) // 2
-    cta_y1 = 1430
-    overlay.paste(cta_img, (cta_x1, cta_y1), cta_mask)
+    if CHRISTIAN_REEL_TEMPLATE != "clean":
+        cta_img, cta_mask = get_christian_cta_pill()
+        cta_w, cta_h = cta_img.size
+        cta_x1 = (width - cta_w) // 2
+        cta_y1 = 1430
+        overlay.paste(cta_img, (cta_x1, cta_y1), cta_mask)
 
     # 8. DEVOTIONAL FOOTER (SAFE ZONE: Y = 1545 to 1575)
     foot_txt = "Jesus Hears You • Subscribe for Daily Prayers ✝️"
@@ -315,7 +318,8 @@ def create_christian_overlay_card(headline, verse_reference=None, category="prom
 
     draw.line([(80, f_y + 12), (f_x - 20, f_y + 12)], fill=(215, 185, 95, 160), width=1)
     draw.line([(f_x + f_w + 20, f_y + 12), (width - 80, f_y + 12)], fill=(215, 185, 95, 160), width=1)
-    draw.text((f_x, f_y), foot_txt, font=font_footer, fill=(235, 225, 215, 210))
+    if CHRISTIAN_REEL_TEMPLATE != "clean":
+        draw.text((f_x, f_y), foot_txt, font=font_footer, fill=(235, 225, 215, 210))
 
     # BOTTOM ZONE (Y = 1580 to 1920): Left free for native Reels interface & captions!
     overlay_path = os.path.join(OUTPUT_DIR, f"christian_overlay_{int(time.time()*1000)}.png")
@@ -506,7 +510,7 @@ def compose_christian_reel(visual_path, voice_audio_path, voice_duration, headli
     """
     ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    out_video = os.path.join(OUTPUT_DIR, f"christian_reel_{int(time.time())}.mp4")
+    out_video = os.path.join(OUTPUT_DIR, f"christian_reel_{time.time_ns()}.mp4")
 
     # Seamless infinite loop: tight 0.35s tail so reel loops instantly without awkward pause
     total_duration = max(6.0, voice_duration + 0.35)
@@ -639,7 +643,9 @@ def compose_christian_reel(visual_path, voice_audio_path, voice_duration, headli
 
     try:
         print(f"🎬 Rendering 'Jesus Hears You' Reel with FFmpeg ({total_duration:.1f}s)...")
-        subprocess.run(cmd, capture_output=True, text=True, check=True)
+        subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=max(180, int(total_duration * 20)))
+        if not os.path.exists(out_video) or os.path.getsize(out_video) < 20_000:
+            raise RuntimeError("Rendered reel is missing or unexpectedly small")
         print(f"🎉 'Jesus Hears You' Reel rendered successfully: {out_video}")
         return out_video
     except subprocess.CalledProcessError as e:

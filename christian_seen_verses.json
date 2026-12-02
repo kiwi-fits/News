@@ -82,9 +82,31 @@
     "ISAIAH 43:2",
     "JOHN 14:27",
     "LUKE 19:9-10",
+    "MARK 4:39",
+    "PSALM 59:16",
+    "PSALM 34:8",
+    "MATTHEW 14:29-31",
+    "DEUTERONOMY 31:6",
     "ROMANS 8:31",
-    "ISAIAH 41:10",
-    "ROMANS 8:28"
+    "PSALM 27:14",
+    "ROMANS 8:28",
+    "PSALM 121:1",
+    "MATTHEW 13:8",
+    "MATTHEW 7:24-25",
+    "EXODUS 14:14",
+    "PSALM 30:5",
+    "PSALM 37:28",
+    "PSALM 138:8",
+    "PSALM 111:7",
+    "GALATIANS 6:9",
+    "ISAIAH 40:29",
+    "JOB 12:22",
+    "NAHUM 1:7",
+    "PSALM 119:152",
+    "PHILIPPIANS 4:13",
+    "LUKE 15:20-24",
+    "PSALM 125:2",
+    "PSALM 147:3"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -170,9 +192,34 @@
     "whenyoupassthroughthewatersiwillbewithyou",
     "peaceileavewithyoumypeaceigivetoyounotastheworldgives",
     "todaysalvationhascometothishouseforthesonofmancametosave",
+    "jesusstoodandrebukedthewindspeacebestill",
+    "godisourrefugeandstrengthaneverpresenthelpintrouble",
+    "tasteandseethatthelordisgoodblessedistheonewhotrusts",
+    "lordifitisyoucommandmetocometoyouonthewater",
+    "thelordyourgodgoeswithyouhewillneverleaveyou",
     "ifgodisforuswhocaneverstandagainstus",
-    "sodonotfearforiamwithyoudonotbedismayedforiamyourgod",
-    "allthingsworktogetherforgoodtothosewholovegod"
+    "waitforthelordbestrongandtakeheartandwait",
+    "allthingsworktogetherforgoodtothosewholovegod",
+    "iliftupmyeyestothehillswheredoesmyhelpcomefrom",
+    "seedsownongoodgroundproducesaharvestthirtysixtyandhundredfold",
+    "therainfellandthewindsblewbutthehousestoodfirmupontherock",
+    "thelordwillfightforyouyouneedonlytobestilltoday",
+    "weepingmaystayforthenightbutrejoicingcomesinthemorning",
+    "yourstepsareorderedbythelordwhopreservesyourlifeandlegacy",
+    "thelordwillfulfillhispurposeforyouhissteadfastloveenduresforever",
+    "theunfoldingstonesofantiquitywhisperthelivingtruthofgodsunchangingword",
+    "thelordblessyouandkeepyouthelordmakehisfaceshineuponyou",
+    "letusnotbecomewearyindoinggoodforindueseasonwewillreap",
+    "godgivespowertothefaintandincreasesstrengthtotheweary",
+    "godhidesancienttruthsinthedesertsandstostrengthenyourfaithtoday",
+    "thelordisyourstrongrefugeintimesoftroubleanddistress",
+    "foreverolordyourwordissettledfirmlyintheheavenstoday",
+    "icandoallthingsthroughchristwhogivesmestrength",
+    "thefatherrantoembracehissonwithtearsofjoy",
+    "asthemountainssurroundjerusalemsothelordsurroundshispeopleforever",
+    "godgivesstrengthtothewearyandthosewhohavenomight",
+    "thosewhowaitonthelordshallrenewtheirstrengthlikeeagles",
+    "commityourworkstothelordandyourthoughtswillbeestablished"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -277,34 +324,233 @@
     "isaiah_43_2_when_you_pass_through_the_waters",
     "prayer_john_14_27_peace_i_leave_with_you",
     "story_zacchaeus_come_down_salvation",
+    "story_calming_the_storm_peace_be_still",
+    "psalm_59_16_shepherd_refuge",
+    "psalm_34_8_taste_and_see_the_lord_is_good",
+    "story_peter_walking_on_water",
+    "deuteronomy_31_6_morning_promise",
     "romans_8_31_if_god_is_for_us",
-    "isaiah_41_10_do_not_fear",
-    "romans_8_28_all_things_work_together"
+    "psalm_27_14_dead_sea_scrolls",
+    "romans_8_28_all_things_work_together",
+    "psalm_121_divine_help",
+    "parable_sower_good_soil_harvest",
+    "exodus_14_14_the_lord_will_fight",
+    "psalm_30_5_morning_joy",
+    "psalm_37_28_preserved_steps",
+    "psalm_138_8_steadfast_love",
+    "psalm_111_7_archaeology_wonders",
+    "prayer_numbers_6_the_lord_bless_you_and_keep_you",
+    "psalm_46_1_refuge_and_strength_in_trouble",
+    "isaiah_40_29_renewed_strength",
+    "dead_sea_scrolls_protection",
+    "nahum_1_7_strong_refuge",
+    "psalm_119_152_dead_sea_scrolls",
+    "parable_prodigal_son_fathers_arms",
+    "psalm_125_2_mountain_protection",
+    "psalm_147_3_healing_heart",
+    "isaiah_40_31_mount_up_with_wings_like_eagles",
+    "proverbs_16_3_commit_your_works_to_the_lord"
   ],
   "records": [
+    {
+      "verse": "PSALM 147:3",
+      "headline": "God gives strength to the weary and those who have no might",
+      "topic_id": "psalm_147_3_healing_heart",
+      "category": "parable",
+      "timestamp": "2026-12-01 15:40:11",
+      "fb_video_id": "1877350993301706"
+    },
+    {
+      "verse": "PSALM 125:2",
+      "headline": "As the mountains surround Jerusalem, so the Lord surrounds His people forever",
+      "topic_id": "psalm_125_2_mountain_protection",
+      "category": "promise",
+      "timestamp": "2026-12-01 15:00:25",
+      "fb_video_id": "1145969304914026"
+    },
+    {
+      "verse": "LUKE 15:20-24",
+      "headline": "The Father ran to embrace his son with tears of joy",
+      "topic_id": "parable_prodigal_son_fathers_arms",
+      "category": "parable",
+      "timestamp": "2026-12-01 14:19:45",
+      "fb_video_id": null
+    },
+    {
+      "verse": "PHILIPPIANS 4:13",
+      "headline": "I can do all things through Christ who gives me strength",
+      "topic_id": "philippians_4_13_christ_strengthens_me",
+      "category": "promise",
+      "timestamp": "2026-12-01 13:20:14",
+      "fb_video_id": "1458938609108215"
+    },
+    {
+      "verse": "PSALM 119:152",
+      "headline": "Forever, O Lord, your word is settled firmly in the heavens today",
+      "topic_id": "psalm_119_152_dead_sea_scrolls",
+      "category": "mystery",
+      "timestamp": "2026-12-01 12:40:10",
+      "fb_video_id": "1654828959726375"
+    },
+    {
+      "verse": "NAHUM 1:7",
+      "headline": "The Lord is your strong refuge in times of trouble and distress",
+      "topic_id": "nahum_1_7_strong_refuge",
+      "category": "parable",
+      "timestamp": "2026-12-01 12:20:15",
+      "fb_video_id": "1771701490594984"
+    },
+    {
+      "verse": "JOB 12:22",
+      "headline": "God hides ancient truths in the desert sands to strengthen your faith today",
+      "topic_id": "dead_sea_scrolls_protection",
+      "category": "mystery",
+      "timestamp": "2026-12-01 11:00:16",
+      "fb_video_id": "1864691834557131"
+    },
+    {
+      "verse": "ISAIAH 40:29",
+      "headline": "God gives power to the faint and increases strength to the weary",
+      "topic_id": "isaiah_40_29_renewed_strength",
+      "category": "parable",
+      "timestamp": "2026-12-01 10:40:16",
+      "fb_video_id": "2249431829306008"
+    },
+    {
+      "verse": "GALATIANS 6:9",
+      "headline": "Let us not become weary in doing good, for in due season we will reap",
+      "topic_id": "galatians_6_9_do_not_grow_weary",
+      "category": "wisdom",
+      "timestamp": "2026-12-01 10:20:06",
+      "fb_video_id": "1616215620310747"
+    },
+    {
+      "verse": "PSALM 111:7",
+      "headline": "The unfolding stones of antiquity whisper the living truth of God's unchanging word",
+      "topic_id": "psalm_111_7_archaeology_wonders",
+      "category": "mystery",
+      "timestamp": "2026-12-01 09:20:07",
+      "fb_video_id": "1534780962132210"
+    },
+    {
+      "verse": "PSALM 138:8",
+      "headline": "The Lord will fulfill His purpose for you; His steadfast love endures forever.",
+      "topic_id": "psalm_138_8_steadfast_love",
+      "category": "parable",
+      "timestamp": "2026-11-30 20:40:12",
+      "fb_video_id": "1619585389495758"
+    },
+    {
+      "verse": "PSALM 37:28",
+      "headline": "Your steps are ordered by the Lord who preserves your life and legacy.",
+      "topic_id": "psalm_37_28_preserved_steps",
+      "category": "mystery",
+      "timestamp": "2026-11-30 19:20:14",
+      "fb_video_id": "1197469789276511"
+    },
+    {
+      "verse": "PSALM 30:5",
+      "headline": "Weeping may stay for the night, but rejoicing comes in the morning",
+      "topic_id": "psalm_30_5_morning_joy",
+      "category": "promise",
+      "timestamp": "2026-11-30 18:20:08",
+      "fb_video_id": "1908407380328888"
+    },
+    {
+      "verse": "EXODUS 14:14",
+      "headline": "The Lord will fight for you; you need only to be still today",
+      "topic_id": "exodus_14_14_the_lord_will_fight",
+      "category": "promise",
+      "timestamp": "2026-11-30 16:40:05",
+      "fb_video_id": "4574177299534465"
+    },
+    {
+      "verse": "MATTHEW 7:24-25",
+      "headline": "The rain fell and the winds blew, but the house stood firm upon the Rock",
+      "topic_id": "parable_house_on_the_rock",
+      "category": "parable",
+      "timestamp": "2026-11-30 15:40:33",
+      "fb_video_id": "1466986628243867"
+    },
+    {
+      "verse": "MATTHEW 13:8",
+      "headline": "Seed sown on good ground produces a harvest thirty, sixty, and hundredfold",
+      "topic_id": "parable_sower_good_soil_harvest",
+      "category": "parable",
+      "timestamp": "2026-11-30 14:00:50",
+      "fb_video_id": "30234302866171465"
+    },
+    {
+      "verse": "PSALM 121:1",
+      "headline": "I lift up my eyes to the hills; where does my help come from?",
+      "topic_id": "psalm_121_divine_help",
+      "category": "wisdom",
+      "timestamp": "2026-11-30 13:40:09",
+      "fb_video_id": "1493909546018807"
+    },
     {
       "verse": "ROMANS 8:28",
       "headline": "All things work together for good to those who love God",
       "topic_id": "romans_8_28_all_things_work_together",
       "category": "promise",
-      "timestamp": "2026-12-02 03:33:29",
-      "fb_video_id": "1937375874302162"
+      "timestamp": "2026-11-30 13:20:11",
+      "fb_video_id": "2258874481703049"
     },
     {
-      "verse": "ISAIAH 41:10",
-      "headline": "So do not fear, for I am with you; do not be dismayed, for I am your God.",
-      "topic_id": "isaiah_41_10_do_not_fear",
-      "category": "promise",
-      "timestamp": "2026-12-01 06:33:38",
-      "fb_video_id": "1478697731069144"
+      "verse": "PSALM 27:14",
+      "headline": "Wait for the Lord; be strong and take heart and wait",
+      "topic_id": "psalm_27_14_dead_sea_scrolls",
+      "category": "mystery",
+      "timestamp": "2026-11-30 12:40:20",
+      "fb_video_id": "1168579788856953"
     },
     {
       "verse": "ROMANS 8:31",
       "headline": "If God is for us, who can ever stand against us?",
       "topic_id": "romans_8_31_if_god_is_for_us",
       "category": "promise",
-      "timestamp": "2026-11-30 15:51:53",
-      "fb_video_id": "1516556510350839"
+      "timestamp": "2026-11-30 12:00:07",
+      "fb_video_id": "1663697051909185"
+    },
+    {
+      "verse": "DEUTERONOMY 31:6",
+      "headline": "The Lord your God goes with you; He will never leave you.",
+      "topic_id": "deuteronomy_31_6_morning_promise",
+      "category": "promise",
+      "timestamp": "2026-11-30 11:40:10",
+      "fb_video_id": "1699626248530515"
+    },
+    {
+      "verse": "MATTHEW 14:29-31",
+      "headline": "Lord, if it is You, command me to come to You on the water",
+      "topic_id": "story_peter_walking_on_water",
+      "category": "parable",
+      "timestamp": "2026-11-30 11:20:06",
+      "fb_video_id": "1144921918271782"
+    },
+    {
+      "verse": "PSALM 34:8",
+      "headline": "Taste and see that the Lord is good; blessed is the one who trusts",
+      "topic_id": "psalm_34_8_taste_and_see_the_lord_is_good",
+      "category": "promise",
+      "timestamp": "2026-11-30 11:00:29",
+      "fb_video_id": "1636164374164322"
+    },
+    {
+      "verse": "PSALM 59:16",
+      "headline": "God is our refuge and strength, an ever-present help in trouble",
+      "topic_id": "psalm_59_16_shepherd_refuge",
+      "category": "parable",
+      "timestamp": "2026-11-30 10:40:19",
+      "fb_video_id": "1425070092714241"
+    },
+    {
+      "verse": "MARK 4:39",
+      "headline": "Jesus stood and rebuked the winds: Peace, be still!",
+      "topic_id": "story_calming_the_storm_peace_be_still",
+      "category": "parable",
+      "timestamp": "2026-11-30 10:20:16",
+      "fb_video_id": "2222084605356828"
     },
     {
       "verse": "LUKE 19:9-10",
@@ -672,7 +918,7 @@
       "topic_id": "proverbs_18_10_name_of_the_lord_strong_tower",
       "category": "wisdom",
       "timestamp": "2026-11-23 12:01:30",
-      "fb_video_id": null
+      "fb_video_id": "1482459170509639"
     },
     {
       "verse": "PROVERBS 16:9",
@@ -712,7 +958,7 @@
       "topic_id": "numbers_6_morning_blessing",
       "category": "promise",
       "timestamp": "2026-11-23 10:56:58",
-      "fb_video_id": null
+      "fb_video_id": "1169837245924428"
     },
     {
       "verse": "PSALM 28:7",

@@ -4,9 +4,7 @@ import time
 from config import CHRISTIAN_POST_INTERVAL_MINUTES, CHRISTIAN_DAILY_TARGET
 from christian_pipeline import run_automated_christian_cycle, load_christian_history, get_today_christian_post_count
 
-# Programmatically build daily devotional broadcast slots across 24 hours.
-# Spacing: 1440 minutes / 72 posts = exactly 20 minutes per slot (:00, :20, :40 of every hour).
-# Category cycle rotates through 5 devotional themes continually.
+# Build evenly spaced devotional slots using the configured daily target.
 def build_daily_slots():
     slots = []
     cat_cycle = ["promise", "wisdom", "parable", "mystery", "prayer"]
@@ -17,9 +15,10 @@ def build_daily_slots():
         "mystery": "Bible Wonders & History",
         "prayer": "Night Prayer & Peace"
     }
-    interval = max(5, CHRISTIAN_POST_INTERVAL_MINUTES)
-    for i in range(CHRISTIAN_DAILY_TARGET):
-        total_mins = i * interval
+    target = max(1, CHRISTIAN_DAILY_TARGET)
+    interval = max(1, round(1440 / target))
+    for i in range(target):
+        total_mins = round(i * 1440 / target)
         h = (total_mins // 60) % 24
         m = total_mins % 60
         cat_id = cat_cycle[i % len(cat_cycle)]
@@ -107,8 +106,8 @@ class ChristianReelScheduler:
             self._stop_event.clear()
             self._thread = threading.Thread(target=self._loop, daemon=True, name="ChristianSchedulerThread")
             self._thread.start()
-            self.log(f"Jesus Hears You automated scheduler active: {len(DAILY_SLOTS)} reels/day target (1 every {CHRISTIAN_POST_INTERVAL_MINUTES}m).")
-            return True
+        self.log(f"Jesus Hears You automated scheduler active: {len(DAILY_SLOTS)} reels/day target (about 1 every {round(1440 / max(1, len(DAILY_SLOTS)))}m).")
+        return True
 
     def stop(self):
         with self._lock:
@@ -202,7 +201,7 @@ class ChristianReelScheduler:
             "posted_today_count": posted_today_count,
             "total_slots": len(DAILY_SLOTS),
             "daily_target": CHRISTIAN_DAILY_TARGET,
-            "interval_minutes": CHRISTIAN_POST_INTERVAL_MINUTES,
+            "interval_minutes": round(1440 / max(1, len(DAILY_SLOTS))),
             "logs": self.logs[:10]
         }
 

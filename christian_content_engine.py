@@ -1559,12 +1559,28 @@ def select_thematic_jesus_image(category_id="promise", headline="", verse_refere
             score = sum(1 for kw in keywords if kw in combined_text)
             scores[filename] = score
 
+    # Avoid images used by recent Jesus page reels, including local curated art.
+    recent_visuals = set()
+    if os.path.exists(CHRISTIAN_HISTORY_FILE):
+        try:
+            with open(CHRISTIAN_HISTORY_FILE, "r", encoding="utf-8") as f:
+                for item in json.load(f)[:40]:
+                    files = item.get("visual_files") or []
+                    if isinstance(files, str):
+                        files = [files]
+                    recent_visuals.update(os.path.basename(str(name)) for name in files)
+        except (OSError, ValueError, TypeError):
+            pass
     if scores:
         max_score = max(scores.values())
         if max_score > 0:
             # Pick highest scoring thematic match
-            best_matches = [f for f, s in scores.items() if s == max_score]
-            chosen_file = best_matches[0]
+            best_matches = [f for f, s in scores.items() if s == max_score and f not in recent_visuals]
+            if not best_matches:
+                best_matches = [f for f in scores if f not in recent_visuals]
+            if not best_matches:
+                best_matches = list(scores)
+            chosen_file = random.choice(best_matches)
             chosen_path = os.path.join(jesus_dir, chosen_file)
             print(f"✨ Thematically Matched Jesus Visual: {chosen_file} (Score: {max_score})")
             return chosen_path
@@ -1579,14 +1595,15 @@ def select_thematic_jesus_image(category_id="promise", headline="", verse_refere
     }
     default_name = category_defaults.get(category_id.lower(), "jesus_blessing.jpg")
     default_path = os.path.join(jesus_dir, default_name)
-    if os.path.exists(default_path):
+    if os.path.exists(default_path) and default_name not in recent_visuals:
         print(f"✨ Category Default Jesus Visual: {default_name}")
         return default_path
 
     # Any available visual in the folder
     available = [f for f in os.listdir(jesus_dir) if f.lower().endswith(('.jpg', '.jpeg', '.png'))]
     if available:
-        return os.path.join(jesus_dir, sorted(available)[0])
+        fresh_available = [f for f in available if f not in recent_visuals]
+        return os.path.join(jesus_dir, random.choice(fresh_available or available))
 
     master = os.path.join(BASE_DIR, "assets", "jesus_master_visual.jpg")
     return master if os.path.exists(master) else None
@@ -1602,8 +1619,20 @@ def fetch_christian_visual(visual_prompt, category_id="promise", scene_idx=0, su
     Guarantees 100% of devotional reels feature a sacred, thematic visual of Jesus Christ.
     """
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    out_filename = f"christian_visual_{int(time.time())}{suffix}.jpg"
+    out_filename = f"christian_visual_{time.time_ns()}{suffix}.jpg"
     out_path = os.path.join(OUTPUT_DIR, out_filename)
+
+    recent_visual_names = set()
+    if os.path.exists(CHRISTIAN_HISTORY_FILE):
+        try:
+            with open(CHRISTIAN_HISTORY_FILE, "r", encoding="utf-8") as f:
+                for item in json.load(f)[:40]:
+                    names = item.get("visual_files") or []
+                    if isinstance(names, str):
+                        names = [names]
+                    recent_visual_names.update(os.path.basename(str(name)) for name in names)
+        except (OSError, ValueError, TypeError):
+            pass
 
     from config import CHRISTIAN_USE_VIDEO_BG
     use_video = prefer_video if prefer_video is not None else CHRISTIAN_USE_VIDEO_BG
@@ -1629,7 +1658,7 @@ def fetch_christian_visual(visual_prompt, category_id="promise", scene_idx=0, su
                 verse_reference=verse_reference,
                 script_text=script_text
             )
-            if pix_vid and os.path.exists(pix_vid) and os.path.getsize(pix_vid) > 20000:
+            if pix_vid and os.path.basename(pix_vid) not in recent_visual_names and os.path.exists(pix_vid) and os.path.getsize(pix_vid) > 20000:
                 print(f"🎥 Using Pixabay Free Motion Video: {os.path.basename(pix_vid)}")
                 return pix_vid
         except Exception as e:
@@ -1639,7 +1668,7 @@ def fetch_christian_visual(visual_prompt, category_id="promise", scene_idx=0, su
     try:
         from pixabay_fetcher import fetch_pixabay_jesus_image
         pix_img = fetch_pixabay_jesus_image(query=pix_q)
-        if pix_img and os.path.exists(pix_img) and os.path.getsize(pix_img) > 10000:
+        if pix_img and os.path.basename(pix_img) not in recent_visual_names and os.path.exists(pix_img) and os.path.getsize(pix_img) > 10000:
             print(f"✨ Using Pixabay Free Stock Jesus Visual: {os.path.basename(pix_img)}")
             return pix_img
     except Exception as e:
@@ -1654,6 +1683,16 @@ def fetch_christian_visual(visual_prompt, category_id="promise", scene_idx=0, su
         visual_prompts=[visual_prompt] if visual_prompt else []
     )
 
+    if chosen_source and os.path.exists(chosen_source):
+        if os.path.basename(chosen_source) in recent_visual_names:
+            print(f"Notice: Local Jesus visual was used recently; rotating to another asset: {os.path.basename(chosen_source)}")
+            jesus_dir = os.path.join(BASE_DIR, "assets", "jesus_visuals")
+            alternatives = [
+                os.path.join(jesus_dir, name)
+                for name in os.listdir(jesus_dir)
+                if name.lower().endswith((".jpg", ".jpeg", ".png")) and name not in recent_visual_names
+            ] if os.path.isdir(jesus_dir) else []
+            chosen_source = random.choice(alternatives) if alternatives else None
     if chosen_source and os.path.exists(chosen_source):
         try:
             shutil.copyfile(chosen_source, out_path)

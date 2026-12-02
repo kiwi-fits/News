@@ -92,6 +92,9 @@ NEWS_YOUTUBE_PRIVACY_STATUS = os.getenv("NEWS_YOUTUBE_PRIVACY_STATUS", "public")
 # Pixabay Free Stock Art & Video API
 PIXABAY_API_KEY = os.getenv("PIXABAY_API_KEY", "").strip()
 CHRISTIAN_USE_VIDEO_BG = os.getenv("CHRISTIAN_USE_VIDEO_BG", "true").lower() in ("true", "1", "yes")
+# Jesus reel template controls: classic devotional palette or cleaner editorial layout.
+CHRISTIAN_REEL_TEMPLATE = os.getenv("CHRISTIAN_REEL_TEMPLATE", "classic").strip().lower()
+CHRISTIAN_REEL_SAFE_MARGIN = int(os.getenv("CHRISTIAN_REEL_SAFE_MARGIN", "100"))
 
 # Daily Devotional Posting Cadence ("Jesus Hears You" - 20-minute interval, 72 reels/day target)
 CHRISTIAN_POST_INTERVAL_MINUTES = int(os.getenv("CHRISTIAN_POST_INTERVAL_MINUTES", "20"))

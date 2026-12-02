@@ -139,17 +139,19 @@ def get_recent_christian_video_ids(limit=40):
             history = json.load(f)
         recent_ids = set()
         for item in history[:limit]:
+            for asset_id in item.get("visual_asset_ids") or []:
+                try:
+                    recent_ids.add(int(asset_id))
+                except (TypeError, ValueError):
+                    continue
             vfiles = item.get("visual_files") or []
             if isinstance(vfiles, str):
                 vfiles = [vfiles]
             for vf in vfiles:
-                m = re.search(r'video_(\d+)', vf)
+                # Recognize IDs from both Pixabay video and image filename forms.
+                m = re.search(r'pixabay_jesus_(?:video_)?(\d+)', os.path.basename(str(vf)))
                 if m:
                     recent_ids.add(int(m.group(1)))
-                else:
-                    m2 = re.search(r'(\d{5,7})', vf)
-                    if m2:
-                        recent_ids.add(int(m2.group(1)))
         return recent_ids
     except Exception as e:
         print(f"Notice: Failed to load recent christian video history: {e}")
@@ -228,6 +230,7 @@ def fetch_pixabay_jesus_image(query="jesus christ", image_type="all", orientatio
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     seen_ids = _load_seen_ids()
+    recent_ids = get_recent_christian_video_ids(limit=40)
 
     clean_q = query.strip()
     if "jesus" not in clean_q.lower():
@@ -248,17 +251,18 @@ def fetch_pixabay_jesus_image(query="jesus christ", image_type="all", orientatio
                 and not any(b in str(h.get("tags", "")).lower() for b in ["candle", "stained glass", "pew"])
             ]
             if jesus_hits:
-                unseen = [h for h in jesus_hits if h.get("id") not in seen_ids]
-                candidate = random.choice(unseen) if unseen else random.choice(jesus_hits)
+                unseen = [h for h in jesus_hits if h.get("id") not in seen_ids and h.get("id") not in recent_ids]
+                candidate = random.choice(unseen) if unseen else None
 
         # Fallback to verified Jesus image library if dynamic search returned no genuine portrait
         if not candidate:
-            unseen_v = [vid for vid in VERIFIED_PIXABAY_JESUS_IMAGES if vid not in seen_ids]
-            chosen_vid = random.choice(unseen_v) if unseen_v else random.choice(VERIFIED_PIXABAY_JESUS_IMAGES)
-            v_url = f"https://pixabay.com/api/?key={api_key}&id={chosen_vid}"
-            v_resp = _session.get(v_url, timeout=12)
-            if v_resp.status_code == 200 and v_resp.json().get("hits"):
-                candidate = v_resp.json()["hits"][0]
+            unseen_v = [vid for vid in VERIFIED_PIXABAY_JESUS_IMAGES if vid not in seen_ids and vid not in recent_ids]
+            if unseen_v:
+                chosen_vid = random.choice(unseen_v)
+                v_url = f"https://pixabay.com/api/?key={api_key}&id={chosen_vid}"
+                v_resp = _session.get(v_url, timeout=12)
+                if v_resp.status_code == 200 and v_resp.json().get("hits"):
+                    candidate = v_resp.json()["hits"][0]
 
         if candidate:
             img_id = candidate.get("id")
@@ -342,21 +346,19 @@ def fetch_pixabay_jesus_video(query="jesus christ", min_duration=5, headline="",
                     h for h in hits
                     if is_genuine_jesus_clip(h, min_duration=min_duration)
                     and h.get("id") not in recent_ids
+                    and f"v_{h.get('id')}" not in seen_ids
                 ]
                 if candidates:
-                    # Prefer completely unseen in seen_ids first
-                    unseen_c = [c for c in candidates if f"v_{c.get('id')}" not in seen_ids]
-                    chosen = random.choice(unseen_c) if unseen_c else random.choice(candidates)
+                    chosen = random.choice(candidates)
                     break
         except Exception as e:
             print(f"Notice: Pixabay dynamic search notice for '{t_query}': {e}")
 
     # Step 2: Curated library fallback (strictly excluding recent_ids)
     if not chosen:
-        eligible_curated = [vid for vid in VERIFIED_PIXABAY_JESUS_VIDEOS if vid not in recent_ids]
+        eligible_curated = [vid for vid in VERIFIED_PIXABAY_JESUS_VIDEOS if vid not in recent_ids and f"v_{vid}" not in seen_ids]
         if eligible_curated:
-            unseen_curated = [vid for vid in eligible_curated if f"v_{vid}" not in seen_ids]
-            candidate_id = random.choice(unseen_curated) if unseen_curated else random.choice(eligible_curated)
+            candidate_id = random.choice(eligible_curated)
             try:
                 v_url = f"https://pixabay.com/api/videos/?key={api_key}&id={candidate_id}"
                 v_resp = _session.get(v_url, timeout=12)
@@ -365,21 +367,7 @@ def fetch_pixabay_jesus_video(query="jesus christ", min_duration=5, headline="",
             except Exception as e:
                 print(f"Notice: Curated video fetch notice for ID {candidate_id}: {e}")
 
-    # Step 3: Least-recently-used fallback if all clips were in recent_ids (library exhausted)
-    if not chosen:
-        seen_list = _load_seen_ids()
-        def lru_rank(vid):
-            key = f"v_{vid}"
-            return seen_list.index(key) if key in seen_list else -1
-        sorted_curated = sorted(VERIFIED_PIXABAY_JESUS_VIDEOS, key=lru_rank)
-        candidate_id = sorted_curated[0]
-        try:
-            v_url = f"https://pixabay.com/api/videos/?key={api_key}&id={candidate_id}"
-            v_resp = _session.get(v_url, timeout=12)
-            if v_resp.status_code == 200 and v_resp.json().get("hits"):
-                chosen = v_resp.json()["hits"][0]
-        except Exception as e:
-            print(f"Notice: LRU video fetch notice for ID {candidate_id}: {e}")
+    # If all clips are recent, allow image/local fallbacks instead of reusing a video.
 
 
     if chosen:

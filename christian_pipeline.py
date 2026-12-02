@@ -1,6 +1,8 @@
 import os
 import json
 import time
+import threading
+import re
 from config import (
     CHRISTIAN_PAGE_NAME,
     CHRISTIAN_HISTORY_FILE,
@@ -19,6 +21,8 @@ from voice_generator import generate_english_voiceover
 from fb_publisher import publish_christian_reel_to_facebook
 from youtube_publisher import publish_to_youtube_shorts, is_youtube_configured
 from pipeline import prune_stale_media
+
+_CHRISTIAN_REEL_LOCK = threading.Lock()
 
 def load_christian_history():
     """
@@ -83,6 +87,15 @@ def create_christian_reel(category_id=None, auto_publish=False, custom_story=Non
     6. Publishes directly to the 'Jesus Hears You' Facebook page and/or YouTube Shorts.
     7. Saves entry into christian_history.json.
     """
+    if not _CHRISTIAN_REEL_LOCK.acquire(blocking=False):
+        return {"success": False, "error": "A Jesus page reel is already being generated or published."}
+    try:
+        return _create_christian_reel_locked(category_id, auto_publish, custom_story, publish_to_youtube)
+    finally:
+        _CHRISTIAN_REEL_LOCK.release()
+
+
+def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_story=None, publish_to_youtube=None):
     prune_stale_media()
     should_yt = ENABLE_YOUTUBE_CHRISTIAN_PUBLISH if publish_to_youtube is None else bool(publish_to_youtube)
     # 1. Resolve Category
@@ -176,6 +189,11 @@ def create_christian_reel(category_id=None, auto_publish=False, custom_story=Non
         "video_path": reel_video_path,
         "voice_file": os.path.basename(voice_path),
         "visual_files": [os.path.basename(p) for p in visual_paths],
+        "visual_asset_ids": [
+            int(match.group(1))
+            for path in visual_paths
+            if (match := re.search(r"pixabay_jesus_(?:video_)?(\d+)", os.path.basename(path)))
+        ],
         "duration": duration,
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
         "status": "Generated"
