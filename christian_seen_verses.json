@@ -83,7 +83,8 @@
     "JOHN 14:27",
     "LUKE 19:9-10",
     "ROMANS 8:31",
-    "ISAIAH 41:10"
+    "ISAIAH 41:10",
+    "ROMANS 8:28"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -170,7 +171,8 @@
     "peaceileavewithyoumypeaceigivetoyounotastheworldgives",
     "todaysalvationhascometothishouseforthesonofmancametosave",
     "ifgodisforuswhocaneverstandagainstus",
-    "sodonotfearforiamwithyoudonotbedismayedforiamyourgod"
+    "sodonotfearforiamwithyoudonotbedismayedforiamyourgod",
+    "allthingsworktogetherforgoodtothosewholovegod"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -276,9 +278,18 @@
     "prayer_john_14_27_peace_i_leave_with_you",
     "story_zacchaeus_come_down_salvation",
     "romans_8_31_if_god_is_for_us",
-    "isaiah_41_10_do_not_fear"
+    "isaiah_41_10_do_not_fear",
+    "romans_8_28_all_things_work_together"
   ],
   "records": [
+    {
+      "verse": "ROMANS 8:28",
+      "headline": "All things work together for good to those who love God",
+      "topic_id": "romans_8_28_all_things_work_together",
+      "category": "promise",
+      "timestamp": "2026-12-02 03:33:29",
+      "fb_video_id": "1937375874302162"
+    },
     {
       "verse": "ISAIAH 41:10",
       "headline": "So do not fear, for I am with you; do not be dismayed, for I am your God.",
