@@ -6,6 +6,7 @@ __pycache__/
 
 # Environments
 .venv/
+kids_bot/
 env/
 venv/
 ENV/
