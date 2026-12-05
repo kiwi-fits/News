@@ -108,7 +108,8 @@
     "PSALM 125:2",
     "PSALM 147:3",
     "ISAIAH 41:10",
-    "JOSHUA 21:45"
+    "JOSHUA 21:45",
+    "PSALM 119:160"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -228,7 +229,8 @@
     "whenthepeopleshoutedwithagreatshoutthewallfelldownflat",
     "fearnotforiamwithyoudonotbedismayed",
     "iwillbothliedowninpeaceandsleepforyoualonemakemedwellinsafety",
-    "ancientstonesinthejudeandesertechotheunfailingpromisesofgod"
+    "ancientstonesinthejudeandesertechotheunfailingpromisesofgod",
+    "hiddeninthesilentjudeandustancientscrollsrevealgodsunfailingword"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -364,9 +366,18 @@
     "parable_mustard_seed_faith_moves_mountains",
     "mystery_walls_of_jericho_fallen",
     "prayer_psalm_4_8_sleep_in_peace",
-    "joshua_21_45_archaeology_promises"
+    "joshua_21_45_archaeology_promises",
+    "psalm_119_160_dead_sea_scrolls"
   ],
   "records": [
+    {
+      "verse": "PSALM 119:160",
+      "headline": "Hidden in the silent Judean dust, ancient scrolls reveal God's unfailing word",
+      "topic_id": "psalm_119_160_dead_sea_scrolls",
+      "category": "mystery",
+      "timestamp": "2026-12-05 20:55:36",
+      "fb_video_id": "1710593593974931"
+    },
     {
       "verse": "JOSHUA 21:45",
       "headline": "Ancient stones in the Judean desert echo the unfailing promises of God",
