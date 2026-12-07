@@ -1,6 +1,8 @@
 import os
 import math
 import time
+from datetime import datetime
+import random
 from ffmpeg_utils import get_video_encode_args
 import shutil
 import tempfile
@@ -446,6 +448,15 @@ def create_christian_word_subtitles(words, width=VIDEO_WIDTH, height=VIDEO_HEIGH
                 outline=(235, 195, 85, 240),
                 width=2
             )
+            if datetime.now().month == 12:
+                cap_path = os.path.join(BASE_DIR, "assets", "christmas_cap.png")
+                if os.path.exists(cap_path):
+                    cap_img = Image.open(cap_path).convert("RGBA")
+                    cap_img.thumbnail((115, 115), Image.Resampling.LANCZOS)
+                    cap_img = cap_img.rotate(30, expand=True, resample=Image.Resampling.BICUBIC)
+                    cap_x = max(0, int(pill_x) - 34)
+                    cap_y = max(0, int(pill_y) - 52)
+                    frame_img.paste(cap_img, (cap_x, cap_y), cap_img)
 
             # Draw Centered Line 1
             visible_l1 = [w for w in page["line1"] if page_words.index(w) <= k]
@@ -500,6 +511,105 @@ def create_christian_word_subtitles(words, width=VIDEO_WIDTH, height=VIDEO_HEIGH
     created_files.append(playlist_path)
     return playlist_path, created_files, tmp_dir
 
+_CACHED_CHRISTMAS_FRAME = None
+_CACHED_CHRISTMAS_SNOW = None
+_CACHED_CHRISTMAS_BELL = None
+
+
+def _draw_christmas_bell(draw, cx, cy, scale=1.0):
+    """Draw a festive golden Christmas bell with a red bow."""
+    s = scale
+    # Bell body (trapezoid + dome)
+    gold = (255, 215, 95, 235)
+    gold_dark = (210, 160, 45, 240)
+    bell_pts = [
+        (cx - int(14 * s), cy - int(12 * s)),
+        (cx + int(14 * s), cy - int(12 * s)),
+        (cx + int(24 * s), cy + int(22 * s)),
+        (cx - int(24 * s), cy + int(22 * s)),
+    ]
+    draw.polygon(bell_pts, fill=gold, outline=gold_dark)
+    draw.ellipse([cx - int(14 * s), cy - int(24 * s), cx + int(14 * s), cy], fill=gold, outline=gold_dark)
+    # Clapper
+    draw.ellipse([cx - int(6 * s), cy + int(18 * s), cx + int(6 * s), cy + int(30 * s)], fill=gold_dark)
+    # Red bow on top
+    red = (215, 35, 50, 240)
+    draw.polygon([(cx, cy - int(22 * s)), (cx - int(18 * s), cy - int(32 * s)), (cx - int(14 * s), cy - int(16 * s))], fill=red)
+    draw.polygon([(cx, cy - int(22 * s)), (cx + int(18 * s), cy - int(32 * s)), (cx + int(14 * s), cy - int(16 * s))], fill=red)
+    draw.ellipse([cx - int(5 * s), cy - int(26 * s), cx + int(5 * s), cy - int(16 * s)], fill=(245, 60, 75, 255))
+
+
+def get_christmas_frame_overlay(width=VIDEO_WIDTH, height=VIDEO_HEIGHT):
+    """Cached festive gold/crimson border + bells for December (no center scrim)."""
+    global _CACHED_CHRISTMAS_FRAME
+    out_path = os.path.join(OUTPUT_DIR, "christmas_frame_overlay_v2.png")
+    if _CACHED_CHRISTMAS_FRAME and os.path.exists(_CACHED_CHRISTMAS_FRAME):
+        return _CACHED_CHRISTMAS_FRAME
+
+    frame = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(frame)
+
+    # Subtle warm crimson/gold top & bottom edge glow (keeps center 100% clear)
+    for y in range(0, 90):
+        alpha = int(110 * (1.0 - y / 90.0))
+        draw.line([(0, y), (width, y)], fill=(120, 12, 24, alpha))
+    for y in range(height - 90, height):
+        alpha = int(110 * ((y - (height - 90)) / 90.0))
+        draw.line([(0, y), (width, y)], fill=(120, 12, 24, alpha))
+
+    # Thin metallic gold inner border
+    draw.rectangle([(14, 14), (width - 15, height - 15)], outline=(255, 215, 110, 160), width=3)
+
+    frame.save(out_path, "PNG")
+    _CACHED_CHRISTMAS_FRAME = out_path
+    return out_path
+
+
+def get_christmas_bell_sprite():
+    """Cached 220x220 transparent Christmas bell sprite for animated swinging."""
+    global _CACHED_CHRISTMAS_BELL
+    out_path = os.path.join(OUTPUT_DIR, "christmas_bell_sprite_v2.png")
+    if _CACHED_CHRISTMAS_BELL and os.path.exists(_CACHED_CHRISTMAS_BELL):
+        return _CACHED_CHRISTMAS_BELL
+
+    custom_bell = os.path.join(BASE_DIR, "assets", "christmas_bell.png")
+    if os.path.exists(custom_bell):
+        bell_img = Image.open(custom_bell).convert("RGBA")
+        bell_img.thumbnail((220, 220), Image.Resampling.LANCZOS)
+        canvas = Image.new("RGBA", (220, 220), (0, 0, 0, 0))
+        canvas.paste(bell_img, ((220 - bell_img.width) // 2, (220 - bell_img.height) // 2), bell_img)
+        canvas.save(out_path, "PNG")
+    else:
+        bell_img = Image.new("RGBA", (220, 220), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(bell_img)
+        _draw_christmas_bell(draw, 110, 112, scale=1.9)
+        bell_img.save(out_path, "PNG")
+    _CACHED_CHRISTMAS_BELL = out_path
+    return out_path
+
+
+def get_christmas_snow_overlay(width=VIDEO_WIDTH, height=VIDEO_HEIGHT):
+    """Cached double-height transparent snow layer for smooth downward scrolling."""
+    global _CACHED_CHRISTMAS_SNOW
+    out_path = os.path.join(OUTPUT_DIR, "christmas_snow_overlay.png")
+    if _CACHED_CHRISTMAS_SNOW and os.path.exists(_CACHED_CHRISTMAS_SNOW):
+        return _CACHED_CHRISTMAS_SNOW
+
+    rng = random.Random(2512)
+    snow = Image.new("RGBA", (width, height * 2), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(snow)
+    for _ in range(140):
+        x = rng.randint(10, width - 10)
+        y = rng.randint(0, height - 1)
+        r = rng.randint(2, 6)
+        alpha = rng.randint(130, 225)
+        for offset_y in (y, y + height):
+            draw.ellipse([x - r, offset_y - r, x + r, offset_y + r], fill=(255, 255, 255, alpha))
+    snow.save(out_path, "PNG")
+    _CACHED_CHRISTMAS_SNOW = out_path
+    return out_path
+
+
 def compose_christian_reel(visual_path, voice_audio_path, voice_duration, headline, verse_reference=None, category="promise", subtitles=None):
     """
     Composes a broadcast-quality 9:16 vertical Reel for 'Jesus Hears You':
@@ -516,8 +626,7 @@ def compose_christian_reel(visual_path, voice_audio_path, voice_duration, headli
     # Seamless infinite loop: tight 0.35s tail so reel loops instantly without awkward pause
     total_duration = max(6.0, voice_duration + 0.35)
 
-    overlay_png = create_christian_overlay_card(headline, verse_reference, category)
-    files_to_clean = [overlay_png]
+    files_to_clean = []
 
     sub_playlist, sub_files, sub_tmp_dir = None, [], None
     if subtitles:
@@ -537,7 +646,17 @@ def compose_christian_reel(visual_path, voice_audio_path, voice_duration, headli
     # Ensure background devotional audio exists
     bg_music = CHRISTIAN_BG_AUDIO_PATH if os.path.exists(CHRISTIAN_BG_AUDIO_PATH) else os.path.join(BASE_DIR, "assets", "audio", "news_bg.mp3")
 
-    extra_inputs = ["-i", overlay_png, "-i", voice_audio_path, "-i", bg_music]
+    is_december = datetime.now().month == 12
+    christmas_frame = get_christmas_frame_overlay() if is_december else None
+    christmas_snow = get_christmas_snow_overlay() if is_december else None
+    christmas_bell = get_christmas_bell_sprite() if is_december else None
+    extra_inputs = ["-i", voice_audio_path, "-i", bg_music]
+    if christmas_frame:
+        extra_inputs.extend(["-i", christmas_frame])
+    if christmas_snow:
+        extra_inputs.extend(["-loop", "1", "-r", str(fps), "-i", christmas_snow])
+    if christmas_bell:
+        extra_inputs.extend(["-loop", "1", "-r", str(fps), "-i", christmas_bell])
     if sub_playlist:
         extra_inputs.extend(["-f", "concat", "-safe", "0", "-i", sub_playlist])
 
@@ -546,19 +665,31 @@ def compose_christian_reel(visual_path, voice_audio_path, voice_duration, headli
     if is_video_bg:
         # Full dynamic motion video background (Pixabay Video)
         input_args = ["-stream_loop", "-1", "-i", single_path]
-        overlay_idx = 1
-        voice_idx = 2
-        bg_audio_idx = 3
-        sub_idx = 4
+        voice_idx = 1
+        bg_audio_idx = 2
+        xmas_idx = 3 if christmas_frame else None
+        snow_idx = 4 if christmas_snow else None
+        bell_idx = 5 if christmas_bell else None
+        sub_idx = 6 if christmas_bell else (5 if christmas_snow else (4 if christmas_frame else 3))
 
         base_v_filter = (
             f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
             f"fps={fps},setsar=1[vbg];"
         )
+        v_cur = "[vbg]"
+        if snow_idx is not None:
+            base_v_filter += f"[{snow_idx}:v]crop=1080:1920:0:'1920-mod(t*140,1920)'[vsnow_crop];{v_cur}[vsnow_crop]overlay=0:0:shortest=1[vsnow];"
+            v_cur = "[vsnow]"
+        if xmas_idx is not None:
+            base_v_filter += f"{v_cur}[{xmas_idx}:v]overlay=0:0[vxmas];"
+            v_cur = "[vxmas]"
+        if bell_idx is not None:
+            base_v_filter += f"[{bell_idx}:v]rotate='0.22*sin(2*PI*t/1.4)':c=none:ow=220:oh=220[vbell_rot];{v_cur}[vbell_rot]overlay=W-235:18:shortest=1[vbell];"
+            v_cur = "[vbell]"
         if sub_playlist:
-            base_v_filter += f"[vbg][{overlay_idx}:v]overlay=0:0[vwith_top];[vwith_top][{sub_idx}:v]overlay=0:0[vout];"
+            base_v_filter += f"{v_cur}[{sub_idx}:v]overlay=0:0[vout];"
         else:
-            base_v_filter += f"[vbg][{overlay_idx}:v]overlay=0:0[vout];"
+            base_v_filter += f"{v_cur}null[vout];"
 
     elif is_multi_image:
         valid_images = [p for p in visual_path if p and os.path.exists(p)]
@@ -584,34 +715,58 @@ def compose_christian_reel(visual_path, voice_audio_path, voice_duration, headli
             concat_inputs += f"[v{i}]"
 
         filter_parts.append(f"{concat_inputs}concat=n={n}:v=1:a=0[vslides];")
-        overlay_idx = n
-        voice_idx = n + 1
-        bg_audio_idx = n + 2
-        sub_idx = n + 3
+        voice_idx = n
+        bg_audio_idx = n + 1
+        xmas_idx = (n + 2) if christmas_frame else None
+        snow_idx = (n + 3) if christmas_snow else None
+        bell_idx = (n + 4) if christmas_bell else None
+        sub_idx = (n + 5) if christmas_bell else ((n + 4) if christmas_snow else ((n + 3) if christmas_frame else (n + 2)))
 
+        v_cur = "[vslides]"
+        if snow_idx is not None:
+            filter_parts.append(f"[{snow_idx}:v]crop=1080:1920:0:'1920-mod(t*140,1920)'[vsnow_crop];{v_cur}[vsnow_crop]overlay=0:0:shortest=1[vsnow];")
+            v_cur = "[vsnow]"
+        if xmas_idx is not None:
+            filter_parts.append(f"{v_cur}[{xmas_idx}:v]overlay=0:0[vxmas];")
+            v_cur = "[vxmas]"
+        if bell_idx is not None:
+            filter_parts.append(f"[{bell_idx}:v]rotate='0.22*sin(2*PI*t/1.4)':c=none:ow=220:oh=220[vbell_rot];{v_cur}[vbell_rot]overlay=W-235:18:shortest=1[vbell];")
+            v_cur = "[vbell]"
         if sub_playlist:
-            filter_parts.append(f"[vslides][{overlay_idx}:v]overlay=0:0[vwith_top];[vwith_top][{sub_idx}:v]overlay=0:0[vout];")
+            filter_parts.append(f"{v_cur}[{sub_idx}:v]overlay=0:0[vout];")
         else:
-            filter_parts.append(f"[vslides][{overlay_idx}:v]overlay=0:0[vout];")
+            filter_parts.append(f"{v_cur}null[vout];")
         base_v_filter = "".join(filter_parts)
 
     else:
         img_target = single_path
         input_args = ["-loop", "1", "-i", img_target]
-        overlay_idx = 1
-        voice_idx = 2
-        bg_audio_idx = 3
-        sub_idx = 4
+        voice_idx = 1
+        bg_audio_idx = 2
+        xmas_idx = 3 if christmas_frame else None
+        snow_idx = 4 if christmas_snow else None
+        bell_idx = 5 if christmas_bell else None
+        sub_idx = 6 if christmas_bell else (5 if christmas_snow else (4 if christmas_frame else 3))
 
         base_v_filter = (
             f"[0:v]loop=loop=-1:size=1:start=0,"
             f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
             f"zoompan=z='min(zoom+0.00025,1.05)':d={total_frames}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps={fps}[vzoomed];"
         )
+        v_cur = "[vzoomed]"
+        if snow_idx is not None:
+            base_v_filter += f"[{snow_idx}:v]crop=1080:1920:0:'1920-mod(t*140,1920)'[vsnow_crop];{v_cur}[vsnow_crop]overlay=0:0:shortest=1[vsnow];"
+            v_cur = "[vsnow]"
+        if xmas_idx is not None:
+            base_v_filter += f"{v_cur}[{xmas_idx}:v]overlay=0:0[vxmas];"
+            v_cur = "[vxmas]"
+        if bell_idx is not None:
+            base_v_filter += f"[{bell_idx}:v]rotate='0.22*sin(2*PI*t/1.4)':c=none:ow=220:oh=220[vbell_rot];{v_cur}[vbell_rot]overlay=W-235:18:shortest=1[vbell];"
+            v_cur = "[vbell]"
         if sub_playlist:
-            base_v_filter += f"[vzoomed][{overlay_idx}:v]overlay=0:0[vwith_top];[vwith_top][{sub_idx}:v]overlay=0:0[vout];"
+            base_v_filter += f"{v_cur}[{sub_idx}:v]overlay=0:0[vout];"
         else:
-            base_v_filter += f"[vzoomed][{overlay_idx}:v]overlay=0:0[vout];"
+            base_v_filter += f"{v_cur}null[vout];"
 
     # Peaceful sidechain ducking: background piano softly dips when voiceover speaks
     audio_filter = (

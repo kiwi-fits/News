@@ -178,12 +178,10 @@ def is_genuine_jesus_clip(hit, min_duration=5):
     hard_rejects = [
         "santa", "wrapping", "paper", "coffee", "tea", "beverage", "drink", "girl",
         "bridge", "elevator", "liberty", "statue of liberty", "usa", "manhattan",
-        "camel", "crib", "manger", "advent", "wise men", "three kings",
-        "shepherds", "reindeer", "snowman",
+        "camel", "reindeer", "snowman",
         "pope", "bishop", "cemetery", "graveyard", "rotting christ", "heavy metal", "rock concert",
         "zen", "meditation", "spa", "relaxing", "yoga", "city", "bus", "pedestrian", "walk", "craft",
-        "cathedral", "church", "altar", "stained glass", "pew", "chapel", "monastery",
-        "steeple", "crypt", "basilica", "building", "screensaver", "heart monitor", "hospital",
+        "crypt", "building", "screensaver", "heart monitor", "hospital",
         "knight", "armor", "shield", "island"
     ]
     if any(hr in tags for hr in hard_rejects):
@@ -193,10 +191,12 @@ def is_genuine_jesus_clip(hit, min_duration=5):
     if ("mary" in tags or "madonna" in tags) and not any(sf in tags for sf in ["jesus", "cristo", "redeemer", "christ"]):
         return False
 
-    # Must depict Jesus / Christ / Cross directly
+    # Must depict Jesus / Christ / Cross / Church / Nativity directly
     has_jesus = any(k in tags for k in ["jesus", "christ", "crucifixion", "crucifix", "calvary", "savior", "cristo"])
     has_cross = "cross" in tags and any(k in tags for k in ["god", "faith", "holy", "salvation", "resurrection", "calvary", "crucifixion"])
-    return has_jesus or has_cross
+    has_church = any(k in tags for k in ["church", "cathedral", "chapel", "basilica"])
+    has_nativity = any(k in tags for k in ["nativity", "manger", "bethlehem", "advent", "wise men", "three kings", "shepherds"])
+    return has_jesus or has_cross or has_church or has_nativity
 
 
 def crop_to_exact_9_16(image_path, target_path, width=VIDEO_WIDTH, height=VIDEO_HEIGHT):
