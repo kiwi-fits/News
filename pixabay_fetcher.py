@@ -399,6 +399,14 @@ def fetch_pixabay_jesus_video(query="jesus christ", min_duration=5, headline="",
             except Exception as e:
                 print(f"Pixabay Video download notice: {e}")
 
+    try:
+        from wikimedia_fetcher import fetch_wikimedia_jesus_video
+        wm_clip = fetch_wikimedia_jesus_video(OUTPUT_DIR)
+        if wm_clip:
+            return wm_clip
+    except Exception as e:
+        print(f"Wikimedia fallback notice: {e}")
+
     return None
 
 

@@ -115,7 +115,8 @@
     "PSALM 77:14",
     "PSALM 78:15",
     "HEBREWS 4:12",
-    "LAMENTATIONS 3:25"
+    "LAMENTATIONS 3:25",
+    "PSALM 56:8"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -241,7 +242,8 @@
     "beholdtheancientwonderswheregodprovedhispromisesareeverlastingtoday",
     "hesplittherocksinthewildernessandgavethemwaterinabundance",
     "inthesilentdesertcavesancientscrollspreservegodslivingandactivevoicetoday",
-    "thosewhowaituponthelordshallrenewtheirstrengthwithjoy"
+    "thosewhowaituponthelordshallrenewtheirstrengthwithjoy",
+    "godrememberseveryprayerwhisperedinthequietmidnighthoursofyoursoul"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -383,9 +385,18 @@
     "psalm_145_18_lord_is_near",
     "psalm_77_14_biblical_wonders",
     "hebrews_4_12_dead_sea_scrolls",
-    "lamentations_3_25_renewed_strength"
+    "lamentations_3_25_renewed_strength",
+    "psalm_56_8_tears_bottled"
   ],
   "records": [
+    {
+      "verse": "PSALM 56:8",
+      "headline": "God remembers every prayer whispered in the quiet midnight hours of your soul",
+      "topic_id": "psalm_56_8_tears_bottled",
+      "category": "mystery",
+      "timestamp": "2026-12-07 12:40:30",
+      "fb_video_id": "2303033137291715"
+    },
     {
       "verse": "LAMENTATIONS 3:25",
       "headline": "Those who wait upon the Lord shall renew their strength with joy",
