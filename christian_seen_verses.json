@@ -113,7 +113,9 @@
     "PROVERBS 3:5-6",
     "PSALM 145:18",
     "PSALM 77:14",
-    "PSALM 78:15"
+    "PSALM 78:15",
+    "HEBREWS 4:12",
+    "LAMENTATIONS 3:25"
   ],
   "seen_headlines": [
     "asthesunrisesremembergodssteadfastloveandunfailinggracesurroundyou",
@@ -237,7 +239,9 @@
     "hiddeninthesilentjudeandustancientscrollsrevealgodsunfailingword",
     "thelordisneartoallwhocalluponhiminprofoundtruth",
     "beholdtheancientwonderswheregodprovedhispromisesareeverlastingtoday",
-    "hesplittherocksinthewildernessandgavethemwaterinabundance"
+    "hesplittherocksinthewildernessandgavethemwaterinabundance",
+    "inthesilentdesertcavesancientscrollspreservegodslivingandactivevoicetoday",
+    "thosewhowaituponthelordshallrenewtheirstrengthwithjoy"
   ],
   "seen_topic_ids": [
     "christian_mystery_1795231647",
@@ -377,9 +381,27 @@
     "psalm_119_160_dead_sea_scrolls",
     "proverbs_3_5_trust_in_the_lord_with_all_your_heart",
     "psalm_145_18_lord_is_near",
-    "psalm_77_14_biblical_wonders"
+    "psalm_77_14_biblical_wonders",
+    "hebrews_4_12_dead_sea_scrolls",
+    "lamentations_3_25_renewed_strength"
   ],
   "records": [
+    {
+      "verse": "LAMENTATIONS 3:25",
+      "headline": "Those who wait upon the Lord shall renew their strength with joy",
+      "topic_id": "lamentations_3_25_renewed_strength",
+      "category": "parable",
+      "timestamp": "2026-12-07 12:20:09",
+      "fb_video_id": "1835913860790771"
+    },
+    {
+      "verse": "HEBREWS 4:12",
+      "headline": "In the silent desert caves, ancient scrolls preserve God's living and active voice today",
+      "topic_id": "hebrews_4_12_dead_sea_scrolls",
+      "category": "mystery",
+      "timestamp": "2026-12-07 11:00:11",
+      "fb_video_id": "2214725306121767"
+    },
     {
       "verse": "PSALM 78:15",
       "headline": "He split the rocks in the wilderness and gave them water in abundance",

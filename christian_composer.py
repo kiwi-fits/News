@@ -458,6 +458,30 @@ def create_christian_word_subtitles(words, width=VIDEO_WIDTH, height=VIDEO_HEIGH
                     cap_y = max(0, int(pill_y) - 52)
                     frame_img.paste(cap_img, (cap_x, cap_y), cap_img)
 
+            # Safe-zone CTA pill just above the CC box, larger font
+            cta_text = "Share It. Good News Arrives Soon!"
+            cta_font = get_devotional_font(32, bold=True)
+            cta_bbox = draw.textbbox((0, 0), cta_text, font=cta_font)
+            cta_tw = cta_bbox[2] - cta_bbox[0]
+            cta_th = cta_bbox[3] - cta_bbox[1]
+            cta_pw = cta_tw + 56
+            cta_ph = cta_th + 28
+            cta_px = (width - cta_pw) // 2
+            cta_py = pill_y - cta_ph - 26
+            draw.rounded_rectangle(
+                [cta_px, cta_py, cta_px + cta_pw, cta_py + cta_ph],
+                radius=22,
+                fill=(255, 205, 55, 248),
+                outline=(255, 255, 255, 245),
+                width=3,
+            )
+            draw.text(
+                (cta_px + 28, cta_py + 12),
+                cta_text,
+                font=cta_font,
+                fill=(25, 8, 12, 255),
+            )
+
             # Draw Centered Line 1
             visible_l1 = [w for w in page["line1"] if page_words.index(w) <= k]
             is_single_line = len(page["line2"]) == 0

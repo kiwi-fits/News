@@ -158,7 +158,7 @@ def get_recent_christian_video_ids(limit=40):
         return set()
 
 
-def is_genuine_jesus_clip(hit, min_duration=5):
+def is_genuine_jesus_clip(hit, min_duration=5, allow_christmas=False):
     """
     Validates that a video hit actually depicts Jesus Christ, Christ the Redeemer,
     the Holy Cross, Calvary, or the Resurrection, rather than generic buildings,
@@ -191,12 +191,14 @@ def is_genuine_jesus_clip(hit, min_duration=5):
     if ("mary" in tags or "madonna" in tags) and not any(sf in tags for sf in ["jesus", "cristo", "redeemer", "christ"]):
         return False
 
-    # Must depict Jesus / Christ / Cross / Church / Nativity directly
+    # Must depict Jesus / Christ / Cross / Church directly (Nativity only when allow_christmas=True)
     has_jesus = any(k in tags for k in ["jesus", "christ", "crucifixion", "crucifix", "calvary", "savior", "cristo"])
     has_cross = "cross" in tags and any(k in tags for k in ["god", "faith", "holy", "salvation", "resurrection", "calvary", "crucifixion"])
     has_church = any(k in tags for k in ["church", "cathedral", "chapel", "basilica"])
-    has_nativity = any(k in tags for k in ["nativity", "manger", "bethlehem", "advent", "wise men", "three kings", "shepherds"])
-    return has_jesus or has_cross or has_church or has_nativity
+    if allow_christmas:
+        has_nativity = any(k in tags for k in ["nativity", "manger", "bethlehem", "advent", "wise men", "three kings", "shepherds"])
+        return has_jesus or has_cross or has_church or has_nativity
+    return has_jesus or has_cross or has_church
 
 
 def crop_to_exact_9_16(image_path, target_path, width=VIDEO_WIDTH, height=VIDEO_HEIGHT):
