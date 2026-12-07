@@ -1,6 +1,7 @@
 import os
 import math
 import time
+from ffmpeg_utils import get_video_encode_args
 import shutil
 import tempfile
 import subprocess
@@ -476,9 +477,7 @@ def compose_ai_news_reel(visual_path, voice_audio_path, voice_duration, headline
         "-filter_complex", filter_complex,
         "-map", "[vout]",
         "-map", "[aout]",
-        "-c:v", "libx264",
-        "-preset", "veryfast",
-        "-crf", "22",
+        *get_video_encode_args(),
         "-pix_fmt", "yuv420p",
         "-c:a", "aac",
         "-b:a", "192k",

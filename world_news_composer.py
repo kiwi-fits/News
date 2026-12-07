@@ -1,6 +1,7 @@
 import os
 import math
 import time
+from ffmpeg_utils import get_video_encode_args
 import shutil
 import tempfile
 import subprocess
@@ -446,7 +447,7 @@ def compose_world_news_reel(visual_path, voice_audio_path, voice_duration, headl
         *input_args, *extra_inputs,
         "-filter_complex", base_v_filter + audio_filter,
         "-map", "[vout]", "-map", "[aout]",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
+        *get_video_encode_args(),
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
         "-t", str(total_duration), "-movflags", "+faststart",
         out_video
