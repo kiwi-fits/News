@@ -1,6 +1,6 @@
 {
-  "status": "offline",
-  "last_heartbeat": 0,
-  "timestamp_utc": "2026-12-07 07:21:53 UTC",
-  "local_time": "2026-12-07 12:51:53"
+  "status": "online",
+  "last_heartbeat": 1796628141,
+  "timestamp_utc": "2026-12-07 07:22:21 UTC",
+  "local_time": "2026-12-07 12:52:21"
 }
