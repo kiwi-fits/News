@@ -63,7 +63,7 @@ def save_christian_history(item):
             history[i] = item
             try:
                 with open(CHRISTIAN_HISTORY_FILE, "w", encoding="utf-8") as f:
-                    json.dump(history[:10], f, ensure_ascii=False, indent=2)
+                    json.dump(history[:10], f, ensure_ascii=False, separators=(",", ":"))
             except Exception:
                 pass
             return
@@ -72,7 +72,7 @@ def save_christian_history(item):
     history = history[:10]
     try:
         with open(CHRISTIAN_HISTORY_FILE, "w", encoding="utf-8") as f:
-            json.dump(history, f, ensure_ascii=False, indent=2)
+            json.dump(history, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:
         print(f"Notice: Failed to save christian history: {e}")
 
@@ -108,17 +108,17 @@ def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_s
     if not cat:
         cat = get_scheduled_christian_category()
 
-    print(f"\n✝️ ========================================================")
+    print("\n✝️ ========================================================")
     print(f"✝️ Jesus Hears You Devotional Pipeline: {cat['badge_tag']} ({cat['time_slot']})")
-    print(f"✝️ ========================================================\n")
+    print("✝️ ========================================================\n")
 
     # 2. Content Generation
     if custom_story and (custom_story.get("script") or custom_story.get("voiceover_script")):
         story = custom_story
         if not story.get("visual_prompts"):
             story["visual_prompts"] = [
-                f"Peaceful serene Christian morning light, cross on hill, warm sunrise, cinematic 9:16 vertical 8k",
-                f"Hands praying with open Holy Bible, soft golden candlelight, sacred hope, cinematic 9:16 vertical 8k"
+                "Peaceful serene Christian morning light, cross on hill, warm sunrise, cinematic 9:16 vertical 8k",
+                "Hands praying with open Holy Bible, soft golden candlelight, sacred hope, cinematic 9:16 vertical 8k"
             ]
     else:
         story = generate_christian_story(cat["id"])
@@ -143,7 +143,7 @@ def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_s
         return {"success": False, "error": "Voice synthesis failed."}
 
     # 4. Visual Imagery (Thematic Jesus Christ Visual matching reel topic, no rapid transitions)
-    print(f"🎨 Selecting Thematic Jesus Christ 9:16 visual...")
+    print("🎨 Selecting Thematic Jesus Christ 9:16 visual...")
     if custom_story and custom_story.get("visual_paths"):
         visual_paths = custom_story["visual_paths"]
         if isinstance(visual_paths, str):
@@ -225,14 +225,14 @@ def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_s
         else:
             if fb_res.get("error_code") == 368 or fb_res.get("blocked_temporarily"):
                 item["status"] = "FB Error 368: Temporary Block (Uploads Paused)"
-                print(f"🛑 'Jesus Hears You' Facebook Error 368 active. Pausing further attempts.")
+                print("🛑 'Jesus Hears You' Facebook Error 368 active. Pausing further attempts.")
             else:
                 item["status"] = f"FB Error: {fb_res.get('error', 'Failed')}"
 
     # 6B. Auto-Publish to YouTube Shorts
     if should_yt:
         if is_youtube_configured():
-            print(f"📺 Publishing devotional Reel to YouTube Shorts...")
+            print("📺 Publishing devotional Reel to YouTube Shorts...")
             yt_res = publish_to_youtube_shorts(
                 video_path=reel_video_path,
                 headline=headline,

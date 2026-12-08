@@ -1,14 +1,11 @@
 import os
-import json
 import time
 import requests
 from config import (
-    BASE_DIR,
     YOUTUBE_CLIENT_ID,
     YOUTUBE_CLIENT_SECRET,
     YOUTUBE_REFRESH_TOKEN,
     YOUTUBE_PRIVACY_STATUS,
-    ENABLE_YOUTUBE_CHRISTIAN_PUBLISH,
     ENABLE_YOUTUBE_NEWS_PUBLISH,
     NEWS_YOUTUBE_CLIENT_ID,
     NEWS_YOUTUBE_CLIENT_SECRET,
@@ -66,7 +63,6 @@ def get_youtube_access_token(channel="christian"):
     Exchanges the permanent OAuth refresh token for a short-lived access token.
     Caches token in memory per channel until 60 seconds before expiration.
     """
-    global _cached_tokens
     now = time.time()
     cached = _cached_tokens.get(channel)
     if cached and now < cached[1]:
@@ -99,7 +95,7 @@ def get_youtube_access_token(channel="christian"):
         print(f"Notice: YouTube OAuth refresh error ({channel}): {e}")
         return None
 
-def _execute_resumable_upload(video_path, metadata, access_token, log_title=None):
+def _execute_resumable_upload(video_path, metadata, access_token, log_title=None, is_short=True):
     """
     Executes a Google YouTube Resumable Video Upload:
     1. Sends metadata packet to obtain upload session Location URL.
@@ -130,23 +126,24 @@ def _execute_resumable_upload(video_path, metadata, access_token, log_title=None
             return {"success": False, "error": "No resumable upload Location header returned by YouTube."}
 
         # Stream Video Binary Payload
-        print(f"🚀 Uploading video bytes to YouTube...")
+        print("🚀 Uploading video bytes to YouTube...")
         with open(video_path, "rb") as video_file:
             upload_headers = {
                 "Content-Type": "video/mp4",
                 "Content-Length": str(file_size)
             }
-            upload_resp = _session.put(upload_url, headers=upload_headers, data=video_file, timeout=120)
+            upload_resp = _session.put(upload_url, headers=upload_headers, data=video_file, timeout=300)
 
         if upload_resp.status_code in (200, 201):
             res_data = upload_resp.json()
             video_id = res_data.get("id")
-            shorts_url = f"https://www.youtube.com/shorts/{video_id}"
-            print(f"🎉 Successfully posted to YouTube Shorts! URL: {shorts_url}")
+            video_url = f"https://www.youtube.com/shorts/{video_id}" if is_short else f"https://www.youtube.com/watch?v={video_id}"
+            label = "YouTube Shorts" if is_short else "YouTube"
+            print(f"🎉 Successfully posted to {label}! URL: {video_url}")
             return {
                 "success": True,
                 "video_id": video_id,
-                "url": shorts_url,
+                "url": video_url,
                 "title": display_title
             }
         else:
@@ -158,7 +155,7 @@ def _execute_resumable_upload(video_path, metadata, access_token, log_title=None
     except Exception as e:
         return {"success": False, "error": f"YouTube upload exception: {str(e)}"}
 
-def publish_to_youtube_shorts(video_path, headline, script="", verse_reference="", tags=None, privacy_status=None):
+def publish_to_youtube_shorts(video_path, headline, script="", verse_reference="", tags=None, privacy_status=None, is_short=True):
     """
     Uploads a 9:16 vertical video directly as a Christian devotional YouTube Short:
     - Sets title (max 100 chars, includes #Shorts)
@@ -182,7 +179,7 @@ def publish_to_youtube_shorts(video_path, headline, script="", verse_reference="
     # 1. Format Title (YouTube max length: 100 characters)
     clean_title = (headline or "").strip().rstrip(".! ")
     emoji_prefix = "✝️ " if not any(clean_title.startswith(e) for e in ["✝️", "🕊️", "🙏", "✨", "📖", "🌅"]) else ""
-    suffix = " #Shorts"
+    suffix = " #Shorts" if is_short else ""
     max_headline_len = 97 - len(emoji_prefix) - len(suffix)
     if len(clean_title) > max_headline_len:
         clean_title = clean_title[:max_headline_len].rsplit(" ", 1)[0]
@@ -190,11 +187,12 @@ def publish_to_youtube_shorts(video_path, headline, script="", verse_reference="
     if len(title) > 100:
         title = title[:97] + "..."
     if not title.strip():
-        title = "✝️ Jesus Hears You • Daily Bible Verse #Shorts"
+        title = "✝️ Jesus Hears You • Daily Bible Verse #Shorts" if is_short else "✝️ Jesus Hears You • Daily Bible Reflection"
 
     # 2. Format Description with Prayer Magnet Call to Action
     verse_line = f"📖 Scripture: {verse_reference}\n" if verse_reference else ""
     script_snippet = f"\n🕊️ Devotional Message:\n{script.strip()}\n" if script else ""
+    shorts_tag = "#Shorts " if is_short else ""
     description = (
         f"✝️ Jesus Hears You • Daily Christian Devotional & Prayer\n\n"
         f"{verse_line}"
@@ -203,12 +201,12 @@ def publish_to_youtube_shorts(video_path, headline, script="", verse_reference="
         f"💬 Leave your prayer request below — we pray over every name! Type AMEN to claim this blessing today! 🙏✨\n"
         f"🔔 Subscribe to @JesusHearsYou for daily uplifting Bible verses and Christian prayers! ✝️\n"
         f"↗️ Share this blessing with someone who needs God's peace today! ❤️\n\n"
-        f"#Shorts #JesusHearsYou #Jesus #BibleVerse #DailyDevotional #Christian #Faith #Prayer #GodIsGood #ChristianMotivation #HolySpirit"
+        f"{shorts_tag}#JesusHearsYou #Jesus #BibleVerse #DailyDevotional #Christian #Faith #Prayer #GodIsGood #ChristianMotivation #HolySpirit"
     ).strip()
 
     # 3. High-Ranking Devotional Tags
-    default_tags = [
-        "Shorts", "JesusHearsYou", "Jesus", "BibleVerse", "ChristianShorts",
+    default_tags = (["Shorts", "ChristianShorts"] if is_short else ["ChristianVideo", "BibleStudy"]) + [
+        "JesusHearsYou", "Jesus", "BibleVerse",
         "DailyDevotional", "Prayer", "Faith", "Inspiration", "Gospel", "God",
         "JesusChrist", "ChristianMotivation", "MorningPrayer", "BiblePromises",
         "BedtimePrayer", "ScriptureOfTheDay"
@@ -237,9 +235,9 @@ def publish_to_youtube_shorts(video_path, headline, script="", verse_reference="
         }
     }
 
-    return _execute_resumable_upload(video_path, metadata, access_token, title)
+    return _execute_resumable_upload(video_path, metadata, access_token, title, is_short=is_short)
 
-def publish_news_to_youtube_shorts(video_path, headline, voice_script="", article_link=None, category="breaking", tags=None, privacy_status=None):
+def publish_news_to_youtube_shorts(video_path, headline, voice_script="", article_link=None, category="breaking", tags=None, privacy_status=None, is_short=True):
     """
     Uploads a 9:16 vertical Tamil news video directly as a YouTube Short:
     - High-CTR breaking news title with emojis & hashtags
@@ -264,7 +262,7 @@ def publish_news_to_youtube_shorts(video_path, headline, voice_script="", articl
     # 1. Format High-CTR News Title (YouTube max 100 chars)
     clean_title = (headline or "").strip().rstrip(".! ")
     # Truncate the raw headline so the full title fits within 97 chars with suffix
-    suffix = " #Shorts #TamilNews"
+    suffix = " #Shorts #TamilNews" if is_short else " | Tamil News"
     emoji_prefix = "🔴 " if not any(clean_title.startswith(e) for e in ["🔴", "🚨", "⚡", "📢", "💥"]) else ""
     max_headline_len = 97 - len(emoji_prefix) - len(suffix)
     if len(clean_title) > max_headline_len:
@@ -274,7 +272,7 @@ def publish_news_to_youtube_shorts(video_path, headline, voice_script="", articl
     if len(title) > 100:
         title = title[:97] + "..."
     if not title.strip():
-        title = "🔴 Tamil News Update #Shorts #TamilNews"
+        title = "🔴 Tamil News Update #Shorts #TamilNews" if is_short else "🔴 Tamil News Daily Roundup"
 
     # 2. Format News Description
     category_names = {
@@ -293,6 +291,7 @@ def publish_news_to_youtube_shorts(video_path, headline, voice_script="", articl
     body_text = f"\n🎙️ செய்தி சுருக்கம்:\n{voice_script.strip()}\n" if voice_script else ""
     source_line = f"\n🔗 மூலம்: {article_link}\n" if article_link else ""
 
+    news_shorts_tag = "#Shorts " if is_short else ""
     description = (
         f"🔴 செய்தி மையம் • 24/7 AI Tamil News Reels\n\n"
         f"📌 {headline}\n"
@@ -301,13 +300,13 @@ def publish_news_to_youtube_shorts(video_path, headline, voice_script="", articl
         f"{source_line}\n"
         f"🔔 உடனுக்குடன் உண்மைச் செய்திகளை அறிய எமது சேனலை Subscribe செய்யுங்கள்! 👍\n"
         f"↗️ இந்த முக்கியமான செய்தியை மற்றவர்களுக்கும் பகிருங்கள்!\n\n"
-        f"#Shorts #TamilNews #BreakingNews #SriLankaNews #TamilNaduNews #News #TamilShorts #SeithiMaiyam #TrendingNews"
+        f"{news_shorts_tag}#TamilNews #BreakingNews #SriLankaNews #TamilNaduNews #News #SeithiMaiyam #TrendingNews"
     ).strip()
 
     # 3. High-Ranking Tamil News Tags
-    default_tags = [
-        "Shorts", "TamilNews", "BreakingNews", "SriLankaNews", "NewsToday",
-        "SeithiMaiyam", "TamilNadu", "TrendingNews", "TamilShorts", "WorldNews",
+    default_tags = (["Shorts", "TamilShorts"] if is_short else ["TamilNewsVideo", "DailyNewsRoundup"]) + [
+        "TamilNews", "BreakingNews", "SriLankaNews", "NewsToday",
+        "SeithiMaiyam", "TamilNadu", "TrendingNews", "WorldNews",
         "AdaDeranaTamil", "Virakesari", "DailyNewsTamil", "NewsInTamil"
     ]
     if tags and isinstance(tags, list):
@@ -334,34 +333,4 @@ def publish_news_to_youtube_shorts(video_path, headline, voice_script="", articl
         }
     }
 
-    return _execute_resumable_upload(video_path, metadata, access_token, title)
-
-def get_youtube_auth_url(client_id, redirect_uri="urn:ietf:wg:oauth:2.0:oob"):
-    """Generates user consent URL to obtain an OAuth authorization code."""
-    from urllib.parse import urlencode
-    params = {
-        "client_id": client_id,
-        "redirect_uri": redirect_uri,
-        "response_type": "code",
-        "scope": "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl",
-        "access_type": "offline",
-        "prompt": "consent"
-    }
-    return f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(params)}"
-
-def exchange_auth_code_for_refresh_token(client_id, client_secret, auth_code, redirect_uri="urn:ietf:wg:oauth:2.0:oob"):
-    """Exchanges an authorization code for a permanent refresh token."""
-    url = "https://oauth2.googleapis.com/token"
-    payload = {
-        "client_id": client_id,
-        "client_secret": client_secret,
-        "code": auth_code,
-        "grant_type": "authorization_code",
-        "redirect_uri": redirect_uri
-    }
-    resp = requests.post(url, data=payload, timeout=15)
-    if resp.status_code == 200:
-        return resp.json().get("refresh_token")
-    else:
-        print(f"Error exchanging auth code: {resp.status_code} {resp.text}")
-        return None
+    return _execute_resumable_upload(video_path, metadata, access_token, title, is_short=is_short)

@@ -5,6 +5,8 @@ import datetime
 import threading
 from pipeline import run_automated_news_cycle, run_automated_evergreen_cycle
 from config import AUTO_POST_INTERVAL_SECONDS, AUTO_POST_INTERVAL_MINUTES, FB_PAGE_ID, FB_ACCESS_TOKEN
+from long_form_scheduler import should_post_long_form_now
+from long_form_pipeline import run_daily_news_long_form_cycle
 
 class AutoReelScheduler:
     def __init__(self):
@@ -168,6 +170,21 @@ class AutoReelScheduler:
 
             if self.is_processing:
                 continue
+
+            # Daily 16:9 News Roundup check (once daily between 09:15 AM - 04:45 PM)
+            if should_post_long_form_now("news"):
+                try:
+                    self.is_processing = True
+                    self.log("📺 Daily 16:9 Tamil News Roundup window reached! Generating...")
+                    lf_res = run_daily_news_long_form_cycle(auto_publish=self.auto_publish_fb)
+                    if lf_res.get("success"):
+                        self.log(f"🎉 Daily 16:9 News Roundup published: {lf_res.get('video_path')}")
+                    else:
+                        self.log(f"⚠️ Daily 16:9 News Roundup skipped: {lf_res.get('error')}")
+                except Exception as e:
+                    self.log(f"Daily 16:9 News Roundup error: {e}")
+                finally:
+                    self.is_processing = False
 
             now = time.time()
             # Enforce countdown timer: do NOT post before the configured interval has elapsed

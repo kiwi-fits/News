@@ -320,7 +320,16 @@ def fetch_pixabay_jesus_video(query="jesus christ", min_duration=5, headline="",
     context_text = f"{headline} {verse_reference} {script_text} {query}".lower()
     thematic_queries = []
 
-    if any(w in context_text for w in ["resurrection", "tomb", "risen", "easter", "stone", "alive"]):
+    # Nativity / Christmas clips are allowed ONLY when the story itself is about Christmas.
+    is_christmas_topic = any(w in context_text for w in [
+        "christmas", "nativity", "bethlehem", "manger", "born", "birth of jesus",
+        "wise men", "magi", "shepherds", "advent", "emmanuel", "immanuel",
+        "கிறிஸ்துமஸ்", "பிறப்பு", "பெத்லகேம்",
+    ])
+
+    if is_christmas_topic:
+        thematic_queries = ["nativity jesus", "bethlehem star", "christmas church", "jesus christ"]
+    elif any(w in context_text for w in ["resurrection", "tomb", "risen", "easter", "stone", "alive"]):
         thematic_queries = ["resurrection jesus", "empty tomb jesus", "risen christ", "jesus christ"]
     elif any(w in context_text for w in ["shepherd", "sheep", "lamb", "flock", "pasture", "psalm 23"]):
         thematic_queries = ["shepherd jesus", "good shepherd christ", "jesus christ"]
@@ -346,7 +355,7 @@ def fetch_pixabay_jesus_video(query="jesus christ", min_duration=5, headline="",
                 hits = resp.json().get("hits", [])
                 candidates = [
                     h for h in hits
-                    if is_genuine_jesus_clip(h, min_duration=min_duration)
+                    if is_genuine_jesus_clip(h, min_duration=min_duration, allow_christmas=is_christmas_topic)
                     and h.get("id") not in recent_ids
                     and f"v_{h.get('id')}" not in seen_ids
                 ]
@@ -401,8 +410,9 @@ def fetch_pixabay_jesus_video(query="jesus christ", min_duration=5, headline="",
 
     try:
         from wikimedia_fetcher import fetch_wikimedia_jesus_video
-        wm_clip = fetch_wikimedia_jesus_video(OUTPUT_DIR)
+        wm_clip, wm_id = fetch_wikimedia_jesus_video(OUTPUT_DIR, exclude_ids=seen_ids)
         if wm_clip:
+            _save_seen_id(wm_id)
             return wm_clip
     except Exception as e:
         print(f"Wikimedia fallback notice: {e}")

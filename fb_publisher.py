@@ -182,7 +182,6 @@ def publish_reel_to_facebook(video_path, headline, caption, article_link=None, e
 
     # Ensure all text is completely stripped of external news channel names
     clean_caption = strip_channel_names(caption)
-    clean_headline = strip_channel_names(headline)
 
     url = f"https://graph.facebook.com/v19.0/{target_page_id}/videos"
     print(f"🚀 Uploading 9:16 Reel to Facebook Page ({target_page_id}) ({video_path})...")

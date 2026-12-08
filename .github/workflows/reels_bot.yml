@@ -45,7 +45,7 @@ jobs:
           import json, os, datetime
 
           hb_file = "mac_heartbeat.json"
-          THRESHOLD_SEC = 180 # 3 minutes failover threshold
+          THRESHOLD_SEC = 600 # 10 min; Mac refreshes every 4 min, so 3 min caused false takeovers (double posting)
           MAX_FUTURE_SEC = 300
           should_run = "true"
           reason = "No heartbeat file found — cloud assuming control."

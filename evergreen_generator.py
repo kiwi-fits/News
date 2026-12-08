@@ -436,7 +436,6 @@ def get_evergreen_story():
     - Falls back to 32+ rich curated library topics with strict non-repeating memory
     """
     category = get_next_category()
-    state = load_evergreen_state()
     used_identifiers = get_used_evergreen_identifiers()
 
     # 1. Try Gemini dynamic generation first

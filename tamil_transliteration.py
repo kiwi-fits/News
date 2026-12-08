@@ -90,7 +90,6 @@ ENGLISH_TO_TAMIL_DICT = {
     "mars": "செவ்வாய்",
     "moon": "நிலவு",
     "sun": "சூரியன்",
-    "star": "நட்சத்திரம்",
     "stars": "நட்சத்திரங்கள்",
     "universe": "பிரபஞ்சம்",
     "james webb": "ஜேம்ஸ் வெப்",

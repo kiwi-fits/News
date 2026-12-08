@@ -8,8 +8,6 @@ from config import (
     GEMINI_API_KEY,
     CHRISTIAN_FB_PAGE_ID,
     CHRISTIAN_FB_ACCESS_TOKEN,
-    FB_PAGE_ID,
-    FB_ACCESS_TOKEN,
     CHRISTIAN_HISTORY_FILE
 )
 
@@ -42,7 +40,7 @@ def save_replied_comments(data):
     """
     try:
         with open(REPLIED_COMMENTS_FILE, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:
         print(f"Notice: Failed to save replied comments: {e}")
 
@@ -65,8 +63,11 @@ def record_replied_comment(comment_id, original_text, reply_text, commenter_name
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S")
     })
 
-    if len(data["replies"]) > 500:
-        data["replies"] = data["replies"][:500]
+    if len(data["replied_comment_ids"]) > 1000:
+        data["replied_comment_ids"] = data["replied_comment_ids"][-1000:]
+
+    if len(data["replies"]) > 300:
+        data["replies"] = data["replies"][:300]
 
     save_replied_comments(data)
 
@@ -293,10 +294,9 @@ def run_christian_comment_reply_cycle(send_private_dms=False, max_replies_per_cy
             pub_res = post_public_comment_reply(cid, ai_reply, CHRISTIAN_FB_ACCESS_TOKEN)
             
             # 6. Optionally Send Private Messenger DM (if enabled)
-            private_res = None
             if send_private_dms:
                 private_msg = f"God bless you {sender_name}! Thank you for watching 'Jesus Hears You'. Here is our prayer for you: {ai_reply}"
-                private_res = post_private_messenger_reply(cid, private_msg, CHRISTIAN_FB_ACCESS_TOKEN)
+                post_private_messenger_reply(cid, private_msg, CHRISTIAN_FB_ACCESS_TOKEN)
 
             if pub_res.get("success"):
                 record_replied_comment(

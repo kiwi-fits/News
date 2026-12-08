@@ -4,9 +4,7 @@ import time
 import random
 import re
 import shutil
-from urllib.parse import quote
 import requests
-from PIL import Image
 from config import (
     BASE_DIR,
     GEMINI_API_KEY,
@@ -197,7 +195,7 @@ def save_christian_seen_verses(data):
     """
     try:
         with open(CHRISTIAN_SEEN_VERSES_FILE, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:
         print(f"Notice: Failed to save seen verses file: {e}")
 
@@ -1004,28 +1002,9 @@ def load_christian_state():
 def save_christian_state(state):
     try:
         with open(CHRISTIAN_STATE_FILE, "w", encoding="utf-8") as f:
-            json.dump(state, f, ensure_ascii=False, indent=2)
+            json.dump(state, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:
         print(f"Notice: Failed to save Christian state: {e}")
-
-def get_used_christian_identifiers():
-    """
-    Returns the set of all used identifiers from both state and the permanent seen verses file.
-    """
-    used = set()
-    state = load_christian_state()
-    for t in state.get("used_topics", []):
-        used.add(str(t).strip().lower())
-
-    seen_data = load_christian_seen_verses()
-    for v in seen_data.get("seen_verses", []):
-        used.add(normalize_christian_verse(v))
-    for h in seen_data.get("seen_headlines", []):
-        used.add(h)
-    for tid in seen_data.get("seen_topic_ids", []):
-        used.add(tid.lower())
-
-    return used
 
 def get_category_by_id(cat_id):
     for c in CHRISTIAN_CATEGORIES:
@@ -1214,38 +1193,6 @@ def format_christian_caption(story, cat_info):
         f"{hashtags}"
     )
     return caption.strip()
-
-def crop_to_exact_9_16_vertical(source_image_path, output_path, target_width=1080, target_height=1920):
-    """
-    Ensures the image is true full-bleed 9:16 vertical (1080x1920):
-    - Completely fills the 1080x1920 screen with the image itself (no blurred letterboxing, no bars).
-    - Uses high-quality LANCZOS resampling and center cropping.
-    """
-    with Image.open(source_image_path) as img:
-        img = img.convert("RGB")
-        w, h = img.size
-        target_ratio = target_width / target_height  # 9/16 = 0.5625
-        current_ratio = w / h
-
-        if current_ratio > target_ratio:
-            # Image is wider than 9:16: fit height, crop width
-            new_h = target_height
-            new_w = int(w * (target_height / h))
-        else:
-            # Image is narrower or equal: fit width, crop height
-            new_w = target_width
-            new_h = int(h * (target_width / w))
-
-        # BICUBIC resampling for fast, high-fidelity scaling
-        resized = img.resize((new_w, new_h), Image.Resampling.BICUBIC)
-        left = (new_w - target_width) // 2
-        top = (new_h - target_height) // 2
-        right = left + target_width
-        bottom = top + target_height
-
-        cropped = resized.crop((left, top, right, bottom))
-        cropped.save(output_path, "JPEG", quality=95)
-        return output_path
 
 VIRAL_OPENING_HOOKS = {
     "promise": [
@@ -1685,14 +1632,15 @@ def fetch_christian_visual(visual_prompt, category_id="promise", scene_idx=0, su
 
     if chosen_source and os.path.exists(chosen_source):
         if os.path.basename(chosen_source) in recent_visual_names:
-            print(f"Notice: Local Jesus visual was used recently; rotating to another asset: {os.path.basename(chosen_source)}")
             jesus_dir = os.path.join(BASE_DIR, "assets", "jesus_visuals")
             alternatives = [
                 os.path.join(jesus_dir, name)
                 for name in os.listdir(jesus_dir)
                 if name.lower().endswith((".jpg", ".jpeg", ".png")) and name not in recent_visual_names
             ] if os.path.isdir(jesus_dir) else []
-            chosen_source = random.choice(alternatives) if alternatives else None
+            if alternatives:
+                print(f"Notice: Rotating local Jesus visual away from recently used: {os.path.basename(chosen_source)}")
+                chosen_source = random.choice(alternatives)
     if chosen_source and os.path.exists(chosen_source):
         try:
             shutil.copyfile(chosen_source, out_path)
@@ -1700,11 +1648,17 @@ def fetch_christian_visual(visual_prompt, category_id="promise", scene_idx=0, su
         except Exception as e:
             print(f"Notice: Failed to copy local Jesus visual: {e}")
 
-    # 4. Fallback to Master Jesus Visual
+    # 4. Fallback to any local Jesus visual if master is absent
     local_master = os.path.join(BASE_DIR, "assets", "jesus_master_visual.jpg")
     if os.path.exists(local_master):
         shutil.copyfile(local_master, out_path)
         return out_path
+    jesus_dir = os.path.join(BASE_DIR, "assets", "jesus_visuals")
+    if os.path.isdir(jesus_dir):
+        any_imgs = [os.path.join(jesus_dir, n) for n in os.listdir(jesus_dir) if n.lower().endswith((".jpg", ".jpeg", ".png"))]
+        if any_imgs:
+            shutil.copyfile(random.choice(any_imgs), out_path)
+            return out_path
 
     return None
 

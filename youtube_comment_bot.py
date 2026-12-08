@@ -10,8 +10,7 @@ from config import (
 )
 from youtube_publisher import (
     get_youtube_access_token,
-    is_youtube_configured,
-    is_news_youtube_configured
+    is_youtube_configured
 )
 from fb_comment_bot import (
     record_replied_comment,
@@ -266,9 +265,9 @@ def run_youtube_comment_reply_cycle(channel="christian", max_replies_per_cycle=1
         }
 
     channel_display = "Jesus Hears You" if channel == "christian" else "செய்தி மையம்"
-    print(f"\n📺 ========================================================")
+    print("\n📺 ========================================================")
     print(f"📺 YouTube AI Comment Replier: Scanning recent Shorts for '{channel_display}'...")
-    print(f"📺 ========================================================\n")
+    print("📺 ========================================================\n")
 
     video_ids = fetch_recent_youtube_video_ids(channel=channel, max_videos=8)
     if not video_ids:

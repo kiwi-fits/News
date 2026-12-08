@@ -286,7 +286,7 @@ def download_authentic_video(video_url, filename_prefix="news_video"):
                         f.write(chunk)
                         bytes_written += len(chunk)
                         if bytes_written > 50 * 1024 * 1024:
-                            print(f"⚠️ Video exceeds 50MB. Skipping.")
+                            print("⚠️ Video exceeds 50MB. Skipping.")
                             if os.path.exists(out_path):
                                 os.remove(out_path)
                             return None

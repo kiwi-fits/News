@@ -489,7 +489,7 @@ def compose_ai_news_reel(visual_path, voice_audio_path, voice_duration, headline
     try:
         num_sub_words = len(subtitles) if subtitles else 0
         print(f"🎬 Rendering 9:16 AI Reel with FFmpeg ({total_duration:.1f}s, {num_sub_words} word-synced subtitles)...")
-        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        subprocess.run(cmd, capture_output=True, text=True, check=True)
         for f in files_to_clean:
             if os.path.exists(f):
                 try:

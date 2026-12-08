@@ -96,7 +96,7 @@ def record_seen_topic(title, link=""):
 
     try:
         with open(NEWS_SEEN_TOPICS_FILE, "w", encoding="utf-8") as f:
-            json.dump(topics, f, ensure_ascii=False, indent=2)
+            json.dump(topics, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:
         print(f"Notice: Failed to record seen topic: {e}")
 
@@ -219,39 +219,50 @@ def is_article_rejected(article, rejected_list=None):
             return True
     return False
 
-def load_seen_articles():
+def _load_seen_articles_list():
     if os.path.exists(SEEN_ARTICLES_FILE):
         try:
             with open(SEEN_ARTICLES_FILE, "r", encoding="utf-8") as f:
                 data = json.load(f)
-                return set(data) if isinstance(data, list) else set()
+                return data if isinstance(data, list) else []
         except Exception:
-            return set()
-    return set()
+            return []
+    return []
+
+def load_seen_articles():
+    return set(_load_seen_articles_list())
 
 def mark_article_seen(url, title=None, summary=""):
     if not url and not title:
         return
-    seen = load_seen_articles()
+    seen_list = _load_seen_articles_list()
+    seen = set(seen_list)
+    new_keys = []
     if url:
-        seen.add(url.strip())
+        u = url.strip()
+        if u and u not in seen:
+            new_keys.append(u)
+            seen.add(u)
         norm_u = normalize_news_url(url)
-        if norm_u:
+        if norm_u and norm_u not in seen:
+            new_keys.append(norm_u)
             seen.add(norm_u)
     if title:
         clean_t = re.sub(r'[\W_]+', '', title.strip().lower())
-        if clean_t:
-            seen.add(f"title:{clean_t}")
+        tkey = f"title:{clean_t}" if clean_t else ""
+        if tkey and tkey not in seen:
+            new_keys.append(tkey)
+            seen.add(tkey)
         # Record into semantic topic registry to block cross-portal duplicates
         record_seen_topic(title, url)
 
-    # Retain up to 10,000 seen signatures so trimmed historical posts never re-post
-    seen_list = list(seen)
-    if len(seen_list) > 10000:
-        seen_list = seen_list[-10000:]
+    # Retain up to 3,000 most-recent seen signatures in chronological order
+    seen_list.extend(new_keys)
+    if len(seen_list) > 3000:
+        seen_list = seen_list[-3000:]
     try:
         with open(SEEN_ARTICLES_FILE, "w", encoding="utf-8") as f:
-            json.dump(seen_list, f, ensure_ascii=False)
+            json.dump(seen_list, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:
         print(f"Notice: Failed to save seen article: {e}")
 
@@ -318,7 +329,7 @@ def save_history(item):
             history[i] = item
             try:
                 with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-                    json.dump(history[:50], f, ensure_ascii=False, indent=2)
+                    json.dump(history[:50], f, ensure_ascii=False, separators=(",", ":"))
             except Exception:
                 pass
             return
@@ -327,7 +338,7 @@ def save_history(item):
     history = history[:50]
     try:
         with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-            json.dump(history, f, ensure_ascii=False, indent=2)
+            json.dump(history, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:
         print(f"Error saving history: {e}")
 
@@ -621,8 +632,8 @@ def create_ai_news_reel_for_article(article, auto_publish=False, publish_to_yout
             print(f"🎉 Successfully published to Facebook! Video ID: {fb_res.get('video_id')}")
         else:
             if fb_res.get("error_code") == 368 or fb_res.get("blocked_temporarily"):
-                item["status"] = f"FB Error 368: Temporary Block (Uploads Paused)"
-                print(f"🛑 Facebook Error 368 temporary block active. Retaining media for later upload.")
+                item["status"] = "FB Error 368: Temporary Block (Uploads Paused)"
+                print("🛑 Facebook Error 368 temporary block active. Retaining media for later upload.")
             else:
                 item["status"] = f"FB Error: {fb_res.get('error', 'Failed')}"
 
@@ -630,7 +641,7 @@ def create_ai_news_reel_for_article(article, auto_publish=False, publish_to_yout
     should_yt = ENABLE_YOUTUBE_NEWS_PUBLISH if publish_to_youtube is None else bool(publish_to_youtube)
     if should_yt:
         if is_news_youtube_configured():
-            print(f"📺 Publishing news Reel to YouTube Shorts...")
+            print("📺 Publishing news Reel to YouTube Shorts...")
             yt_res = publish_news_to_youtube_shorts(
                 video_path=reel_video_path,
                 headline=reel_headline,
@@ -725,7 +736,7 @@ def run_automated_news_cycle(auto_publish=True, force=False, publish_to_youtube=
             clean_t = re.sub(r'[\W_]+', '', (art.get("title") or "").lower())
             if clean_t:
                 seen.add(f"title:{clean_t}")
-            print(f"⏩ Moved to rejected (No media). Advancing to next story...")
+            print("⏩ Moved to rejected (No media). Advancing to next story...")
             continue
         else:
             print(f"Notice: Story failed with error: {res.get('error')}")
@@ -830,8 +841,8 @@ def create_ai_evergreen_reel(auto_publish=False, publish_to_youtube=None):
             print(f"🎉 Successfully published to Facebook! Video ID: {fb_res.get('video_id')}")
         else:
             if fb_res.get("error_code") == 368 or fb_res.get("blocked_temporarily"):
-                item["status"] = f"FB Error 368: Temporary Block (Uploads Paused)"
-                print(f"🛑 Facebook Error 368 temporary block active. Retaining media for later upload.")
+                item["status"] = "FB Error 368: Temporary Block (Uploads Paused)"
+                print("🛑 Facebook Error 368 temporary block active. Retaining media for later upload.")
             else:
                 item["status"] = f"FB Error: {fb_res.get('error', 'Failed')}"
 
@@ -839,7 +850,7 @@ def create_ai_evergreen_reel(auto_publish=False, publish_to_youtube=None):
     should_yt = ENABLE_YOUTUBE_NEWS_PUBLISH if publish_to_youtube is None else bool(publish_to_youtube)
     if should_yt:
         if is_news_youtube_configured():
-            print(f"📺 Publishing evergreen Reel to YouTube Shorts...")
+            print("📺 Publishing evergreen Reel to YouTube Shorts...")
             yt_res = publish_news_to_youtube_shorts(
                 video_path=reel_video_path,
                 headline=headline,
