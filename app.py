@@ -622,6 +622,38 @@ def api_youtube_comments_history():
     from youtube_comment_bot import get_youtube_comments_history
     return jsonify({"success": True, "data": get_youtube_comments_history()})
 
+@app.route("/api/long-form/status", methods=["GET"])
+def api_long_form_status():
+    from long_form_scheduler import load_long_form_state, get_today_target_time
+    state = load_long_form_state()
+    return jsonify({
+        "success": True,
+        "window": "09:15 AM - 04:45 PM IST",
+        "christian": {
+            "target_time": get_today_target_time("christian").strftime("%I:%M %p"),
+            **(state.get("christian") or {})
+        },
+        "news": {
+            "target_time": get_today_target_time("news").strftime("%I:%M %p"),
+            **(state.get("news") or {})
+        },
+    })
+
+@app.route("/api/long-form/trigger", methods=["POST"])
+def api_long_form_trigger():
+    data = request.json or {}
+    channel = data.get("channel", "christian")
+    auto_publish = bool(data.get("auto_publish", True))
+    from long_form_pipeline import run_daily_christian_long_form_cycle, run_daily_news_long_form_cycle
+    try:
+        if channel == "news":
+            res = run_daily_news_long_form_cycle(auto_publish=auto_publish)
+        else:
+            res = run_daily_christian_long_form_cycle(auto_publish=auto_publish)
+        return jsonify(res)
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
 @app.route("/media/<path:filename>")
 def serve_media(filename):
     return send_from_directory(OUTPUT_DIR, filename)

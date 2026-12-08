@@ -1,14 +1,19 @@
 """Daily 16:9 long-form video scheduler (posts once daily per channel between 09:15 AM and 04:45 PM)."""
 
-from datetime import datetime, time as dtime
+from datetime import datetime, time as dtime, timedelta, timezone
 import json
 import os
 import random
 from config import BASE_DIR
 
+IST = timezone(timedelta(hours=5, minutes=30))
 STATE_FILE = os.path.join(BASE_DIR, "long_form_state.json")
 WINDOW_START = dtime(9, 15)
 WINDOW_END = dtime(16, 45)
+
+
+def _now_ist() -> datetime:
+    return datetime.now(IST)
 
 
 def load_long_form_state() -> dict:
@@ -34,7 +39,7 @@ def get_today_target_time(channel: str = "christian") -> dtime:
     """Return today's scheduled post time between 09:15 and 16:45 (cached per day & channel)."""
     state = load_long_form_state()
     ch = state.setdefault(channel, {})
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = _now_ist().strftime("%Y-%m-%d")
     if ch.get("target_date") == today and ch.get("target_time"):
         hh, mm = map(int, ch["target_time"].split(":"))
         return dtime(hh, mm)
@@ -51,7 +56,7 @@ def get_today_target_time(channel: str = "christian") -> dtime:
 
 def should_post_long_form_now(channel: str = "christian") -> bool:
     """True once per day per channel when local time is within 09:15–16:45 and past today's target."""
-    now = datetime.now()
+    now = _now_ist()
     today = now.strftime("%Y-%m-%d")
     state = load_long_form_state()
     ch = state.get(channel, {})
@@ -69,7 +74,7 @@ def should_post_long_form_now(channel: str = "christian") -> bool:
 def mark_long_form_posted(video_path: str, channel: str = "christian", used_ids: list | None = None) -> None:
     state = load_long_form_state()
     ch = state.setdefault(channel, {})
-    ch["last_posted_date"] = datetime.now().strftime("%Y-%m-%d")
+    ch["last_posted_date"] = _now_ist().strftime("%Y-%m-%d")
     ch["last_video"] = os.path.basename(video_path) if video_path else ""
     if used_ids:
         existing = ch.get("used_recap_ids", [])

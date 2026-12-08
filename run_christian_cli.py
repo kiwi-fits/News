@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="Generate devotional reel without publishing to Facebook")
     parser.add_argument("--youtube", action="store_true", help="Publish directly to YouTube Shorts alongside Facebook")
     parser.add_argument("--force", action="store_true", help="Force cycle execution even if daily target is reached")
+    parser.add_argument("--long-form", action="store_true", help="Force a 16:9 Christian reflection video now")
     args = parser.parse_args()
 
     cleanup_stale_christian_media()
@@ -45,12 +46,25 @@ def main():
     print(f"✝️ Starting 'Jesus Hears You' Devotional Automation CLI (Category: {args.category}, Auto-Publish: {auto_publish}, YouTube: {publish_youtube})...")
 
     try:
+        if args.long_form:
+            from long_form_pipeline import run_daily_christian_long_form_cycle
+            lf_res = run_daily_christian_long_form_cycle(auto_publish=auto_publish)
+            print("📺 16:9 Christian Long-Form Result:", lf_res)
+            return 0 if lf_res.get("success") else 1
+
         res = run_automated_christian_cycle(category_id=target_category, auto_publish=auto_publish, publish_to_youtube=publish_youtube)
         print("✝️ Devotional Execution Result:", res)
         if res.get("success"):
             reel = res.get("reel", {})
             today_count = get_today_christian_post_count()
             print(f"🎉 Successfully completed devotional cycle for '{reel.get('badge_tag')}'! (Daily count: {today_count}/{CHRISTIAN_DAILY_TARGET})")
+
+            # Trigger daily 16:9 Christian video once per day inside 09:15 AM - 04:45 PM IST
+            from long_form_scheduler import should_post_long_form_now
+            if should_post_long_form_now("christian"):
+                from long_form_pipeline import run_daily_christian_long_form_cycle
+                lf_res = run_daily_christian_long_form_cycle(auto_publish=auto_publish)
+                print("📺 Daily 16:9 Christian Long-Form Result:", lf_res)
 
             # Run AI comment sync on Facebook to reply to viewer comments
             if auto_publish:
