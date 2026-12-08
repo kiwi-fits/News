@@ -100,8 +100,8 @@ def run_daily_christian_long_form_cycle(auto_publish: bool = True) -> dict:
                 verse_reference=verse_summary,
                 is_short=False,
             )
-
-    mark_long_form_posted(video_path, channel="christian")
+        if (fb_res and fb_res.get("success")) or (yt_res and yt_res.get("success")):
+            mark_long_form_posted(video_path, channel="christian")
     return {"success": True, "video_path": video_path, "fb_res": fb_res, "yt_res": yt_res}
 
 
@@ -184,6 +184,6 @@ def run_daily_news_long_form_cycle(auto_publish: bool = True) -> dict:
                 voice_script=full_script,
                 is_short=False,
             )
-
-    mark_long_form_posted(video_path, channel="news", used_ids=recapped_ids)
+        if (fb_res and fb_res.get("success")) or (yt_res and yt_res.get("success")):
+            mark_long_form_posted(video_path, channel="news", used_ids=recapped_ids)
     return {"success": True, "video_path": video_path, "fb_res": fb_res, "yt_res": yt_res}

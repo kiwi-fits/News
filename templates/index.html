@@ -1088,6 +1088,15 @@
                 <span>Post Evergreen</span>
             </button>
 
+            <!-- Post 16:9 Long News Video -->
+            <button class="ios-btn ios-btn-primary" onclick="triggerLongFormVideo('news', 'btnNewsLongForm')" id="btnNewsLongForm" title="Generate & Post 16:9 Daily News Roundup to Facebook & YouTube">
+                <svg class="sf-icon" viewBox="0 0 24 24">
+                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                    <polygon points="10 9 16 12 10 15 10 9"></polygon>
+                </svg>
+                <span>Post 16:9 Video</span>
+            </button>
+
             <!-- End Server -->
             <button class="ios-btn ios-btn-danger" onclick="stopLocalServer()" title="Safely stop the running local server process">
                 <svg class="sf-icon" viewBox="0 0 24 24">
@@ -1371,6 +1380,15 @@
                         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                     </svg>
                     <span>Post Next Slot</span>
+                </button>
+
+                <!-- Post 16:9 Long Christian Video -->
+                <button class="ios-btn ios-btn-primary" onclick="triggerLongFormVideo('christian', 'btnChristianLongForm')" id="btnChristianLongForm" title="Generate & Post 16:9 Daily Christian Reflection to Facebook & YouTube">
+                    <svg class="sf-icon" viewBox="0 0 24 24">
+                        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                        <polygon points="10 9 16 12 10 15 10 9"></polygon>
+                    </svg>
+                    <span>Post 16:9 Video</span>
                 </button>
 
                 <!-- AI Comment Replies Button -->
@@ -2745,6 +2763,31 @@
             } finally {
                 if (btn) btn.disabled = false;
                 if (spin) spin.style.display = 'none';
+            }
+        }
+
+        async function triggerLongFormVideo(channel, btnId) {
+            const btn = document.getElementById(btnId);
+            if (btn) btn.disabled = true;
+            showToast(`📺 Generating & posting 16:9 ${channel === 'news' ? 'News Roundup' : 'Christian Reflection'}...`, '#0a84ff');
+            try {
+                const res = await fetch('/api/long-form/trigger', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ channel: channel, auto_publish: true })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const fbOk = data.fb_res && data.fb_res.success;
+                    const ytOk = data.yt_res && data.yt_res.success;
+                    showToast(`🎉 16:9 Video ready! FB: ${fbOk ? 'Posted' : 'Skipped/Err'} | YT: ${ytOk ? 'Posted' : 'Skipped/Err'}`, fbOk || ytOk ? '#30d158' : '#ff9f0a');
+                } else {
+                    showToast('16:9 Failed: ' + (data.error || 'Unknown error'), '#ff453a');
+                }
+            } catch (e) {
+                showToast('16:9 Error: ' + e.message, '#ff453a');
+            } finally {
+                if (btn) btn.disabled = false;
             }
         }
 
