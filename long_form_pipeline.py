@@ -37,6 +37,7 @@ def run_daily_christian_long_form_cycle(auto_publish: bool = True) -> dict:
     segments = []
     visuals = []
     verses = []
+    headlines = []
 
     for idx, cat_id in enumerate(categories):
         story = generate_christian_story(cat_id)
@@ -45,6 +46,9 @@ def run_daily_christian_long_form_cycle(auto_publish: bool = True) -> dict:
         txt = (story.get("voiceover_script") or story.get("english_script") or "").strip()
         if txt:
             segments.append(txt)
+        hl = (story.get("headline") or "").strip()
+        if hl:
+            headlines.append(hl)
         vref = story.get("verse_reference", "").strip()
         if vref:
             verses.append(vref)
@@ -52,7 +56,7 @@ def run_daily_christian_long_form_cycle(auto_publish: bool = True) -> dict:
             visual_prompt="",
             category_id=cat_id,
             scene_idx=idx,
-            headline=story.get("headline", ""),
+            headline=hl,
             verse_reference=vref,
             script_text=txt,
         )
@@ -67,7 +71,7 @@ def run_daily_christian_long_form_cycle(auto_publish: bool = True) -> dict:
         + "  ".join(segments)
         + "  Amen. Share this blessing with someone who needs God's peace today."
     )
-    voice_path, duration = generate_english_voiceover(full_script, return_timings=False)
+    voice_path, duration, word_timings = generate_english_voiceover(full_script, return_timings=True)
     if not voice_path or duration <= 0:
         return {"success": False, "error": "Long-form Christian voiceover synthesis failed."}
 
@@ -76,12 +80,14 @@ def run_daily_christian_long_form_cycle(auto_publish: bool = True) -> dict:
         voice_audio_path=voice_path,
         total_duration=duration + 1.0,
         bg_music_path=get_rotating_christian_bg_audio(),
+        subtitles=word_timings,
     )
     if not video_path:
         return {"success": False, "error": "16:9 Christian video rendering failed."}
 
-    headline = "Daily Christian Reflection, Scripture & Prayer"
     verse_summary = ", ".join(verses[:3]) if verses else "Daily Scripture"
+    lead_hl = headlines[0] if headlines else "God's Promises For Today"
+    headline = f"{lead_hl[:62]} ({verse_summary[:28]})" if verses else lead_hl[:92]
     caption = (
         f"✝️ {headline} ({verse_summary})\n\n"
         "Take a quiet moment today to rest in God's promises. "
@@ -159,7 +165,7 @@ def run_daily_news_long_form_cycle(auto_publish: bool = True) -> dict:
         return {"success": False, "error": "No visual assets resolved for 16:9 news roundup."}
 
     full_script = "  ".join(script_parts)
-    voice_path, duration = generate_tamil_voiceover(full_script, return_timings=False)
+    voice_path, duration, word_timings = generate_tamil_voiceover(full_script, return_timings=True)
     if not voice_path or duration <= 0:
         return {"success": False, "error": "Long-form Tamil news voiceover synthesis failed."}
 
@@ -168,11 +174,13 @@ def run_daily_news_long_form_cycle(auto_publish: bool = True) -> dict:
         voice_audio_path=voice_path,
         total_duration=duration + 1.0,
         bg_music_path=BG_AUDIO_PATH if os.path.exists(BG_AUDIO_PATH) else None,
+        subtitles=word_timings,
     )
     if not video_path:
         return {"success": False, "error": "16:9 Tamil news roundup rendering failed."}
 
-    headline = "இன்றைய முக்கிய செய்திகள் — முழுத் தொகுப்பு"
+    lead_news = (candidates[0].get("headline") or "").strip()[:52]
+    headline = f"{lead_news} & இன்றைய முக்கிய செய்திகள்" if lead_news else "இன்றைய முக்கிய செய்திகள் — முழுத் தொகுப்பு"
     bullets = "\n".join(f"• {c.get('headline', '')}" for c in candidates if c.get("headline"))
     caption = (
         f"🔴 {headline}\n\n{bullets}\n\n"

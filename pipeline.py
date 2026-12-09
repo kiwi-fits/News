@@ -387,6 +387,13 @@ def prune_stale_media(max_age_seconds=7200):
     except Exception:
         pass
 
+    # 3. Protect videos queued for retry
+    try:
+        from upload_retry import get_protected_video_files
+        active_files.update(get_protected_video_files())
+    except Exception:
+        pass
+
     now = time.time()
     cleaned = 0
     try:
@@ -617,6 +624,11 @@ def create_ai_news_reel_for_article(article, auto_publish=False, publish_to_yout
     yt_res = None
 
     if auto_publish and FB_PAGE_ID and FB_ACCESS_TOKEN:
+        try:
+            from upload_retry import process_pending_uploads, enqueue_failed_upload
+            process_pending_uploads("news", max_retries=1)
+        except Exception:
+            enqueue_failed_upload = None
         print(f"🚀 Auto-Publishing Reel to Facebook Page ({FB_PAGE_ID})...")
         fb_res = publish_reel_to_facebook(
             video_path=reel_video_path,
@@ -638,6 +650,8 @@ def create_ai_news_reel_for_article(article, auto_publish=False, publish_to_yout
             except Exception as nc_err:
                 print(f"Notice: News FB comment trigger notice: {nc_err}")
         else:
+            if enqueue_failed_upload:
+                enqueue_failed_upload("news", "facebook", reel_video_path, {"headline": reel_headline, "caption": caption})
             if fb_res.get("error_code") == 368 or fb_res.get("blocked_temporarily"):
                 item["status"] = "FB Error 368: Temporary Block (Uploads Paused)"
                 print("🛑 Facebook Error 368 temporary block active. Retaining media for later upload.")
@@ -679,6 +693,13 @@ def create_ai_news_reel_for_article(article, auto_publish=False, publish_to_yout
             else:
                 item["youtube_error"] = yt_res.get("error")
                 print(f"⚠️ YouTube Shorts news upload notice: {yt_res.get('error')}")
+                try:
+                    from upload_retry import enqueue_failed_upload
+                    enqueue_failed_upload("news", "youtube", reel_video_path, {
+                        "headline": reel_headline, "script": voice_script, "category": article.get("category", "breaking"), "is_short": True
+                    })
+                except Exception:
+                    pass
         else:
             print("Notice: News YouTube publishing requested, but NEWS_YOUTUBE credentials not configured in .env")
 

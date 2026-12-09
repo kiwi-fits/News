@@ -25,6 +25,14 @@ def clean_fb_pid(raw):
     match = re.search(r'(\d+)', s)
     return match.group(1).strip() if match else s.strip()
 
+
+def redact_url_secrets(text) -> str:
+    """Strip API keys and OAuth tokens from URLs/exceptions before logging."""
+    s = str(text or "")
+    s = re.sub(r'([?&](?:key|access_token|api_key)=)[^&\s\'"]+', r'\1[REDACTED]', s, flags=re.IGNORECASE)
+    s = re.sub(r'EAA[a-zA-Z0-9_\-\.]{12,}', '[REDACTED_FB_TOKEN]', s)
+    return s
+
 # Web Dashboard Host & Port
 HOST = os.getenv("HOST", "127.0.0.1")  # Binds to localhost by default for security; use 0.0.0.0 in .env if LAN access needed
 PORT = int(os.getenv("PORT", "5001"))

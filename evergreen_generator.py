@@ -400,7 +400,7 @@ Return ONLY valid JSON matching this schema:
     models_to_try = ["gemini-flash-lite-latest", "gemini-flash-latest"]
     for model_name in models_to_try:
         try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
             payload = {
                 "contents": [{"parts": [{"text": prompt}]}],
                 "generationConfig": {
@@ -408,7 +408,7 @@ Return ONLY valid JSON matching this schema:
                     "responseMimeType": "application/json"
                 }
             }
-            resp = _session.post(url, json=payload, timeout=18)
+            resp = _session.post(url, json=payload, headers={"x-goog-api-key": GEMINI_API_KEY}, timeout=18)
             if resp.status_code == 200:
                 data = resp.json()
                 raw_text = data["candidates"][0]["content"]["parts"][0]["text"]

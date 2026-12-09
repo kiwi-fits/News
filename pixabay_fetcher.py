@@ -6,7 +6,7 @@ import random
 import requests
 from urllib.parse import quote_plus
 from PIL import Image
-from config import BASE_DIR, OUTPUT_DIR, PIXABAY_API_KEY, VIDEO_WIDTH, VIDEO_HEIGHT, CHRISTIAN_HISTORY_FILE
+from config import BASE_DIR, OUTPUT_DIR, PIXABAY_API_KEY, VIDEO_WIDTH, VIDEO_HEIGHT, CHRISTIAN_HISTORY_FILE, redact_url_secrets
 
 _session = requests.Session()
 _session.headers.update({
@@ -293,7 +293,7 @@ def fetch_pixabay_jesus_image(query="jesus christ", image_type="all", orientatio
                         return out_path
 
     except Exception as e:
-        print(f"Pixabay API fetch notice: {e}")
+        print(f"Pixabay API fetch notice: {redact_url_secrets(e)}")
 
     return None
 
@@ -363,7 +363,7 @@ def fetch_pixabay_jesus_video(query="jesus christ", min_duration=5, headline="",
                     chosen = random.choice(candidates[:5])
                     break
         except Exception as e:
-            print(f"Notice: Pixabay dynamic search notice for '{t_query}': {e}")
+            print(f"Notice: Pixabay dynamic search notice for '{t_query}': {redact_url_secrets(e)}")
 
     # Step 2: Curated library fallback (strictly excluding recent_ids)
     if not chosen:
@@ -376,7 +376,7 @@ def fetch_pixabay_jesus_video(query="jesus christ", min_duration=5, headline="",
                 if v_resp.status_code == 200 and v_resp.json().get("hits"):
                     chosen = v_resp.json()["hits"][0]
             except Exception as e:
-                print(f"Notice: Curated video fetch notice for ID {candidate_id}: {e}")
+                print(f"Notice: Curated video fetch notice for ID {candidate_id}: {redact_url_secrets(e)}")
 
     # If all clips are recent, allow image/local fallbacks instead of reusing a video.
 

@@ -1088,6 +1088,11 @@
                 <span>Post Evergreen</span>
             </button>
 
+            <!-- 16:9 Daily Status Pill -->
+            <div class="ios-chip" id="newsLongFormBadge" title="Daily 16:9 Long Video Schedule (09:15 AM - 04:45 PM IST)">
+                <span>16:9: --:--</span>
+            </div>
+
             <!-- Post 16:9 Long News Video -->
             <button class="ios-btn ios-btn-primary" onclick="triggerLongFormVideo('news', 'btnNewsLongForm')" id="btnNewsLongForm" title="Generate & Post 16:9 Daily News Roundup to Facebook & YouTube">
                 <svg class="sf-icon" viewBox="0 0 24 24">
@@ -1381,6 +1386,11 @@
                     </svg>
                     <span>Post Next Slot</span>
                 </button>
+
+                <!-- 16:9 Daily Status Pill -->
+                <div class="ios-chip" id="christianLongFormBadge" title="Daily 16:9 Long Video Schedule (09:15 AM - 04:45 PM IST)">
+                    <span>16:9: --:--</span>
+                </div>
 
                 <!-- Post 16:9 Long Christian Video -->
                 <button class="ios-btn ios-btn-primary" onclick="triggerLongFormVideo('christian', 'btnChristianLongForm')" id="btnChristianLongForm" title="Generate & Post 16:9 Daily Christian Reflection to Facebook & YouTube">
@@ -2781,6 +2791,7 @@
                     const fbOk = data.fb_res && data.fb_res.success;
                     const ytOk = data.yt_res && data.yt_res.success;
                     showToast(`🎉 16:9 Video ready! FB: ${fbOk ? 'Posted' : 'Skipped/Err'} | YT: ${ytOk ? 'Posted' : 'Skipped/Err'}`, fbOk || ytOk ? '#30d158' : '#ff9f0a');
+                    refreshLongFormStatus();
                 } else {
                     showToast('16:9 Failed: ' + (data.error || 'Unknown error'), '#ff453a');
                 }
@@ -2789,6 +2800,28 @@
             } finally {
                 if (btn) btn.disabled = false;
             }
+        }
+
+        async function refreshLongFormStatus() {
+            try {
+                const res = await fetch('/api/long-form/status');
+                const data = await res.json();
+                if (!data.success) return;
+                const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+                for (const [ch, elId] of [['news', 'newsLongFormBadge'], ['christian', 'christianLongFormBadge']]) {
+                    const el = document.getElementById(elId);
+                    const info = data[ch] || {};
+                    if (!el) continue;
+                    const postedToday = info.last_posted_date === today;
+                    el.className = 'ios-chip ' + (postedToday ? 'ios-chip-green' : 'ios-chip-blue');
+                    el.innerHTML = postedToday
+                        ? `<span>16:9: ✅ Posted</span>`
+                        : `<span>16:9: ${info.target_time || '--:--'} IST</span>`;
+                    el.title = postedToday
+                        ? `Posted today (${info.last_video || '16:9 video'})`
+                        : `Scheduled between 09:15 AM - 04:45 PM IST (Target: ${info.target_time || '--:--'})`;
+                }
+            } catch (e) {}
         }
 
         // Initialize on load
@@ -2802,11 +2835,13 @@
             }
         }, 10000);
 
-                loadAllStatus();
+        loadAllStatus();
+        refreshLongFormStatus();
         loadNewsStream();
         syncScheduler();
         startCountdownTicker();
         setInterval(syncScheduler, 3000);
+        setInterval(refreshLongFormStatus, 30000);
     </script>
 </body>
 

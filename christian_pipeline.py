@@ -97,6 +97,12 @@ def create_christian_reel(category_id=None, auto_publish=False, custom_story=Non
 
 def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_story=None, publish_to_youtube=None):
     prune_stale_media()
+    if auto_publish:
+        try:
+            from upload_retry import process_pending_uploads
+            process_pending_uploads("christian", max_retries=1)
+        except Exception:
+            pass
     should_yt = ENABLE_YOUTUBE_CHRISTIAN_PUBLISH if publish_to_youtube is None else bool(publish_to_youtube)
     # 1. Resolve Category
     cat = None
@@ -229,6 +235,11 @@ def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_s
             except Exception as s_err:
                 print(f"Notice: Seed prayer comment notice: {s_err}")
         else:
+            try:
+                from upload_retry import enqueue_failed_upload
+                enqueue_failed_upload("christian", "facebook", reel_video_path, {"headline": headline, "caption": caption})
+            except Exception:
+                pass
             if fb_res.get("error_code") == 368 or fb_res.get("blocked_temporarily"):
                 item["status"] = "FB Error 368: Temporary Block (Uploads Paused)"
                 print("🛑 'Jesus Hears You' Facebook Error 368 active. Pausing further attempts.")
@@ -270,6 +281,13 @@ def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_s
             else:
                 item["youtube_error"] = yt_res.get("error")
                 print(f"⚠️ YouTube Shorts upload notice: {yt_res.get('error')}")
+                try:
+                    from upload_retry import enqueue_failed_upload
+                    enqueue_failed_upload("christian", "youtube", reel_video_path, {
+                        "headline": headline, "script": script_text, "verse_reference": verse_ref, "is_short": True
+                    })
+                except Exception:
+                    pass
         else:
             print("Notice: YouTube publishing requested, but YouTube credentials not yet configured in .env")
 

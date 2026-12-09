@@ -174,7 +174,7 @@ jobs:
           # Clean up rendered video binaries from runner disk
           rm -rf generated/* || true
 
-          git add seen_articles.json reels_history.json mac_heartbeat.json evergreen_state.json rejected_articles.json news_seen_topics.json fb_block_state.json replied_comments.json long_form_state.json 2>/dev/null || true
+          git add seen_articles.json reels_history.json mac_heartbeat.json evergreen_state.json rejected_articles.json news_seen_topics.json fb_block_state.json replied_comments.json long_form_state.json analytics_state.json pending_uploads.json 2>/dev/null || true
 
           if git diff --staged --quiet; then
             echo "No state changes to commit."

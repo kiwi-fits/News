@@ -241,12 +241,12 @@ Return ONLY the reply text, no quotes, no extra formatting.
         models = ["gemini-flash-lite-latest", "gemini-flash-latest"]
         for model in models:
             try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
                 payload = {
                     "contents": [{"parts": [{"text": prompt}]}],
                     "generationConfig": {"temperature": 0.7, "maxOutputTokens": 100}
                 }
-                resp = _session.post(url, json=payload, timeout=12)
+                resp = _session.post(url, json=payload, headers={"x-goog-api-key": GEMINI_API_KEY}, timeout=12)
                 if resp.status_code == 200:
                     ans = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
                     ans = re.sub(r'^["\']|["\']$', '', ans).strip()
