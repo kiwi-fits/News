@@ -1024,7 +1024,12 @@ def get_scheduled_category_for_now():
     interval = max(5, CHRISTIAN_POST_INTERVAL_MINUTES)
     slot_idx = int(round(total_mins / float(interval))) % max(1, CHRISTIAN_DAILY_TARGET)
     cat_id = cat_cycle[slot_idx % len(cat_cycle)]
-    return get_category_by_id(cat_id)
+    default_cat = get_category_by_id(cat_id)
+    try:
+        from analytics_tracker import pick_weighted_christian_category
+        return pick_weighted_christian_category(default_cat, CHRISTIAN_CATEGORIES)
+    except Exception:
+        return default_cat
 
 def generate_christian_story_with_gemini(category_info, used_topics=None):
     """
@@ -1052,10 +1057,13 @@ def generate_christian_story_with_gemini(category_info, used_topics=None):
 
     trending_line = ""
     try:
-        from trending_topics import get_trending_christian_angle
+        from trending_topics import get_trending_christian_angle, get_trending_hook_examples
         angle = get_trending_christian_angle()
         if angle:
             trending_line = f"\nTIMELY TRENDING INSPIRATION: {angle} (Connect a timeless Bible promise to what people are thinking about today without copying anyone else's text.)"
+        hooks = get_trending_hook_examples(channel="christian", limit=3)
+        if hooks:
+            trending_line += "\nHIGH-CTR TRENDING HOOK PATTERNS THIS WEEK (model your opening energy after these without copying):\n" + "\n".join(f"- {h}" for h in hooks)
     except Exception:
         pass
 

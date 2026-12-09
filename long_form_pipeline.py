@@ -11,7 +11,7 @@ from config import (
     ENABLE_YOUTUBE_CHRISTIAN_PUBLISH,
     ENABLE_YOUTUBE_NEWS_PUBLISH,
 )
-from long_form_composer import compose_long_form_video
+from long_form_composer import compose_long_form_video, create_long_form_thumbnail
 from long_form_scheduler import load_long_form_state, mark_long_form_posted
 
 
@@ -31,7 +31,7 @@ def run_daily_christian_long_form_cycle(auto_publish: bool = True) -> dict:
     from christian_content_engine import generate_christian_story, fetch_christian_visual
     from voice_generator import generate_english_voiceover
     from fb_publisher import publish_christian_reel_to_facebook
-    from youtube_publisher import is_youtube_configured, publish_to_youtube_shorts
+    from youtube_publisher import is_youtube_configured, publish_to_youtube_shorts, set_youtube_thumbnail
 
     categories = ["promise", "wisdom", "prayer"]
     segments = []
@@ -100,8 +100,14 @@ def run_daily_christian_long_form_cycle(auto_publish: bool = True) -> dict:
                 verse_reference=verse_summary,
                 is_short=False,
             )
+            if yt_res and yt_res.get("success") and yt_res.get("video_id"):
+                thumb = create_long_form_thumbnail(visuals[0], headline, badge_text="JESUS HEARS YOU")
+                if thumb:
+                    set_youtube_thumbnail(yt_res["video_id"], thumb, channel="christian")
         if (fb_res and fb_res.get("success")) or (yt_res and yt_res.get("success")):
-            mark_long_form_posted(video_path, channel="christian")
+            fb_url = f"https://www.facebook.com/{fb_res['video_id']}" if fb_res and fb_res.get("video_id") else None
+            yt_url = yt_res.get("url") if yt_res and yt_res.get("success") else None
+            mark_long_form_posted(video_path, channel="christian", fb_url=fb_url, yt_url=yt_url)
     return {"success": True, "video_path": video_path, "fb_res": fb_res, "yt_res": yt_res}
 
 
@@ -112,7 +118,7 @@ def run_daily_news_long_form_cycle(auto_publish: bool = True) -> dict:
     from wikimedia_fetcher import fetch_wikimedia_news_image
     from voice_generator import generate_tamil_voiceover
     from fb_publisher import publish_reel_to_facebook
-    from youtube_publisher import is_news_youtube_configured, publish_news_to_youtube_shorts
+    from youtube_publisher import is_news_youtube_configured, publish_news_to_youtube_shorts, set_youtube_thumbnail
 
     state = load_long_form_state().get("news", {})
     used_ids = set(state.get("used_recap_ids", []))
@@ -184,6 +190,12 @@ def run_daily_news_long_form_cycle(auto_publish: bool = True) -> dict:
                 voice_script=full_script,
                 is_short=False,
             )
+            if yt_res and yt_res.get("success") and yt_res.get("video_id"):
+                thumb = create_long_form_thumbnail(visuals[0], headline, badge_text="TAMIL NEWS ROUNDUP")
+                if thumb:
+                    set_youtube_thumbnail(yt_res["video_id"], thumb, channel="news")
         if (fb_res and fb_res.get("success")) or (yt_res and yt_res.get("success")):
-            mark_long_form_posted(video_path, channel="news", used_ids=recapped_ids)
+            fb_url = f"https://www.facebook.com/{fb_res['video_id']}" if fb_res and fb_res.get("video_id") else None
+            yt_url = yt_res.get("url") if yt_res and yt_res.get("success") else None
+            mark_long_form_posted(video_path, channel="news", used_ids=recapped_ids, fb_url=fb_url, yt_url=yt_url)
     return {"success": True, "video_path": video_path, "fb_res": fb_res, "yt_res": yt_res}

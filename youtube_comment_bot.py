@@ -158,6 +158,14 @@ def post_youtube_seed_comment(video_id, channel="christian", category_id=None):
         seed_msg = random.choice(YOUTUBE_SEED_NEWS_COMMENTS)
     else:
         seed_msg = random.choice(YOUTUBE_SEED_PRAYER_COMMENTS)
+    try:
+        from long_form_scheduler import get_latest_long_form_url
+        lf_url = get_latest_long_form_url(channel, "youtube")
+        if lf_url:
+            label = "📺 இன்றைய முழு செய்தித் தொகுப்பு:" if channel == "news" else "📺 Watch today's full prayer & reflection:"
+            seed_msg += f"\n\n{label} {lf_url}"
+    except Exception:
+        pass
 
     url = "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet"
     headers = {

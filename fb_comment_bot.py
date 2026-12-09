@@ -357,6 +357,13 @@ def post_seed_prayer_comment(video_id, category_id=None):
 
     import random
     seed_msg = random.choice(SEED_PRAYER_COMMENTS)
+    try:
+        from long_form_scheduler import get_latest_long_form_url
+        lf_url = get_latest_long_form_url("christian", "facebook")
+        if lf_url:
+            seed_msg += f"\n\n📺 Watch today's full prayer & scripture reflection: {lf_url}"
+    except Exception:
+        pass
     url = f"https://graph.facebook.com/v19.0/{video_id}/comments"
     payload = {
         "message": seed_msg,

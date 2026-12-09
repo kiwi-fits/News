@@ -71,13 +71,31 @@ def should_post_long_form_now(channel: str = "christian") -> bool:
     return cur_t >= target_t
 
 
-def mark_long_form_posted(video_path: str, channel: str = "christian", used_ids: list | None = None) -> None:
+def mark_long_form_posted(
+    video_path: str,
+    channel: str = "christian",
+    used_ids: list | None = None,
+    fb_url: str | None = None,
+    yt_url: str | None = None,
+) -> None:
     state = load_long_form_state()
     ch = state.setdefault(channel, {})
     ch["last_posted_date"] = _now_ist().strftime("%Y-%m-%d")
     ch["last_video"] = os.path.basename(video_path) if video_path else ""
+    if fb_url:
+        ch["last_fb_url"] = fb_url
+    if yt_url:
+        ch["last_yt_url"] = yt_url
     if used_ids:
         existing = ch.get("used_recap_ids", [])
         existing.extend(str(x) for x in used_ids if str(x) not in existing)
         ch["used_recap_ids"] = existing[-200:]
     save_long_form_state(state)
+
+
+def get_latest_long_form_url(channel: str = "christian", platform: str = "youtube") -> str | None:
+    """Return the latest posted 16:9 video URL for cross-promotion in Shorts/Reels comments."""
+    ch = load_long_form_state().get(channel, {})
+    key = "last_yt_url" if platform == "youtube" else "last_fb_url"
+    url = (ch.get(key) or "").strip()
+    return url or None

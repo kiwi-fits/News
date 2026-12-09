@@ -25,6 +25,7 @@ STATE_FILES = [
     "christian_seen_verses.json",
     "pixabay_seen.json",
     "long_form_state.json",
+    "analytics_state.json",
 ]
 
 

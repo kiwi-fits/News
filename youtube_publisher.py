@@ -350,3 +350,23 @@ def publish_news_to_youtube_shorts(video_path, headline, voice_script="", articl
     }
 
     return _execute_resumable_upload(video_path, metadata, access_token, title, is_short=is_short)
+
+
+def set_youtube_thumbnail(video_id: str, thumbnail_path: str, channel: str = "christian") -> dict:
+    """Upload a custom 1280x720 thumbnail to a published YouTube video via thumbnails.set."""
+    if not video_id or not thumbnail_path or not os.path.exists(thumbnail_path):
+        return {"success": False, "error": "Missing video_id or thumbnail_path."}
+    token = get_youtube_access_token(channel)
+    if not token:
+        return {"success": False, "error": "YouTube access token not available."}
+    url = f"https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={video_id}&uploadType=media"
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "image/jpeg"}
+    try:
+        with open(thumbnail_path, "rb") as tf:
+            resp = _session.post(url, headers=headers, data=tf, timeout=30)
+        if resp.status_code in (200, 201):
+            print(f"🖼️ Custom 1280x720 YouTube thumbnail set for video {video_id}")
+            return {"success": True}
+        return {"success": False, "error": f"Thumbnail upload failed ({resp.status_code}): {resp.text[:200]}"}
+    except Exception as e:
+        return {"success": False, "error": str(e)}

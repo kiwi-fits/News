@@ -224,3 +224,11 @@ def merge_hashtags(base_hashtags: str, channel: str = "christian", max_extra: in
             seen_low.add(tag.lower())
             added += 1
     return " ".join(base_list)
+
+
+def get_trending_hook_examples(channel: str = "christian", limit: int = 3) -> list[str]:
+    """Return top-performing recent hook/title examples in this niche (cleaned of hashtags)."""
+    if channel == "christian":
+        titles = _fetch_youtube_trending_christian_topics(max_results=max(limit * 2, 6))
+        return [t for t in titles if len(t) >= 12][:limit]
+    return []

@@ -82,3 +82,106 @@ def compose_long_form_video(
     except subprocess.CalledProcessError as e:
         print(f"FFmpeg 16:9 render error: {e.stderr[-500:] if e.stderr else e}")
     return None
+
+
+def _load_thumb_font(size: int):
+    from PIL import ImageFont
+    for fp in (
+        os.path.join(os.path.dirname(__file__), "assets", "fonts", "NotoSansTamil-Bold.ttf"),
+        "/System/Library/Fonts/Supplemental/Georgia Bold.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansTamil-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    ):
+        if os.path.exists(fp):
+            try:
+                return ImageFont.truetype(fp, size)
+            except Exception:
+                continue
+    return ImageFont.load_default()
+
+
+def create_long_form_thumbnail(visual_path: str, headline: str, badge_text: str = "") -> str | None:
+    """Create a 1280x720 high-contrast YouTube thumbnail from a video or image asset."""
+    if not visual_path or not os.path.exists(visual_path):
+        return None
+    from PIL import Image, ImageDraw
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    tmp_frame = None
+    src_img_path = visual_path
+    if visual_path.lower().endswith((".mp4", ".mov", ".mkv", ".webm", ".ogv")):
+        ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
+        tmp_frame = os.path.join(OUTPUT_DIR, f"thumb_frame_{int(time.time() * 1000)}.jpg")
+        try:
+            subprocess.run(
+                [ffmpeg, "-y", "-ss", "1.0", "-i", visual_path, "-vframes", "1", "-q:v", "2", tmp_frame],
+                capture_output=True, text=True, check=True, timeout=15,
+            )
+            src_img_path = tmp_frame
+        except Exception:
+            return None
+
+    try:
+        with Image.open(src_img_path) as im:
+            im = im.convert("RGB")
+            tw, th = 1280, 720
+            ratio = tw / th
+            cur = im.width / max(1, im.height)
+            if cur > ratio:
+                nh = th
+                nw = int(im.width * (th / im.height))
+            else:
+                nw = tw
+                nh = int(im.height * (tw / im.width))
+            im = im.resize((nw, nh), Image.Resampling.LANCZOS)
+            left = (nw - tw) // 2
+            top = (nh - th) // 2
+            canvas = im.crop((left, top, left + tw, top + th)).convert("RGBA")
+    except Exception:
+        return None
+    finally:
+        if tmp_frame and os.path.exists(tmp_frame):
+            try:
+                os.remove(tmp_frame)
+            except Exception:
+                pass
+
+    scrim = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
+    sdraw = ImageDraw.Draw(scrim)
+    for x in range(0, 920):
+        alpha = int(205 * (1.0 - x / 920.0))
+        sdraw.line([(x, 0), (x, 720)], fill=(12, 8, 22, alpha))
+    canvas = Image.alpha_composite(canvas, scrim)
+    draw = ImageDraw.Draw(canvas)
+
+    y_cursor = 150
+    if badge_text:
+        b_font = _load_thumb_font(32)
+        bb = draw.textbbox((0, 0), badge_text, font=b_font)
+        bw, bh = bb[2] - bb[0], bb[3] - bb[1]
+        draw.rounded_rectangle([64, y_cursor, 64 + bw + 36, y_cursor + bh + 20], radius=14, fill=(255, 205, 55, 250))
+        draw.text((82, y_cursor + 8), badge_text, font=b_font, fill=(20, 8, 12, 255))
+        y_cursor += bh + 44
+
+    h_font = _load_thumb_font(66)
+    words = (headline or "").split()
+    lines, cur_line = [], ""
+    for w in words:
+        test = f"{cur_line} {w}".strip()
+        if (draw.textbbox((0, 0), test, font=h_font)[2]) <= 820:
+            cur_line = test
+        else:
+            if cur_line:
+                lines.append(cur_line)
+            cur_line = w
+    if cur_line:
+        lines.append(cur_line)
+
+    for line in lines[:4]:
+        draw.text((68, y_cursor + 4), line, font=h_font, fill=(0, 0, 0, 230))
+        draw.text((64, y_cursor), line, font=h_font, fill=(255, 255, 255, 255))
+        y_cursor += 84
+
+    out_thumb = os.path.join(OUTPUT_DIR, f"thumb_16_9_{int(time.time() * 1000)}.jpg")
+    canvas.convert("RGB").save(out_thumb, "JPEG", quality=92)
+    return out_thumb
