@@ -288,10 +288,16 @@ def rewrite_with_mock(headline, full_text, category="breaking"):
     )
     if len(clean_sentences) > 1:
         viral_caption += f"• {clean_sentences[1]}\n"
+    news_hashtags = "#TamilNews #SriLanka #lka #BreakingNews #NewsTamil #Reels"
+    try:
+        from trending_topics import merge_hashtags
+        news_hashtags = merge_hashtags(news_hashtags, channel="news", max_extra=3, max_total=9)
+    except Exception:
+        pass
     viral_caption += (
         "\n💬 இந்த செய்தி குறித்த உங்கள் கருத்தைப் பகிருங்கள்! 👇\n\n"
         "🔔 உடனுக்குடன் உண்மைச் செய்திகளை அறிய எமது பக்கத்தை Follow செய்யுங்கள்!\n\n"
-        "#TamilNews #SriLanka #lka #BreakingNews #NewsTamil #Reels"
+        f"{news_hashtags}"
     )
 
     return {

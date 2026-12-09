@@ -1181,6 +1181,11 @@ def format_christian_caption(story, cat_info):
     script = (story.get("voiceover_script") or story.get("english_script") or story.get("script") or "").strip()
     question = story.get("engagement_question") or "Type 'AMEN' to claim this blessing today! 🕊️"
     hashtags = cat_info.get("hashtags") or "#JesusHearsYou #Jesus #DailyBibleVerse #GodIsGood #FaithOverFear #ChristianReels #Reels"
+    try:
+        from trending_topics import merge_hashtags
+        hashtags = merge_hashtags(hashtags, channel="christian", max_extra=3, max_total=10)
+    except Exception:
+        pass
 
     verse_block = ""
     if verse_ref:

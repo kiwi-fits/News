@@ -204,13 +204,21 @@ def publish_to_youtube_shorts(video_path, headline, script="", verse_reference="
         f"{shorts_tag}#JesusHearsYou #Jesus #BibleVerse #DailyDevotional #Christian #Faith #Prayer #GodIsGood #ChristianMotivation #HolySpirit"
     ).strip()
 
-    # 3. High-Ranking Devotional Tags
+    # 3. High-Ranking Devotional Tags + Live Trending Tags
     default_tags = (["Shorts", "ChristianShorts"] if is_short else ["ChristianVideo", "BibleStudy"]) + [
         "JesusHearsYou", "Jesus", "BibleVerse",
         "DailyDevotional", "Prayer", "Faith", "Inspiration", "Gospel", "God",
         "JesusChrist", "ChristianMotivation", "MorningPrayer", "BiblePromises",
         "BedtimePrayer", "ScriptureOfTheDay"
     ]
+    try:
+        from trending_topics import get_trending_hashtags
+        for ht in get_trending_hashtags(channel="christian", limit=3):
+            plain = ht.lstrip("#")
+            if plain and plain not in default_tags:
+                default_tags.insert(2, plain)
+    except Exception:
+        pass
     if tags and isinstance(tags, list):
         for t in tags:
             if t not in default_tags:
@@ -303,12 +311,20 @@ def publish_news_to_youtube_shorts(video_path, headline, voice_script="", articl
         f"{news_shorts_tag}#TamilNews #BreakingNews #SriLankaNews #TamilNaduNews #News #SeithiMaiyam #TrendingNews"
     ).strip()
 
-    # 3. High-Ranking Tamil News Tags
+    # 3. High-Ranking Tamil News Tags + Live Trending Tags
     default_tags = (["Shorts", "TamilShorts"] if is_short else ["TamilNewsVideo", "DailyNewsRoundup"]) + [
         "TamilNews", "BreakingNews", "SriLankaNews", "NewsToday",
         "SeithiMaiyam", "TamilNadu", "TrendingNews", "WorldNews",
         "AdaDeranaTamil", "Virakesari", "DailyNewsTamil", "NewsInTamil"
     ]
+    try:
+        from trending_topics import get_trending_hashtags
+        for ht in get_trending_hashtags(channel="news", limit=3):
+            plain = ht.lstrip("#")
+            if plain and plain not in default_tags:
+                default_tags.insert(2, plain)
+    except Exception:
+        pass
     if tags and isinstance(tags, list):
         for t in tags:
             if t not in default_tags:
