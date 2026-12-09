@@ -219,7 +219,13 @@ def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_s
             # Post immediate viral seed prayer comment to trigger comment velocity & algorithmic distribution
             try:
                 from fb_comment_bot import post_seed_prayer_comment
-                post_seed_prayer_comment(video_id=fb_res.get("video_id"), category_id=cat["id"])
+                post_seed_prayer_comment(
+                    video_id=fb_res.get("video_id"),
+                    category_id=cat["id"],
+                    headline=headline,
+                    verse_reference=verse_ref,
+                    engagement_question=story.get("engagement_question"),
+                )
             except Exception as s_err:
                 print(f"Notice: Seed prayer comment notice: {s_err}")
         else:
@@ -251,7 +257,14 @@ def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_s
                 # Post immediate viral seed prayer comment to boost YouTube Shorts engagement
                 try:
                     from youtube_comment_bot import post_youtube_seed_comment
-                    post_youtube_seed_comment(video_id=yt_res.get("video_id"), channel="christian", category_id=cat["id"])
+                    post_youtube_seed_comment(
+                        video_id=yt_res.get("video_id"),
+                        channel="christian",
+                        category_id=cat["id"],
+                        headline=headline,
+                        verse_reference=verse_ref,
+                        engagement_question=story.get("engagement_question"),
+                    )
                 except Exception as y_err:
                     print(f"Notice: YouTube seed prayer comment notice: {y_err}")
             else:

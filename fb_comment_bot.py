@@ -8,6 +8,8 @@ from config import (
     GEMINI_API_KEY,
     CHRISTIAN_FB_PAGE_ID,
     CHRISTIAN_FB_ACCESS_TOKEN,
+    FB_PAGE_ID,
+    FB_ACCESS_TOKEN,
     CHRISTIAN_HISTORY_FILE
 )
 
@@ -345,18 +347,23 @@ SEED_PRAYER_COMMENTS = [
     "💖 God sees your silent tears and hears your quiet prayers. Healing, unexpected peace, and restoration are coming to your life. Type AMEN to claim it! ✝️"
 ]
 
-def post_seed_prayer_comment(video_id, category_id=None):
+def post_seed_prayer_comment(video_id, category_id=None, headline=None, verse_reference=None, engagement_question=None):
     """
-    Posts an immediate high-engagement seed prayer comment from the Page
-    right after a Reel is published on Facebook. Prompts viewers to comment with AMEN and prayer requests,
-    multiplying comment velocity and triggering Facebook's viral explore algorithm.
+    Posts an immediate story-specific seed prayer comment from the Page
+    right after a Reel is published on Facebook to trigger early comment velocity.
     """
     if not video_id or not CHRISTIAN_FB_PAGE_ID or not CHRISTIAN_FB_ACCESS_TOKEN:
         print("Notice: Missing video ID or Facebook Page credentials for seed prayer comment.")
         return {"success": False, "error": "Missing video ID or Page credentials."}
 
     import random
-    seed_msg = random.choice(SEED_PRAYER_COMMENTS)
+    if engagement_question and (verse_reference or headline):
+        ref_part = f"({verse_reference}) " if verse_reference else ""
+        seed_msg = f"🙏 {ref_part}{engagement_question.strip()} — Drop your prayer or type AMEN below! ✝️"
+    elif engagement_question:
+        seed_msg = f"🙏 {engagement_question.strip()}"
+    else:
+        seed_msg = random.choice(SEED_PRAYER_COMMENTS)
     try:
         from long_form_scheduler import get_latest_long_form_url
         lf_url = get_latest_long_form_url("christian", "facebook")
@@ -391,3 +398,82 @@ def post_seed_prayer_comment(video_id, category_id=None):
     except Exception as e:
         print(f"Notice: Seed comment notice: {e}")
         return {"success": False, "error": str(e)}
+
+
+def post_news_seed_comment(video_id, engagement_question=None, headline=None):
+    """Post a story-specific Tamil discussion question as the first FB comment on a News Reel."""
+    if not video_id or not FB_PAGE_ID or not FB_ACCESS_TOKEN:
+        return {"success": False, "error": "Missing News FB credentials or video_id."}
+    q = (engagement_question or "").strip() or "இந்த செய்தி குறித்த உங்கள் கருத்தை கீழே பதிவிடுங்கள்! 👇"
+    if headline and len(headline.strip()) < 90:
+        msg = f"💬 {headline.strip()}\n\n{q}"
+    else:
+        msg = f"💬 {q}"
+    try:
+        from long_form_scheduler import get_latest_long_form_url
+        lf_url = get_latest_long_form_url("news", "facebook")
+        if lf_url:
+            msg += f"\n\n📺 இன்றைய முழு செய்தித் தொகுப்பு: {lf_url}"
+    except Exception:
+        pass
+    try:
+        resp = _session.post(
+            f"https://graph.facebook.com/v19.0/{video_id}/comments",
+            data={"message": msg, "access_token": FB_ACCESS_TOKEN},
+            timeout=15,
+        )
+        if resp.status_code == 200:
+            cid = resp.json().get("id")
+            record_replied_comment(cid, "News Seed Booster", msg, "செய்தி மையம்", video_id, "news_seed_comment")
+            print(f"🎉 News FB Seed Comment posted on Reel {video_id}: ID {cid}")
+            return {"success": True, "comment_id": cid}
+        return {"success": False, "error": resp.text, "status_code": resp.status_code}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+def run_news_comment_reply_cycle(max_posts=6):
+    """Scan recent Tamil News FB Reels and reply to unanswered viewer comments with Gemini."""
+    if not FB_PAGE_ID or not FB_ACCESS_TOKEN:
+        return {"success": False, "error": "News FB credentials not configured."}
+    try:
+        from youtube_comment_bot import generate_news_ai_reply
+    except Exception:
+        generate_news_ai_reply = None
+
+    replied_count = 0
+    try:
+        v_resp = _session.get(
+            f"https://graph.facebook.com/v19.0/{FB_PAGE_ID}/videos",
+            params={"fields": "id,description", "limit": max_posts, "access_token": FB_ACCESS_TOKEN},
+            timeout=12,
+        )
+        if v_resp.status_code != 200:
+            return {"success": False, "error": v_resp.text}
+        videos = v_resp.json().get("data", [])
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+    for v in videos:
+        vid = v.get("id")
+        if not vid:
+            continue
+        comments, _ = fetch_comments_for_video(vid, FB_ACCESS_TOKEN)
+        for c in comments:
+            cid = c.get("id")
+            from_obj = c.get("from") or {}
+            if not cid or str(from_obj.get("id", "")) == str(FB_PAGE_ID) or is_comment_already_replied(cid):
+                continue
+            text = (c.get("message") or "").strip()
+            if not text:
+                continue
+            sender = from_obj.get("name") or "நண்பரே"
+            reply = generate_news_ai_reply(text, commenter_name=sender) if generate_news_ai_reply else "உங்கள் கருத்துக்கு நன்றி! தொடர்ந்து செய்திகளுடன் இணைந்திருங்கள்."
+            if not reply:
+                continue
+            pub_res = post_public_comment_reply(cid, reply, FB_ACCESS_TOKEN)
+            if pub_res.get("success"):
+                record_replied_comment(cid, text, reply, sender, vid, "news_fb_public")
+                replied_count += 1
+                time.sleep(1.2)
+    return {"success": True, "replied_count": replied_count}

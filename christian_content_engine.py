@@ -1070,7 +1070,7 @@ def generate_christian_story_with_gemini(category_info, used_topics=None):
     prompt_base = f"""
 You are a warm, compassionate Christian pastor and viral devotional Reel scriptwriter for the global page "Jesus Hears You".
 Your audience spans devoted believers in the Philippines, Nigeria, South Africa, the United States, and India.
-Create a deeply moving, faith-strengthening, and uplifting 60-to-75-second devotional Reel (AT LEAST 1 FULL MINUTE of spoken content, 135 to 160 words) in clear, accessible English.
+Create a punchy, deeply moving, faith-strengthening 25-to-35-second devotional Reel (65 to 85 words for high completion and replay rate) in clear, accessible English.
 
 CATEGORY: {category_info['name']} ({cat_id})
 THEME: {cat_desc}{trending_line}
@@ -1089,20 +1089,20 @@ YOU MUST CHOOSE A COMPLETELY FRESH, UNUSED BIBLE VERSE from a different chapter 
 CRITICAL INSTRUCTIONS:
 1. "headline": A powerful, uplifting scripture promise or core takeaway in clear English (8-14 words max).
 2. "verse_reference": The exact Bible book, chapter and verse (e.g. "Romans 8:31", "Isaiah 40:31", "Psalm 46:1").
-3. "voiceover_script": A deeply comforting, inspiring narration in natural spoken English strictly within 135-160 words (at least 60 to 75 seconds of speech - minimum 1 minute long video).
-   - THUMB-STOPPING 1.5-SECOND OPENING HOOK (first 10-15 words):
+3. "voiceover_script": A punchy, deeply comforting narration in natural spoken English strictly within 65-85 words (25 to 35 seconds of speech for maximum retention and replays).
+   - THUMB-STOPPING 1.5-SECOND OPENING HOOK (first 8-12 words):
      Start directly with an urgent, personal emotional hook that stops scrollers instantly:
      * "Do not scroll past this. Jesus sent this exact promise to your screen today..."
      * "Stop scrolling. God says your tears this week are turning into your testimony by Sunday..."
      * "This is not a coincidence. Jesus has an urgent promise for your family right now..."
-   - SCRIPTURE MEDITATION & PASTORAL REASSURANCE (middle 70-80 words):
-     Directly speak God's comforting word and reassurance into their life with deep pastoral warmth. Explain how this scripture applies to their struggles, anxiety, family, and health today.
-   - HEARTFELT MINI-PRAYER (30-40 words):
-     Lead the listener in a warm, sincere 2-sentence prayer (e.g., "Let us pray: Lord Jesus, touch the person watching this right now. Enter their home, heal every sickness, lift every anxious weight, and surround this family with unshakeable peace.").
-   - VIRAL INFINITE LOOP BRIDGE (final 15 words):
+   - SCRIPTURE MEDITATION & PASTORAL REASSURANCE (middle 30-40 words):
+     Directly speak God's comforting word and reassurance into their life with deep pastoral warmth, connecting this scripture to their struggles, anxiety, family, or health today.
+   - HEARTFELT MINI-PRAYER (15-22 words):
+     Lead the listener in a warm, sincere 1-2 sentence prayer (e.g., "Lord Jesus, touch the person watching this right now, heal every pain, and fill their home with peace.").
+   - VIRAL INFINITE LOOP BRIDGE (final 10-12 words):
      Conclude with an AMEN call to action that connects seamlessly back into the opening hook:
-     "So type AMEN and claim this promise in Jesus' name right now, because..."
-   - Total word count MUST be between 135 and 160 words (at least 1 full minute of speech).
+     "Type AMEN and claim this promise in Jesus' name right now, because..."
+   - Total word count MUST be between 65 and 85 words (25-35 seconds of speech).
    - Hook the listener with God's unfailing love in the VERY FIRST sentence.
    - Speak with warmth, gentle encouragement, and unshakeable peace.
    - ABSOLUTELY NO greetings (NO "Hello friends", NO "Welcome back").

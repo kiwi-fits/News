@@ -630,6 +630,13 @@ def create_ai_news_reel_for_article(article, auto_publish=False, publish_to_yout
             item["fb_video_id"] = fb_res.get("video_id")
             item["fb_reel_url"] = f"https://www.facebook.com/reel/{fb_res.get('video_id')}/"
             print(f"🎉 Successfully published to Facebook! Video ID: {fb_res.get('video_id')}")
+            try:
+                import threading
+                from fb_comment_bot import post_news_seed_comment, run_news_comment_reply_cycle
+                post_news_seed_comment(fb_res.get("video_id"), engagement_question=question, headline=reel_headline)
+                threading.Thread(target=run_news_comment_reply_cycle, daemon=True).start()
+            except Exception as nc_err:
+                print(f"Notice: News FB comment trigger notice: {nc_err}")
         else:
             if fb_res.get("error_code") == 368 or fb_res.get("blocked_temporarily"):
                 item["status"] = "FB Error 368: Temporary Block (Uploads Paused)"
@@ -660,7 +667,12 @@ def create_ai_news_reel_for_article(article, auto_publish=False, publish_to_yout
                 try:
                     import threading
                     from youtube_comment_bot import post_youtube_seed_comment, run_youtube_comment_reply_cycle
-                    post_youtube_seed_comment(video_id=yt_res.get("video_id"), channel="news")
+                    post_youtube_seed_comment(
+                        video_id=yt_res.get("video_id"),
+                        channel="news",
+                        headline=reel_headline,
+                        engagement_question=question,
+                    )
                     threading.Thread(target=run_youtube_comment_reply_cycle, kwargs={"channel": "news"}, daemon=True).start()
                 except Exception as yc_err:
                     print(f"Notice: News YouTube comment trigger notice: {yc_err}")
@@ -839,6 +851,13 @@ def create_ai_evergreen_reel(auto_publish=False, publish_to_youtube=None):
             item["fb_video_id"] = fb_res.get("video_id")
             item["fb_reel_url"] = f"https://www.facebook.com/reel/{fb_res.get('video_id')}/"
             print(f"🎉 Successfully published to Facebook! Video ID: {fb_res.get('video_id')}")
+            try:
+                import threading
+                from fb_comment_bot import post_news_seed_comment, run_news_comment_reply_cycle
+                post_news_seed_comment(fb_res.get("video_id"), engagement_question=question, headline=headline)
+                threading.Thread(target=run_news_comment_reply_cycle, daemon=True).start()
+            except Exception as nc_err:
+                print(f"Notice: Evergreen FB comment trigger notice: {nc_err}")
         else:
             if fb_res.get("error_code") == 368 or fb_res.get("blocked_temporarily"):
                 item["status"] = "FB Error 368: Temporary Block (Uploads Paused)"

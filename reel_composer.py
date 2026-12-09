@@ -137,15 +137,15 @@ def create_reel_overlay_card(headline, category="breaking", width=VIDEO_WIDTH, h
         draw.text((60, start_y), line, font=title_font, fill=(255, 222, 25, 255))
         start_y += line_height
 
-    # 6. Follow CTA Pill with Vector Plus Icon (Y = 1600)
+    # 6. Follow CTA Pill with Vector Plus Icon (Safe Zone above bottom UI, Y = 1546)
     cta_font = get_tamil_font(size=26)
-    cta_text = "Follow • உடனுக்குடன் உண்மைச் செய்திகள்"
+    cta_text = "Follow பண்ணுங்க • உடனுக்குடன் செய்திகள்"
     cta_bbox = draw.textbbox((0, 0), cta_text, font=cta_font)
     cta_w, cta_h = cta_bbox[2] - cta_bbox[0], cta_bbox[3] - cta_bbox[1]
 
     plus_size = 14
     plus_gap = 12
-    cta_bx, cta_by = 60, 1600
+    cta_bx, cta_by = 60, 1546
     cta_pad_x, cta_pad_y = 22, 12
 
     total_pill_w = cta_w + plus_size + plus_gap + (cta_pad_x * 2)
@@ -166,7 +166,7 @@ def create_reel_overlay_card(headline, category="breaking", width=VIDEO_WIDTH, h
 
     # 7. Clean Brand Footer Watermark
     footer_font = get_tamil_font(size=22)
-    draw.text((60, 1700), "செய்தி மையம் • 24/7 Sri Lanka Tamil AI News", font=footer_font, fill=(180, 190, 205, 190))
+    draw.text((60, 1622), "செய்தி மையம் • 24/7 Sri Lanka Tamil AI News", font=footer_font, fill=(180, 190, 205, 190))
 
     overlay_path = os.path.join(OUTPUT_DIR, f"overlay_{int(time.time())}.png")
     overlay.save(overlay_path, "PNG")
@@ -207,7 +207,7 @@ def create_word_by_word_subtitle_track(words, width=VIDEO_WIDTH, height=VIDEO_HE
     pad_x = 28
     pad_y = 16
     pill_x = 60
-    pill_y = 1400
+    pill_y = 1390
 
     # 1. Group words into 2-line pages
     pages = []

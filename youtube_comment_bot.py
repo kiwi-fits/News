@@ -140,9 +140,9 @@ def post_youtube_comment_reply(parent_id, reply_text, access_token):
         return {"success": False, "error": str(e)}
 
 
-def post_youtube_seed_comment(video_id, channel="christian", category_id=None):
+def post_youtube_seed_comment(video_id, channel="christian", category_id=None, headline=None, verse_reference=None, engagement_question=None):
     """
-    Posts an immediate high-engagement seed prayer / discussion comment from the channel
+    Posts an immediate story-specific seed prayer / discussion comment from the channel
     right after a Short is published to YouTube. Drives immediate comment velocity.
     API: POST https://www.googleapis.com/youtube/v3/commentThreads?part=snippet
     """
@@ -154,7 +154,13 @@ def post_youtube_seed_comment(video_id, channel="christian", category_id=None):
         return {"success": False, "error": "YouTube access token not available."}
 
     import random
-    if channel == "news":
+    if engagement_question:
+        if channel == "news":
+            seed_msg = f"💬 {engagement_question.strip()}"
+        else:
+            ref_part = f"({verse_reference}) " if verse_reference else ""
+            seed_msg = f"🙏 {ref_part}{engagement_question.strip()} — Type AMEN below! ✝️"
+    elif channel == "news":
         seed_msg = random.choice(YOUTUBE_SEED_NEWS_COMMENTS)
     else:
         seed_msg = random.choice(YOUTUBE_SEED_PRAYER_COMMENTS)
