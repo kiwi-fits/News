@@ -349,7 +349,7 @@ def fetch_pixabay_jesus_video(query="jesus christ", min_duration=5, headline="",
         if chosen:
             break
         try:
-            url = f"https://pixabay.com/api/videos/?key={api_key}&q={quote_plus(t_query)}&safesearch=true&per_page=30"
+            url = f"https://pixabay.com/api/videos/?key={api_key}&q={quote_plus(t_query)}&order=popular&safesearch=true&per_page=30"
             resp = _session.get(url, timeout=12)
             if resp.status_code == 200:
                 hits = resp.json().get("hits", [])
@@ -360,7 +360,7 @@ def fetch_pixabay_jesus_video(query="jesus christ", min_duration=5, headline="",
                     and f"v_{h.get('id')}" not in seen_ids
                 ]
                 if candidates:
-                    chosen = random.choice(candidates)
+                    chosen = random.choice(candidates[:5])
                     break
         except Exception as e:
             print(f"Notice: Pixabay dynamic search notice for '{t_query}': {e}")

@@ -1050,13 +1050,22 @@ def generate_christian_story_with_gemini(category_info, used_topics=None):
     forbidden_verses_bullets = "\n".join([f"- {v}" for v in all_seen_verses[-40:]])
     forbidden_headlines_bullets = "\n".join([f"- {r.get('headline')}" for r in recent_records if r.get('headline')])
 
+    trending_line = ""
+    try:
+        from trending_topics import get_trending_christian_angle
+        angle = get_trending_christian_angle()
+        if angle:
+            trending_line = f"\nTIMELY TRENDING INSPIRATION: {angle} (Connect a timeless Bible promise to what people are thinking about today without copying anyone else's text.)"
+    except Exception:
+        pass
+
     prompt_base = f"""
 You are a warm, compassionate Christian pastor and viral devotional Reel scriptwriter for the global page "Jesus Hears You".
 Your audience spans devoted believers in the Philippines, Nigeria, South Africa, the United States, and India.
 Create a deeply moving, faith-strengthening, and uplifting 60-to-75-second devotional Reel (AT LEAST 1 FULL MINUTE of spoken content, 135 to 160 words) in clear, accessible English.
 
 CATEGORY: {category_info['name']} ({cat_id})
-THEME: {cat_desc}
+THEME: {cat_desc}{trending_line}
 
 CRITICAL PERMANENT NON-REPETITION CONSTRAINT:
 You are STRICTLY FORBIDDEN from choosing, referencing, or repeating ANY of the following Bible verses, scriptures, or headlines that have ALREADY been posted on "Jesus Hears You":
