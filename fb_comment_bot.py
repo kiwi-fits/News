@@ -458,7 +458,7 @@ def run_news_comment_reply_cycle(max_posts=6):
         vid = v.get("id")
         if not vid:
             continue
-        comments, _ = fetch_comments_for_video(vid, FB_ACCESS_TOKEN)
+        comments = fetch_comments_for_video(vid, FB_ACCESS_TOKEN)
         for c in comments:
             cid = c.get("id")
             from_obj = c.get("from") or {}

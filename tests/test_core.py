@@ -78,6 +78,20 @@ class TestCoreGuards(unittest.TestCase):
         self.assertTrue(os.path.exists(vid))
         os.remove(vid)
 
+    def test_run_news_comment_reply_cycle_single_list_unpack(self):
+        import fb_comment_bot as fcb
+        class FakeResp:
+            status_code = 200
+            def json(self):
+                return {"data": [{"id": "v1"}]}
+        with patch.object(fcb, "FB_PAGE_ID", "123"), \
+             patch.object(fcb, "FB_ACCESS_TOKEN", "tok"), \
+             patch.object(fcb._session, "get", return_value=FakeResp()), \
+             patch.object(fcb, "fetch_comments_for_video", return_value=[{"id": "c1", "message": "Super!", "from": {"id": "u1", "name": "Ravi"}}]), \
+             patch.object(fcb, "is_comment_already_replied", return_value=True):
+            res = fcb.run_news_comment_reply_cycle(max_posts=1)
+            self.assertTrue(res["success"])
+
 
 if __name__ == "__main__":
     unittest.main()
