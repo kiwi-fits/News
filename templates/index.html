@@ -10,39 +10,39 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* iOS Dark Mode Color Palette */
-            --ios-bg: #000000;
-            --ios-card: #1c1c1e;
-            --ios-card-secondary: #2c2c2e;
-            --ios-card-tertiary: #3a3a3c;
-            --ios-separator: rgba(255, 255, 255, 0.1);
-            --ios-separator-opaque: #38383a;
+            /* Clean Professional Studio Palette (Zero Neon) */
+            --ios-bg: #f4f6f9;
+            --ios-card: #ffffff;
+            --ios-card-secondary: #f8fafc;
+            --ios-card-tertiary: #f1f5f9;
+            --ios-separator: #e2e8f0;
+            --ios-separator-opaque: #cbd5e1;
 
-            --ios-label: #ffffff;
-            --ios-secondary-label: #8e8e93;
-            --ios-tertiary-label: #636366;
-            --ios-quaternary-label: #48484a;
+            --ios-label: #0f172a;
+            --ios-secondary-label: #475569;
+            --ios-tertiary-label: #64748b;
+            --ios-quaternary-label: #94a3b8;
 
-            /* Apple System Accent Colors */
-            --ios-blue: #0a84ff;
-            --ios-blue-dim: rgba(10, 132, 255, 0.15);
-            --ios-green: #30d158;
-            --ios-green-dim: rgba(48, 209, 88, 0.15);
-            --ios-orange: #ff9f0a;
-            --ios-orange-dim: rgba(255, 159, 10, 0.15);
-            --ios-red: #ff453a;
-            --ios-red-dim: rgba(255, 69, 58, 0.15);
-            --ios-purple: #bf5af2;
-            --ios-purple-dim: rgba(191, 90, 242, 0.15);
-            --ios-teal: #64d2ff;
-            --ios-teal-dim: rgba(100, 210, 255, 0.15);
+            /* Restrained Semantic Accents */
+            --ios-blue: #2563eb;
+            --ios-blue-dim: #eff6ff;
+            --ios-green: #059669;
+            --ios-green-dim: #ecfdf5;
+            --ios-orange: #d97706;
+            --ios-orange-dim: #fffbeb;
+            --ios-red: #dc2626;
+            --ios-red-dim: #fef2f2;
+            --ios-purple: #4f46e5;
+            --ios-purple-dim: #eef2ff;
+            --ios-teal: #0284c7;
+            --ios-teal-dim: #f0f9ff;
 
-            --radius-outer: 20px;
-            --radius-card: 16px;
-            --radius-button: 12px;
+            --radius-outer: 14px;
+            --radius-card: 10px;
+            --radius-button: 8px;
             --radius-pill: 999px;
 
-            --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Compact", "Noto Sans Tamil", system-ui, sans-serif;
+            --font-stack: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "Noto Sans Tamil", system-ui, sans-serif;
             --font-tamil: 'Noto Sans Tamil', -apple-system, sans-serif;
         }
 
@@ -59,56 +59,131 @@
             color: var(--ios-label);
             font-family: var(--font-stack);
             min-height: 100vh;
-            padding: 24px 20px 48px;
-            max-width: 1320px;
+            padding: 20px 24px 56px;
+            max-width: 1360px;
             margin: 0 auto;
         }
 
         /* -------------------------------------------------------------
-           HEADER & APP BAR (iOS Navigation Bar Style)
+           TOP WORKSPACE SWITCHER
+           ------------------------------------------------------------- */
+        .channel-switcher-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            padding: 5px;
+            background: var(--ios-card);
+            border: 1px solid var(--ios-separator);
+            border-radius: var(--radius-card);
+            max-width: 640px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .channel-pill-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 9px 16px;
+            border-radius: 7px;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--ios-secondary-label);
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            font-family: var(--font-stack);
+            text-decoration: none;
+            user-select: none;
+        }
+
+        .channel-pill-btn:hover {
+            color: var(--ios-label);
+            background: var(--ios-card-tertiary);
+        }
+
+        .channel-pill-btn.active.news {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #1e40af;
+        }
+
+        .channel-pill-btn.active.christian {
+            background: #eef2ff;
+            border-color: #c7d2fe;
+            color: #3730a3;
+        }
+
+        .channel-pill-icon {
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .channel-pill-text {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .channel-pill-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .channel-pill-subtitle {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        /* -------------------------------------------------------------
+           HEADER & STATUS BAR
            ------------------------------------------------------------- */
         .ios-navbar {
+            background: var(--ios-card);
+            border: 1px solid var(--ios-separator);
+            border-radius: var(--radius-outer);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding-bottom: 20px;
-            margin-bottom: 22px;
-            border-bottom: 1px solid var(--ios-separator);
+            padding: 16px 20px;
+            margin-bottom: 14px;
             gap: 16px;
             flex-wrap: wrap;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
         }
 
         .brand-cluster {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
         }
 
         .app-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #0a84ff 0%, #0056b3 100%);
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--ios-blue);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 14px rgba(10, 132, 255, 0.35);
-            color: white;
+            color: #ffffff;
             flex-shrink: 0;
         }
 
         .app-title-group h1 {
-            font-size: 20px;
+            font-size: 17px;
             font-weight: 700;
-            letter-spacing: -0.02em;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            letter-spacing: -0.01em;
+            color: var(--ios-label);
         }
 
         .app-title-group p {
-            font-size: 13px;
-            color: var(--ios-secondary-label);
+            font-size: 12.5px;
+            color: var(--ios-tertiary-label);
             margin-top: 2px;
         }
 
@@ -119,16 +194,45 @@
             flex-wrap: wrap;
         }
 
-        /* iOS Chips / Badges */
+        /* Quick Action Bar for 1-click access */
+        .quick-actions-bar {
+            background: var(--ios-card);
+            border: 1px solid var(--ios-separator);
+            border-radius: var(--radius-card);
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .quick-actions-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ios-tertiary-label);
+        }
+
+        .quick-actions-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Status Chips */
         .ios-chip {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 12px;
+            padding: 5px 10px;
             border-radius: var(--radius-pill);
             font-size: 12px;
             font-weight: 600;
-            background: var(--ios-card);
+            background: var(--ios-card-secondary);
             border: 1px solid var(--ios-separator);
             color: var(--ios-secondary-label);
             white-space: nowrap;
@@ -136,20 +240,20 @@
 
         .ios-chip-blue {
             background: var(--ios-blue-dim);
-            border-color: rgba(10, 132, 255, 0.3);
-            color: var(--ios-blue);
+            border-color: #bfdbfe;
+            color: #1d4ed8;
         }
 
         .ios-chip-green {
             background: var(--ios-green-dim);
-            border-color: rgba(48, 209, 88, 0.3);
-            color: var(--ios-green);
+            border-color: #a7f3d0;
+            color: #047857;
         }
 
         .ios-chip-teal {
             background: var(--ios-teal-dim);
-            border-color: rgba(100, 210, 255, 0.3);
-            color: var(--ios-teal);
+            border-color: #bae6fd;
+            color: #0369a1;
         }
 
         .pulse-indicator {
@@ -157,22 +261,15 @@
             height: 7px;
             border-radius: 50%;
             background: var(--ios-green);
-            box-shadow: 0 0 8px var(--ios-green);
-            animation: iosPulse 2s infinite ease-in-out;
         }
 
-        @keyframes iosPulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(0.85); }
-        }
-
-        /* iOS Buttons */
+        /* Buttons */
         .ios-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 7px;
-            padding: 7px 14px;
+            gap: 6px;
+            padding: 8px 14px;
             border-radius: var(--radius-button);
             font-size: 13px;
             font-weight: 600;
@@ -180,55 +277,57 @@
             border: 1px solid transparent;
             outline: none;
             text-decoration: none;
-            transition: all 0.15s ease;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
             user-select: none;
-        }
-
-        .ios-btn:active {
-            transform: scale(0.97);
+            white-space: nowrap;
         }
 
         .ios-btn:disabled {
-            opacity: 0.45;
+            opacity: 0.5;
             cursor: not-allowed;
-            transform: none;
         }
 
         .ios-btn-primary {
             background: var(--ios-blue);
             color: #ffffff;
-            box-shadow: 0 2px 8px rgba(10, 132, 255, 0.3);
         }
 
         .ios-btn-primary:hover:not(:disabled) {
-            background: #0071e3;
+            background: #1d4ed8;
         }
 
         .ios-btn-secondary {
             background: var(--ios-card);
             color: var(--ios-label);
-            border-color: var(--ios-separator);
-        }
-
-        .ios-btn-secondary:hover:not(:disabled) {
-            background: var(--ios-card-secondary);
             border-color: var(--ios-separator-opaque);
         }
 
+        .ios-btn-secondary:hover:not(:disabled) {
+            background: var(--ios-card-tertiary);
+        }
+
         .ios-btn-teal {
-            background: var(--ios-teal-dim);
-            color: var(--ios-teal);
-            border-color: rgba(100, 210, 255, 0.3);
+            background: #0f766e;
+            color: #ffffff;
         }
 
         .ios-btn-teal:hover:not(:disabled) {
-            background: rgba(100, 210, 255, 0.25);
+            background: #115e59;
+        }
+
+        .ios-btn-indigo {
+            background: var(--ios-purple);
+            color: #ffffff;
+        }
+
+        .ios-btn-indigo:hover:not(:disabled) {
+            background: #4338ca;
         }
 
         .ios-btn-danger {
             background: var(--ios-red-dim);
             color: var(--ios-red);
-            border-color: rgba(255, 69, 58, 0.3);
+            border-color: #fecaca;
         }
 
         .ios-btn-danger:hover:not(:disabled) {
@@ -237,14 +336,14 @@
         }
 
         /* -------------------------------------------------------------
-           AUTONOMOUS ENGINE WIDGET (iOS Inset Banner)
+           AUTONOMOUS ENGINE BANNER
            ------------------------------------------------------------- */
         .engine-card {
             background: var(--ios-card);
             border: 1px solid var(--ios-separator);
             border-radius: var(--radius-outer);
-            padding: 20px 24px;
-            margin-bottom: 24px;
+            padding: 18px 22px;
+            margin-bottom: 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -258,13 +357,14 @@
         }
 
         .engine-title {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
+            color: var(--ios-label);
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
         }
 
         .engine-desc {
@@ -279,47 +379,40 @@
             background: var(--ios-card-secondary);
             border: 1px solid var(--ios-separator);
             border-radius: var(--radius-card);
-            padding: 12px 20px;
+            padding: 12px 18px;
             display: flex;
             flex-direction: column;
             align-items: flex-end;
-            min-width: 160px;
+            min-width: 170px;
         }
 
         .timer-label {
-            font-size: 10px;
+            font-size: 10.5px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             color: var(--ios-tertiary-label);
             margin-bottom: 2px;
         }
 
         .timer-value {
-            font-size: 28px;
-            font-weight: 800;
+            font-size: 24px;
+            font-weight: 700;
             font-variant-numeric: tabular-nums;
-            color: var(--ios-teal);
-            letter-spacing: 0.02em;
-            line-height: 1.1;
+            color: var(--ios-label);
+            line-height: 1.15;
         }
 
         .timer-value.processing {
             color: var(--ios-orange);
-            font-size: 15px;
-            line-height: 30px;
-            animation: pulseProc 1.4s infinite;
-        }
-
-        @keyframes pulseProc {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.4; }
+            font-size: 14px;
+            line-height: 28px;
         }
 
         .timer-bar {
             width: 100%;
             height: 5px;
-            background: rgba(255, 255, 255, 0.08);
+            background: #e2e8f0;
             border-radius: var(--radius-pill);
             overflow: hidden;
             margin-top: 8px;
@@ -327,14 +420,14 @@
 
         .timer-bar-fill {
             height: 100%;
-            background: var(--ios-teal);
+            background: var(--ios-blue);
             border-radius: var(--radius-pill);
             width: 100%;
             transition: width 1s linear;
         }
 
         /* -------------------------------------------------------------
-           iOS SEGMENTED CONTROL (Tabs Header)
+           SEGMENTED TABS
            ------------------------------------------------------------- */
         .segmented-control-container {
             background: var(--ios-card);
@@ -343,7 +436,7 @@
             padding: 4px;
             display: inline-flex;
             gap: 4px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             overflow-x: auto;
             max-width: 100%;
         }
@@ -352,66 +445,66 @@
             background: transparent;
             border: none;
             color: var(--ios-secondary-label);
-            padding: 8px 16px;
-            border-radius: 11px;
+            padding: 8px 14px;
+            border-radius: 7px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: background 0.15s ease, color 0.15s ease;
             white-space: nowrap;
             user-select: none;
         }
 
         .segment-btn:hover {
             color: var(--ios-label);
+            background: var(--ios-card-tertiary);
         }
 
         .segment-btn.active {
-            background: var(--ios-card-secondary);
-            color: var(--ios-label);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            background: var(--ios-label);
+            color: #ffffff;
         }
 
         .segment-badge {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--ios-label);
+            background: #e2e8f0;
+            color: var(--ios-secondary-label);
             font-size: 11px;
             font-weight: 700;
-            padding: 2px 7px;
+            padding: 1px 7px;
             border-radius: var(--radius-pill);
         }
 
         .segment-btn.active .segment-badge {
-            background: var(--ios-blue-dim);
-            color: var(--ios-blue);
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
         }
 
         /* -------------------------------------------------------------
-           PANEL BOX (iOS Grouped View)
+           MAIN CONTENT PANEL
            ------------------------------------------------------------- */
         .ios-panel {
             background: var(--ios-card);
             border: 1px solid var(--ios-separator);
             border-radius: var(--radius-outer);
-            padding: 24px;
+            padding: 22px;
         }
 
         .panel-top-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 20px;
-            gap: 16px;
+            margin-bottom: 18px;
+            gap: 14px;
             flex-wrap: wrap;
         }
 
         .panel-title h2 {
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 700;
-            letter-spacing: -0.01em;
+            color: var(--ios-label);
             display: flex;
             align-items: center;
             gap: 8px;
@@ -419,40 +512,41 @@
 
         .panel-title p {
             font-size: 13px;
-            color: var(--ios-secondary-label);
-            margin-top: 3px;
+            color: var(--ios-tertiary-label);
+            margin-top: 2px;
         }
 
         .panel-actions {
             display: flex;
             align-items: center;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
         /* -------------------------------------------------------------
-           LIST CARDS (Live News Stack)
+           LIST & POSTED CARDS
            ------------------------------------------------------------- */
         .ios-list {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .news-item {
             background: var(--ios-card-secondary);
             border: 1px solid var(--ios-separator);
             border-radius: var(--radius-card);
-            padding: 16px 18px;
+            padding: 14px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 18px;
-            transition: all 0.2s ease;
+            gap: 16px;
+            transition: border-color 0.15s ease, background 0.15s ease;
         }
 
         .news-item:hover {
-            border-color: rgba(255, 255, 255, 0.2);
-            background: #2f2f32;
+            border-color: var(--ios-separator-opaque);
+            background: #ffffff;
         }
 
         .news-item-content {
@@ -463,9 +557,10 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            font-size: 11px;
-            margin-bottom: 6px;
+            font-size: 11.5px;
+            margin-bottom: 5px;
             flex-wrap: wrap;
+            color: var(--ios-tertiary-label);
         }
 
         .meta-source {
@@ -477,7 +572,7 @@
             text-transform: uppercase;
             font-weight: 600;
             font-size: 10px;
-            background: rgba(255, 255, 255, 0.08);
+            background: #e2e8f0;
             padding: 2px 7px;
             border-radius: 4px;
             color: var(--ios-secondary-label);
@@ -495,7 +590,7 @@
             font-family: var(--font-tamil);
             font-size: 15px;
             font-weight: 600;
-            line-height: 1.5;
+            line-height: 1.45;
             color: var(--ios-label);
         }
 
@@ -503,34 +598,26 @@
             font-family: var(--font-tamil);
             font-size: 13px;
             color: var(--ios-secondary-label);
-            margin-top: 5px;
+            margin-top: 4px;
             line-height: 1.45;
         }
 
-        /* -------------------------------------------------------------
-           POSTED STORY CARD (Last 10 Broadcast Reels)
-           ------------------------------------------------------------- */
         .posted-card {
             background: var(--ios-card-secondary);
             border: 1px solid var(--ios-separator);
             border-radius: var(--radius-card);
-            padding: 18px 20px;
-            margin-bottom: 14px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            transition: border-color 0.2s ease;
-        }
-
-        .posted-card:hover {
-            border-color: rgba(10, 132, 255, 0.35);
+            gap: 12px;
         }
 
         .posted-card-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding-bottom: 12px;
+            padding-bottom: 10px;
             border-bottom: 1px solid var(--ios-separator);
             gap: 12px;
             flex-wrap: wrap;
@@ -545,32 +632,32 @@
 
         .posted-headline {
             font-family: var(--font-tamil);
-            font-size: 16px;
+            font-size: 15.5px;
             font-weight: 700;
-            line-height: 1.5;
+            line-height: 1.45;
             color: var(--ios-label);
             margin-top: 4px;
         }
 
         .script-bubble {
-            background: rgba(0, 0, 0, 0.45);
+            background: #ffffff;
             border: 1px solid var(--ios-separator);
             border-radius: var(--radius-button);
-            padding: 14px 16px;
+            padding: 12px 14px;
         }
 
         .script-bubble-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .script-header-title {
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
             color: var(--ios-blue);
             display: inline-flex;
             align-items: center;
@@ -580,8 +667,8 @@
         .script-body-text {
             font-family: var(--font-tamil);
             font-size: 13.5px;
-            line-height: 1.75;
-            color: #ebebf5;
+            line-height: 1.7;
+            color: var(--ios-label);
             white-space: pre-wrap;
         }
 
@@ -592,6 +679,7 @@
 
         .caption-accordion summary {
             font-size: 12px;
+            font-weight: 600;
             color: var(--ios-secondary-label);
             cursor: pointer;
             user-select: none;
@@ -601,7 +689,7 @@
         }
 
         .caption-box {
-            background: var(--ios-card);
+            background: #ffffff;
             border: 1px solid var(--ios-separator);
             border-radius: var(--radius-button);
             padding: 12px 14px;
@@ -609,22 +697,22 @@
             font-size: 12.5px;
             color: var(--ios-secondary-label);
             white-space: pre-wrap;
-            line-height: 1.6;
+            line-height: 1.55;
             margin-top: 8px;
         }
 
         /* -------------------------------------------------------------
-           CONSOLE / LOGS
+           LOGS CONSOLE (Clean High-Contrast Dark Slate)
            ------------------------------------------------------------- */
         .terminal-box {
-            background: #000000;
-            border: 1px solid var(--ios-separator);
+            background: #0f172a;
+            border: 1px solid #1e293b;
             border-radius: var(--radius-card);
             padding: 16px;
             font-family: ui-monospace, "SF Mono", Monaco, monospace;
             font-size: 12px;
             line-height: 1.65;
-            color: var(--ios-green);
+            color: #e2e8f0;
             height: 400px;
             overflow-y: auto;
         }
@@ -636,10 +724,10 @@
         }
 
         /* -------------------------------------------------------------
-           FORM CONTROLS (iOS Form Style)
+           FORMS
            ------------------------------------------------------------- */
         .ios-form-group {
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .ios-form-label {
@@ -647,27 +735,24 @@
             font-size: 12px;
             font-weight: 600;
             color: var(--ios-secondary-label);
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
+            margin-bottom: 6px;
         }
 
         .ios-input, .ios-textarea, .ios-select {
             width: 100%;
-            background: var(--ios-card-secondary);
+            background: #ffffff;
             color: var(--ios-label);
-            border: 1px solid var(--ios-separator);
-            padding: 12px 16px;
+            border: 1px solid var(--ios-separator-opaque);
+            padding: 10px 14px;
             border-radius: var(--radius-button);
             font-size: 14px;
             font-family: var(--font-stack);
             outline: none;
-            transition: all 0.2s ease;
+            transition: border-color 0.15s ease;
         }
 
         .ios-input:focus, .ios-textarea:focus, .ios-select:focus {
             border-color: var(--ios-blue);
-            background: var(--ios-card-tertiary);
         }
 
         /* Spinner & Toast */
@@ -675,8 +760,8 @@
             display: none;
             width: 14px;
             height: 14px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-top-color: white;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: currentColor;
             border-radius: 50%;
             animation: spin 0.7s linear infinite;
         }
@@ -689,25 +774,25 @@
             position: fixed;
             bottom: 24px;
             right: 24px;
-            background: rgba(30, 30, 32, 0.92);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            padding: 12px 20px;
+            background: #ffffff;
+            color: var(--ios-label);
+            border: 1px solid var(--ios-separator-opaque);
+            border-left: 4px solid var(--ios-blue);
+            padding: 12px 18px;
             border-radius: var(--radius-button);
             font-size: 13.5px;
-            font-weight: 500;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
             display: none;
             z-index: 9999;
             align-items: center;
             gap: 10px;
         }
 
-        /* SVG Icon styling */
+        /* SVG Icons */
         .sf-icon {
-            width: 16px;
-            height: 16px;
+            width: 15px;
+            height: 15px;
             fill: none;
             stroke: currentColor;
             stroke-width: 2;
@@ -719,8 +804,8 @@
         }
 
         .sf-icon-lg {
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
         }
 
         .sf-icon-sm {
@@ -728,274 +813,11 @@
             height: 13px;
         }
 
-        /* -------------------------------------------------------------
-           CHANNEL / SPACE SWITCHER (Top Level)
-           ------------------------------------------------------------- */
-        .channel-switcher-bar {
+        /* Comment feed helper classes */
+        .activity-feed {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 14px;
-            margin-bottom: 24px;
-            padding: 6px;
-            background: var(--ios-card);
-            border: 1px solid var(--ios-separator);
-            border-radius: var(--radius-pill);
-            max-width: 680px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .channel-pill-btn {
-            flex: 1;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+            flex-direction: column;
             gap: 10px;
-            padding: 10px 18px;
-            border-radius: var(--radius-pill);
-            background: transparent;
-            border: 1.5px solid transparent;
-            color: var(--ios-secondary-label);
-            cursor: pointer;
-            transition: all 0.25s ease;
-            font-family: var(--font-stack);
-            text-decoration: none;
-            user-select: none;
-        }
-
-        .channel-pill-btn:hover {
-            color: var(--ios-label);
-            background: var(--ios-card-secondary);
-        }
-
-        .channel-pill-btn.active.news {
-            background: linear-gradient(135deg, rgba(10, 132, 255, 0.2) 0%, rgba(0, 86, 179, 0.3) 100%);
-            border-color: #0a84ff;
-            color: #ffffff;
-            box-shadow: 0 4px 14px rgba(10, 132, 255, 0.3);
-        }
-
-        .channel-pill-btn.active.christian {
-            background: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(255, 215, 0, 0.15) 100%);
-            border-color: #d4af37;
-            color: #fff9db;
-            box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
-        }
-
-        .channel-pill-icon {
-            font-size: 17px;
-            line-height: 1;
-        }
-
-        .channel-pill-text {
-            display: flex;
-            flex-direction: column;
-            text-align: left;
-        }
-
-        .channel-pill-title {
-            font-size: 13.5px;
-            font-weight: 700;
-            line-height: 1.2;
-        }
-
-        .channel-pill-subtitle {
-            font-size: 10.5px;
-            opacity: 0.75;
-        }
-
-        /* -------------------------------------------------------------
-           CHRISTIAN SPACE (Divine White & Gold UI)
-           ------------------------------------------------------------- */
-        .divine-card {
-            background: linear-gradient(145deg, #0c1322 0%, #141c2e 100%);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            border-radius: var(--radius-outer);
-            padding: 24px;
-            margin-bottom: 24px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-        }
-
-        .divine-navbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-bottom: 20px;
-            margin-bottom: 22px;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.25);
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        .divine-brand {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .divine-cross-badge {
-            width: 50px;
-            height: 50px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #ffd700 0%, #b8860b 100%);
-            color: #0c1322;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 26px;
-            font-weight: 800;
-            box-shadow: 0 4px 18px rgba(255, 215, 0, 0.45);
-        }
-
-        .divine-title h1 {
-            font-size: 22px;
-            font-weight: 800;
-            color: #ffffff;
-            letter-spacing: -0.01em;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .divine-title p {
-            font-size: 13px;
-            color: #ffd700;
-            margin-top: 2px;
-            letter-spacing: 0.02em;
-        }
-
-        .divine-chip-gold {
-            background: rgba(255, 215, 0, 0.12);
-            border: 1px solid rgba(255, 215, 0, 0.35);
-            color: #ffd700;
-        }
-
-        .divine-slots-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 18px;
-            margin-bottom: 28px;
-        }
-
-        .divine-slot-card {
-            background: rgba(10, 16, 28, 0.85);
-            border: 1px solid rgba(212, 175, 55, 0.25);
-            border-radius: var(--radius-card);
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: all 0.25s ease;
-        }
-
-        .divine-slot-card:hover {
-            border-color: rgba(255, 215, 0, 0.65);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(212, 175, 55, 0.15);
-        }
-
-        .divine-slot-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
-        }
-
-        .divine-time-pill {
-            background: rgba(255, 215, 0, 0.15);
-            border: 1px solid rgba(255, 215, 0, 0.45);
-            color: #ffd700;
-            font-size: 11.5px;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: var(--radius-pill);
-            letter-spacing: 0.04em;
-        }
-
-        .divine-slot-title {
-            font-family: var(--font-tamil);
-            font-size: 16.5px;
-            font-weight: 700;
-            color: #ffffff;
-            margin-bottom: 6px;
-        }
-
-        .divine-slot-desc {
-            font-size: 12.5px;
-            color: #b0c4de;
-            line-height: 1.55;
-            margin-bottom: 16px;
-            flex: 1;
-        }
-
-        .divine-btn-gold {
-            background: linear-gradient(135deg, #ffd700 0%, #d4af37 100%);
-            color: #0c1322;
-            border: none;
-            font-weight: 700;
-            padding: 10px 16px;
-            border-radius: var(--radius-button);
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            font-size: 13px;
-            width: 100%;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.25);
-        }
-
-        .divine-btn-gold:hover:not(:disabled) {
-            background: linear-gradient(135deg, #fff080 0%, #ffd700 100%);
-            box-shadow: 0 4px 18px rgba(255, 215, 0, 0.45);
-        }
-
-        .divine-btn-outline {
-            background: transparent;
-            color: #ffd700;
-            border: 1px solid rgba(255, 215, 0, 0.4);
-            font-weight: 600;
-            padding: 8px 14px;
-            border-radius: var(--radius-button);
-            cursor: pointer;
-            font-size: 12px;
-            margin-top: 8px;
-            width: 100%;
-            transition: all 0.2s ease;
-        }
-
-        .divine-btn-outline:hover:not(:disabled) {
-            background: rgba(255, 215, 0, 0.12);
-            border-color: #ffd700;
-        }
-
-        .divine-history-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-            gap: 20px;
-        }
-
-        .divine-history-card {
-            background: rgba(12, 19, 34, 0.85);
-            border: 1px solid rgba(212, 175, 55, 0.25);
-            border-radius: var(--radius-card);
-            padding: 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .divine-verse-box {
-            background: rgba(255, 215, 0, 0.08);
-            border-left: 3px solid #ffd700;
-            padding: 8px 12px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 600;
-            color: #ffd700;
-            letter-spacing: 0.02em;
         }
     </style>
 </head>
@@ -1056,7 +878,7 @@
 
             <!-- YouTube Shorts Status & Toggle -->
             <div class="ios-chip" id="newsYtStatusPill" onclick="toggleNewsYoutube()" style="cursor: pointer;" title="Toggle YouTube Shorts auto-posting for News">
-                <span id="newsYtDot" style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff453a; margin-right: 4px;"></span>
+                <span id="newsYtDot" style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #dc2626; margin-right: 4px;"></span>
                 <span id="newsYtStatusText">YT: Shorts</span>
             </div>
 
@@ -1069,38 +891,10 @@
                 <span>--:--:--</span>
             </div>
 
-            <!-- Sync Button -->
-            <button class="ios-btn ios-btn-secondary" onclick="loadAllStatus()" title="Sync API Quota">
-                <svg class="sf-icon" viewBox="0 0 24 24">
-                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-                    <path d="M3 3v5h5"></path>
-                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
-                    <path d="M16 21h5v-5"></path>
-                </svg>
-                <span>Sync</span>
-            </button>
-
-            <!-- Post Evergreen Reel -->
-            <button class="ios-btn ios-btn-teal" onclick="triggerEvergreenReel()" id="btnEvergreen" title="Create an engaging History, Science, GK, or Story Reel">
-                <svg class="sf-icon" viewBox="0 0 24 24">
-                    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
-                </svg>
-                <span>Post Evergreen</span>
-            </button>
-
             <!-- 16:9 Daily Status Pill -->
             <div class="ios-chip" id="newsLongFormBadge" title="Daily 16:9 Long Video Schedule (09:15 AM - 04:45 PM IST)">
                 <span>16:9: --:--</span>
             </div>
-
-            <!-- Post 16:9 Long News Video -->
-            <button class="ios-btn ios-btn-primary" onclick="triggerLongFormVideo('news', 'btnNewsLongForm')" id="btnNewsLongForm" title="Generate & Post 16:9 Daily News Roundup to Facebook & YouTube">
-                <svg class="sf-icon" viewBox="0 0 24 24">
-                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                    <polygon points="10 9 16 12 10 15 10 9"></polygon>
-                </svg>
-                <span>Post 16:9 Video</span>
-            </button>
 
             <!-- End Server -->
             <button class="ios-btn ios-btn-danger" onclick="stopLocalServer()" title="Safely stop the running local server process">
@@ -1112,6 +906,31 @@
             </button>
         </div>
     </header>
+
+    <!-- QUICK ACTIONS BAR (1-Click Studio Access) -->
+    <div class="quick-actions-bar">
+        <span class="quick-actions-label">Quick Actions</span>
+        <div class="quick-actions-group">
+            <button class="ios-btn ios-btn-primary" onclick="generateAutoReel()" title="Generate & Post Next Breaking News Reel">
+                <svg class="sf-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                <span>Post Breaking Reel</span>
+            </button>
+            <button class="ios-btn ios-btn-teal" onclick="triggerEvergreenReel()" id="btnEvergreen" title="Create an engaging History, Science, GK, or Story Reel">
+                <svg class="sf-icon" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
+                <span>Post Evergreen</span>
+            </button>
+            <button class="ios-btn ios-btn-indigo" onclick="triggerLongFormVideo('news', 'btnNewsLongForm')" id="btnNewsLongForm" title="Generate & Post 16:9 Daily News Roundup to Facebook & YouTube">
+                <svg class="sf-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"></rect><polygon points="10 9 16 12 10 15 10 9"></polygon></svg>
+                <span>Post 16:9 Video</span>
+            </button>
+            <button class="ios-btn ios-btn-secondary" onclick="loadNewsStream()" title="Scan Feeds">
+                <span>Scan Feeds</span>
+            </button>
+            <button class="ios-btn ios-btn-secondary" onclick="loadAllStatus()" title="Sync API Quota">
+                <span>Sync Status</span>
+            </button>
+        </div>
+    </div>
 
     <!-- AUTONOMOUS SCHEDULER BANNER -->
     <section class="engine-card">
@@ -1316,7 +1135,7 @@
         <!-- iOS TOP NAVIGATION BAR (Exact Match to News) -->
         <header class="ios-navbar">
             <div class="brand-cluster">
-                <div class="app-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);">
+                <div class="app-icon" style="background: var(--ios-purple);">
                     <svg class="sf-icon sf-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                         <line x1="12" y1="3" x2="12" y2="21"></line>
                         <line x1="7" y1="8" x2="17" y2="8"></line>
@@ -1354,7 +1173,7 @@
 
                 <!-- YouTube Shorts Status & Toggle -->
                 <div class="ios-chip" id="christianYtStatusPill" onclick="toggleChristianYoutube()" style="cursor: pointer;" title="Toggle YouTube Shorts auto-posting">
-                    <span id="christianYtDot" style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff453a; margin-right: 4px;"></span>
+                    <span id="christianYtDot" style="display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #dc2626; margin-right: 4px;"></span>
                     <span id="christianYtStatusText">YT: Shorts</span>
                 </div>
 
@@ -1367,48 +1186,10 @@
                     <span id="christianClockText">--:--:--</span>
                 </div>
 
-                <!-- Sync Button -->
-                <button class="ios-btn ios-btn-secondary" onclick="syncChristianStatus()" title="Sync Devotional State">
-                    <svg class="sf-icon" viewBox="0 0 24 24">
-                        <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-                        <path d="M3 3v5h5"></path>
-                        <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
-                        <path d="M16 21h5v-5"></path>
-                    </svg>
-                    <span>Sync</span>
-                </button>
-
-                <!-- Post Next Slot Button -->
-                <button class="ios-btn ios-btn-teal" onclick="triggerChristianNextPost()" id="btnChristianOneClick" title="Broadcast Next Scheduled Slot">
-                    <span class="ios-spinner" id="spinnerChristianOneClick"></span>
-                    <svg class="sf-icon" viewBox="0 0 24 24">
-                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                    </svg>
-                    <span>Post Next Slot</span>
-                </button>
-
                 <!-- 16:9 Daily Status Pill -->
                 <div class="ios-chip" id="christianLongFormBadge" title="Daily 16:9 Long Video Schedule (09:15 AM - 04:45 PM IST)">
                     <span>16:9: --:--</span>
                 </div>
-
-                <!-- Post 16:9 Long Christian Video -->
-                <button class="ios-btn ios-btn-primary" onclick="triggerLongFormVideo('christian', 'btnChristianLongForm')" id="btnChristianLongForm" title="Generate & Post 16:9 Daily Christian Reflection to Facebook & YouTube">
-                    <svg class="sf-icon" viewBox="0 0 24 24">
-                        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                        <polygon points="10 9 16 12 10 15 10 9"></polygon>
-                    </svg>
-                    <span>Post 16:9 Video</span>
-                </button>
-
-                <!-- AI Comment Replies Button -->
-                <button class="ios-btn" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: white; border: none;" onclick="triggerAiCommentReplies()" id="btnChristianComments" title="AI Auto-Reply to Facebook Comments">
-                    <span class="ios-spinner" id="spinnerChristianComments"></span>
-                    <svg class="sf-icon" viewBox="0 0 24 24">
-                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                    </svg>
-                    <span>AI Comments</span>
-                </button>
 
                 <!-- End Server -->
                 <button class="ios-btn ios-btn-danger" onclick="stopLocalServer()" title="Safely stop the running local server process">
@@ -1420,6 +1201,33 @@
                 </button>
             </div>
         </header>
+
+        <!-- QUICK ACTIONS BAR (1-Click Studio Access) -->
+        <div class="quick-actions-bar">
+            <span class="quick-actions-label">Quick Actions</span>
+            <div class="quick-actions-group">
+                <button class="ios-btn ios-btn-primary" onclick="triggerChristianNextPost()" id="btnChristianOneClick" title="Broadcast Next Scheduled Slot">
+                    <span class="ios-spinner" id="spinnerChristianOneClick"></span>
+                    <svg class="sf-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    <span>Post Next Slot</span>
+                </button>
+                <button class="ios-btn ios-btn-indigo" onclick="triggerLongFormVideo('christian', 'btnChristianLongForm')" id="btnChristianLongForm" title="Generate & Post 16:9 Daily Christian Reflection to Facebook & YouTube">
+                    <svg class="sf-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"></rect><polygon points="10 9 16 12 10 15 10 9"></polygon></svg>
+                    <span>Post 16:9 Video</span>
+                </button>
+                <button class="ios-btn ios-btn-teal" onclick="triggerAiCommentReplies()" id="btnChristianComments" title="AI Auto-Reply to Facebook Comments">
+                    <span class="ios-spinner" id="spinnerChristianComments"></span>
+                    <svg class="sf-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    <span>Reply FB Comments</span>
+                </button>
+                <button class="ios-btn ios-btn-secondary" onclick="triggerYouTubeCommentReplies('christian')" title="Reply to YouTube Shorts Comments">
+                    <span>Reply YT Comments</span>
+                </button>
+                <button class="ios-btn ios-btn-secondary" onclick="syncChristianStatus()" title="Sync Devotional State">
+                    <span>Sync State</span>
+                </button>
+            </div>
+        </div>
 
         <!-- AUTONOMOUS SCHEDULER BANNER -->
         <section class="engine-card">
@@ -1704,7 +1512,7 @@
                 </div>
             </div>
 
-            <div style="margin-top: 14px; padding: 12px 16px; background: rgba(255, 69, 58, 0.08); border: 1px solid rgba(255, 69, 58, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <div style="margin-top: 14px; padding: 12px 16px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
                 <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; cursor: pointer; color: var(--ios-label); font-weight: 600;">
                     <input type="checkbox" id="chkCustChristianYoutube" style="cursor: pointer; width: 17px; height: 17px; accent-color: #ff3b30;">
                     <span>📺 Also Post to YouTube Shorts</span>
@@ -1734,12 +1542,12 @@
                     <p>Monitors published Facebook Reels, drafts comforting prayers & blessings using Google Gemini, and replies directly to viewers.</p>
                 </div>
                 <div class="panel-actions">
-                    <button class="ios-btn" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; border: none;" onclick="triggerYouTubeCommentReplies('christian')" id="btnYouTubeCommentsTab">
+                    <button class="ios-btn ios-btn-danger" onclick="triggerYouTubeCommentReplies('christian')" id="btnYouTubeCommentsTab">
                         <span class="ios-spinner" id="spinnerYouTubeCommentsTab"></span>
                         <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon></svg>
                         <span>Sync YouTube Comments</span>
                     </button>
-                    <button class="ios-btn" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: white; border: none;" onclick="triggerAiCommentReplies()" id="btnChristianCommentsTab">
+                    <button class="ios-btn ios-btn-indigo" onclick="triggerAiCommentReplies()" id="btnChristianCommentsTab">
                         <span class="ios-spinner" id="spinnerChristianCommentsTab"></span>
                         <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                         <span>Sync FB Comments</span>
@@ -1748,9 +1556,9 @@
             </div>
 
             <!-- Comment Info Banner -->
-            <div style="background: rgba(139, 92, 246, 0.08); border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+            <div style="background: var(--ios-purple-dim); border: 1px solid #c7d2fe; border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
                 <div style="font-size: 13px; color: var(--ios-label);">
-                    <div style="font-weight: 600; color: #a78bfa; margin-bottom: 3px;">🕊️ How It Interacts With Viewers:</div>
+                    <div style="font-weight: 700; color: var(--ios-purple); margin-bottom: 3px;">🕊️ How It Interacts With Viewers:</div>
                     When viewers comment <em>"Amen"</em>, ask for prayer for sick relatives, or ask about scripture, Gemini responds with empathetic, personal faith messages in Jesus' name.
                 </div>
                 <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; white-space: nowrap; color: var(--ios-secondary-label);">
@@ -1931,7 +1739,7 @@
                     if (data.youtube.enabled) {
                         if (ytText) ytText.innerText = data.youtube.configured ? 'YT: Shorts Active' : 'YT: Shorts (No Keys)';
                         if (ytPill) ytPill.className = data.youtube.configured ? 'ios-chip ios-chip-green' : 'ios-chip ios-chip-orange';
-                        if (ytDot) ytDot.style.background = data.youtube.configured ? '#30d158' : '#ff9f0a';
+                        if (ytDot) ytDot.style.background = data.youtube.configured ? '#059669' : '#d97706';
                     } else {
                         if (ytText) ytText.innerText = 'YT: Shorts Off';
                         if (ytPill) ytPill.className = 'ios-chip';
@@ -1948,7 +1756,7 @@
                 const res = await fetch('/api/news/youtube/toggle', { method: 'POST' });
                 const data = await res.json();
                 if (data.success) {
-                    showToast(data.enabled ? '📺 News YouTube Shorts publishing ENABLED!' : '📺 News YouTube Shorts publishing disabled.', '#ff453a');
+                    showToast(data.enabled ? '📺 News YouTube Shorts publishing ENABLED!' : '📺 News YouTube Shorts publishing disabled.', '#dc2626');
                             loadAllStatus();
                 }
             } catch (e) {
@@ -2033,8 +1841,8 @@
                                         </div>
                                         <div style="display: flex; gap: 6px; align-items: center;">
                                             ${item.youtube_url ? `
-                                                <a href="${escapeHtml(item.youtube_url)}" target="_blank" class="ios-btn" style="padding: 5px 10px; font-size: 11px; background: rgba(255, 59, 48, 0.15); color: #ff453a; text-decoration: none; border: 1px solid rgba(255, 59, 48, 0.35); border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
-                                                    <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24" style="stroke: #ff453a;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                                <a href="${escapeHtml(item.youtube_url)}" target="_blank" class="ios-btn" style="padding: 5px 10px; font-size: 11px; background: #fef2f2; color: #dc2626; text-decoration: none; border: 1px solid #fecaca; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
+                                                    <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24" style="stroke: #dc2626;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                                                     <span>YouTube Shorts</span>
                                                 </a>
                                             ` : ''}
@@ -2092,18 +1900,18 @@
             }
             const btn = document.getElementById("btnClearBacklog");
             if (btn) btn.disabled = true;
-            showToast("Clearing old pending news backlog...", "#0a84ff");
+            showToast("Clearing old pending news backlog...", "#2563eb");
             try {
                 const resp = await fetch("/api/news/clear-pending", { method: "POST" });
                 const res = await resp.json();
                 if (res.success) {
-                    showToast(`Cleared ${res.cleared_count} old news stories. Queue reset to 0!`, "#30d158");
+                    showToast(`Cleared ${res.cleared_count} old news stories. Queue reset to 0!`, "#059669");
                     loadNewsStream();
                 } else {
-                    showToast("Failed to clear backlog: " + (res.error || "Unknown error"), "#ff453a");
+                    showToast("Failed to clear backlog: " + (res.error || "Unknown error"), "#dc2626");
                 }
             } catch (e) {
-                showToast("Error clearing backlog: " + e.message, "#ff453a");
+                showToast("Error clearing backlog: " + e.message, "#dc2626");
             } finally {
                 if (btn) btn.disabled = false;
             }
@@ -2114,7 +1922,7 @@
             const el = document.getElementById('postedScript_' + idx);
             if (el) {
                 navigator.clipboard.writeText(el.innerText);
-                showToast('Spoken script copied to clipboard!', '#0a84ff');
+                showToast('Spoken script copied to clipboard!', '#2563eb');
             }
         }
 
@@ -2122,7 +1930,7 @@
             const el = document.getElementById('postedCaption_' + idx);
             if (el) {
                 navigator.clipboard.writeText(el.innerText);
-                showToast('Caption copied to clipboard!', '#0a84ff');
+                showToast('Caption copied to clipboard!', '#2563eb');
             }
         }
 
@@ -2135,7 +1943,7 @@
             if (spinner) spinner.style.display = 'inline-block';
             if (icon) icon.style.display = 'none';
             if (btn) btn.disabled = true;
-            showToast('Generating AI Reel & publishing to Facebook...', '#0a84ff');
+            showToast('Generating AI Reel & publishing to Facebook...', '#2563eb');
 
             try {
                 const res = await fetch('/api/create-reel', {
@@ -2146,15 +1954,15 @@
                 const data = await res.json();
 
                 if (data.success && data.reel) {
-                    showToast('🎉 Reel created and published to Facebook!', '#30d158');
+                    showToast('🎉 Reel created and published to Facebook!', '#059669');
                     loadNewsStream();
                             loadAllStatus();
                     switchTab('posted');
                 } else {
-                    showToast('Error: ' + (data.error || 'Pipeline failed'), '#ff453a');
+                    showToast('Error: ' + (data.error || 'Pipeline failed'), '#dc2626');
                 }
             } catch (err) {
-                showToast('Network error: ' + err.message, '#ff453a');
+                showToast('Network error: ' + err.message, '#dc2626');
             } finally {
                 if (spinner) spinner.style.display = 'none';
                 if (icon) icon.style.display = 'inline-block';
@@ -2169,7 +1977,7 @@
         function postArticleByIdx(idx) {
             const art = currentLiveArticles[idx];
             if (!art) {
-                showToast('Story data not found', '#ff453a');
+                showToast('Story data not found', '#dc2626');
                 return;
             }
             runPipeline(art, `spinnerPostNow_${idx}`, `btnPostNow_${idx}`);
@@ -2191,7 +1999,7 @@
         async function triggerEvergreenReel() {
             const btn = document.getElementById('btnEvergreen');
             if (btn) btn.disabled = true;
-            showToast("Generating Evergreen Reel (History/GK/Story)...", "#64d2ff");
+            showToast("Generating Evergreen Reel (History/GK/Story)...", "#0284c7");
             try {
                 const res = await fetch('/api/evergreen/generate', {
                     method: 'POST',
@@ -2200,14 +2008,14 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    showToast("🎉 Evergreen Reel published to Facebook!", "#30d158");
+                    showToast("🎉 Evergreen Reel published to Facebook!", "#059669");
                     loadNewsStream();
                     syncScheduler();
                 } else {
-                    showToast("Failed: " + (data.error || "Unknown error"), "#ff453a");
+                    showToast("Failed: " + (data.error || "Unknown error"), "#dc2626");
                 }
             } catch (e) {
-                showToast("Error generating evergreen reel: " + e.message, "#ff453a");
+                showToast("Error generating evergreen reel: " + e.message, "#dc2626");
             } finally {
                 if (btn) btn.disabled = false;
             }
@@ -2219,23 +2027,23 @@
                 return;
             }
             try {
-                showToast("Stopping server...", "#ff9f0a");
+                showToast("Stopping server...", "#d97706");
                 await fetch('/api/server/stop', { method: 'POST' });
             } catch (e) { }
 
             document.body.innerHTML = `
                 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center; padding: 24px; font-family: var(--font-stack);">
-                    <div style="width: 64px; height: 64px; border-radius: 16px; background: rgba(255, 69, 58, 0.15); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; color: #ff453a;">
-                        <svg style="width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2;" viewBox="0 0 24 24">
+                    <div style="width: 56px; height: 56px; border-radius: 12px; background: var(--ios-red-dim); border: 1px solid #fecaca; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; color: var(--ios-red);">
+                        <svg style="width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2;" viewBox="0 0 24 24">
                             <circle cx="12" cy="12" r="10"></circle>
                             <rect x="9" y="9" width="6" height="6"></rect>
                         </svg>
                     </div>
-                    <h1 style="font-size: 24px; font-weight: 700; color: #ffffff; margin-bottom: 10px;">Local Studio Server Stopped</h1>
-                    <p style="font-size: 14px; color: #8e8e93; max-width: 480px; line-height: 1.6; margin-bottom: 24px;">
+                    <h1 style="font-size: 22px; font-weight: 700; color: var(--ios-label); margin-bottom: 8px;">Local Studio Server Stopped</h1>
+                    <p style="font-size: 14px; color: var(--ios-secondary-label); max-width: 480px; line-height: 1.6; margin-bottom: 20px;">
                         The AI Tamil News Reels server process has been safely terminated.
                     </p>
-                    <div style="background: #1c1c1e; border: 1px solid rgba(255, 255, 255, 0.1); padding: 14px 22px; border-radius: 12px; font-size: 13px; color: #ebebf5;">
+                    <div style="background: var(--ios-card); border: 1px solid var(--ios-separator); padding: 14px 20px; border-radius: 10px; font-size: 13px; color: var(--ios-label);">
                         You can safely close this browser tab. To restart, run <code>./start.command</code>.
                     </div>
                 </div>
@@ -2245,7 +2053,8 @@
         function showToast(msg, color) {
             const toast = document.getElementById('toastMessage');
             if (toast) {
-                toast.style.color = color || '#30d158';
+                toast.style.borderLeftColor = color || '#059669';
+                toast.style.color = '#0f172a';
                 toast.innerText = msg;
                 toast.style.display = 'inline-flex';
                 setTimeout(() => { toast.style.display = 'none'; }, 4000);
@@ -2339,7 +2148,7 @@
                         if (data.youtube.enabled) {
                             if (ytText) ytText.innerText = data.youtube.configured ? 'YT: Shorts Active' : 'YT: Shorts (No Keys)';
                             if (ytPill) ytPill.className = data.youtube.configured ? 'ios-chip ios-chip-green' : 'ios-chip ios-chip-orange';
-                            if (ytDot) ytDot.style.background = data.youtube.configured ? '#30d158' : '#ff9f0a';
+                            if (ytDot) ytDot.style.background = data.youtube.configured ? '#059669' : '#d97706';
                         } else {
                             if (ytText) ytText.innerText = 'YT: Shorts Off';
                             if (ytPill) ytPill.className = 'ios-chip';
@@ -2357,11 +2166,11 @@
                 const res = await fetch('/api/christian/youtube/toggle', { method: 'POST' });
                 const data = await res.json();
                 if (data.success) {
-                    showToast(data.enabled ? '📺 YouTube Shorts publishing ENABLED!' : '📺 YouTube Shorts publishing disabled.', '#ff453a');
+                    showToast(data.enabled ? '📺 YouTube Shorts publishing ENABLED!' : '📺 YouTube Shorts publishing disabled.', '#dc2626');
                     syncChristianStatus();
                 }
             } catch (e) {
-                showToast('Toggle failed: ' + e.message, '#ff453a');
+                showToast('Toggle failed: ' + e.message, '#dc2626');
             }
         }
 
@@ -2391,7 +2200,7 @@
             const spin = document.getElementById('spinnerChristianOneClick');
             if (btn) btn.disabled = true;
             if (spin) spin.style.display = 'inline-block';
-            showToast('✝️ Broadcasting next scheduled devotional to Facebook...', '#ffd700');
+            showToast('✝️ Broadcasting next scheduled devotional to Facebook...', '#4f46e5');
             try {
                 const res = await fetch('/api/christian/scheduler/trigger', {
                     method: 'POST',
@@ -2400,7 +2209,7 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    showToast('⚙️ Devotional generation started! Video is rendering & will appear on Facebook in ~35s.', '#0a84ff');
+                    showToast('⚙️ Devotional generation started! Video is rendering & will appear on Facebook in ~35s.', '#2563eb');
                     setTimeout(() => {
                         loadChristianHistory();
                         syncChristianStatus();
@@ -2411,10 +2220,10 @@
                         switchChristianTab('posted');
                     }, 38000);
                 } else {
-                    showToast('Broadcast failed: ' + (data.error || 'Unknown error'), '#ff453a');
+                    showToast('Broadcast failed: ' + (data.error || 'Unknown error'), '#dc2626');
                 }
             } catch (e) {
-                showToast('Error: ' + e.message, '#ff453a');
+                showToast('Error: ' + e.message, '#dc2626');
             } finally {
                 if (btn) btn.disabled = false;
                 if (spin) spin.style.display = 'none';
@@ -2428,7 +2237,7 @@
             const category = document.getElementById('custChristianCategory')?.value || 'promise';
 
             if (!title || !script) {
-                showToast('Please provide both Headline and Message text.', '#ff9f0a');
+                showToast('Please provide both Headline and Message text.', '#d97706');
                 return;
             }
 
@@ -2439,7 +2248,7 @@
             if (btn) btn.disabled = true;
             if (spin) spin.style.display = 'inline-block';
 
-            showToast('✝️ Generating custom devotional reel...', '#ffd700');
+            showToast('✝️ Generating custom devotional reel...', '#4f46e5');
             try {
                 const res = await fetch('/api/christian/generate', {
                     method: 'POST',
@@ -2455,14 +2264,14 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    showToast(autoPublish ? '🎉 Custom Reel published to Facebook!' : '🎉 Custom Reel created successfully!', '#30d158');
+                    showToast(autoPublish ? '🎉 Custom Reel published to Facebook!' : '🎉 Custom Reel created successfully!', '#059669');
                     loadChristianHistory();
                     switchChristianTab('posted');
                 } else {
-                    showToast('Failed: ' + (data.error || 'Unknown error'), '#ff453a');
+                    showToast('Failed: ' + (data.error || 'Unknown error'), '#dc2626');
                 }
             } catch (e) {
-                showToast('Error: ' + e.message, '#ff453a');
+                showToast('Error: ' + e.message, '#dc2626');
             } finally {
                 if (btn) btn.disabled = false;
                 if (spin) spin.style.display = 'none';
@@ -2475,7 +2284,7 @@
             const item = christianHistoryData[idx];
             if (item && (item.script || item.headline)) {
                 navigator.clipboard.writeText(item.script || item.headline).then(() => {
-                    showToast('📋 Devotional Script copied to clipboard!', '#30d158');
+                    showToast('📋 Devotional Script copied to clipboard!', '#059669');
                 });
             }
         }
@@ -2484,7 +2293,7 @@
             const item = christianHistoryData[idx];
             if (item && item.caption) {
                 navigator.clipboard.writeText(item.caption).then(() => {
-                    showToast('📋 Facebook Caption copied to clipboard!', '#30d158');
+                    showToast('📋 Facebook Caption copied to clipboard!', '#059669');
                 });
             }
         }
@@ -2537,12 +2346,12 @@
                                         <span>Copy Caption</span>
                                     </button>
                                     ${(item.fb_reel_url || item.fb_video_id) ? `
-                                        <a href="${escapeHtml(item.fb_reel_url || ('https://www.facebook.com/reel/' + item.fb_video_id + '/'))}" target="_blank" class="ios-btn" style="padding: 5px 10px; font-size: 11px; background: rgba(10, 132, 255, 0.15); color: #0a84ff; text-decoration: none; border: 1px solid rgba(10, 132, 255, 0.35); border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
+                                        <a href="${escapeHtml(item.fb_reel_url || ('https://www.facebook.com/reel/' + item.fb_video_id + '/'))}" target="_blank" class="ios-btn" style="padding: 5px 10px; font-size: 11px; background: #eff6ff; color: #2563eb; text-decoration: none; border: 1px solid #bfdbfe; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
                                             <span>🔗 FB Reel</span>
                                         </a>
                                     ` : ''}
                                     ${item.youtube_url ? `
-                                        <a href="${escapeHtml(item.youtube_url)}" target="_blank" class="ios-btn" style="padding: 5px 10px; font-size: 11px; background: rgba(255, 59, 48, 0.15); color: #ff453a; text-decoration: none; border: 1px solid rgba(255, 59, 48, 0.35); border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
+                                        <a href="${escapeHtml(item.youtube_url)}" target="_blank" class="ios-btn" style="padding: 5px 10px; font-size: 11px; background: #fef2f2; color: #dc2626; text-decoration: none; border: 1px solid #fecaca; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
                                             <span>▶ YT Shorts</span>
                                         </a>
                                     ` : ''}
@@ -2560,7 +2369,7 @@
                             </div>
 
                             ${item.verse_reference ? `
-                                <div style="background: rgba(10, 132, 255, 0.08); border-left: 3px solid var(--ios-blue); padding: 7px 12px; border-radius: 4px; font-size: 12.5px; font-weight: 600; color: var(--ios-blue); margin-bottom: 10px;">
+                                <div style="background: #eff6ff; border-left: 3px solid var(--ios-blue); padding: 7px 12px; border-radius: 4px; font-size: 12.5px; font-weight: 600; color: var(--ios-blue); margin-bottom: 10px;">
                                     📖 Scripture: ${escapeHtml(item.verse_reference)}
                                 </div>
                             ` : ''}
@@ -2602,7 +2411,7 @@
             if (btnPub) btnPub.disabled = true;
             if (spinner) spinner.style.display = 'inline-block';
 
-            showToast(`✝️ Generating 'Jesus Hears You' Reel (${category})...`, '#ffd700');
+            showToast(`✝️ Generating 'Jesus Hears You' Reel (${category})...`, '#4f46e5');
 
             try {
                 const res = await fetch('/api/christian/generate', {
@@ -2612,15 +2421,15 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    showToast(autoPublish ? '🎉 Devotional Reel published to Facebook!' : '🎉 Devotional Reel created successfully!', '#30d158');
+                    showToast(autoPublish ? '🎉 Devotional Reel published to Facebook!' : '🎉 Devotional Reel created successfully!', '#059669');
                     loadChristianHistory();
                     syncChristianStatus();
                     switchChristianTab('posted');
                 } else {
-                    showToast('Failed: ' + (data.error || 'Unknown error'), '#ff453a');
+                    showToast('Failed: ' + (data.error || 'Unknown error'), '#dc2626');
                 }
             } catch (e) {
-                showToast('Error generating devotional: ' + e.message, '#ff453a');
+                showToast('Error generating devotional: ' + e.message, '#dc2626');
             } finally {
                 if (btnGen) btnGen.disabled = false;
                 if (btnPub) btnPub.disabled = false;
@@ -2629,7 +2438,7 @@
         }
 
         async function publishChristianReel(videoFile, headline, caption) {
-            showToast('🚀 Publishing to Jesus Hears You FB Page...', '#ffd700');
+            showToast('🚀 Publishing to Jesus Hears You FB Page...', '#4f46e5');
             try {
                 const res = await fetch('/api/christian/publish', {
                     method: 'POST',
@@ -2642,13 +2451,13 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    showToast('🎉 Successfully posted to Jesus Hears You!', '#30d158');
+                    showToast('🎉 Successfully posted to Jesus Hears You!', '#059669');
                     loadChristianHistory();
                 } else {
-                    showToast('Publish failed: ' + (data.error || 'Unknown error'), '#ff453a');
+                    showToast('Publish failed: ' + (data.error || 'Unknown error'), '#dc2626');
                 }
             } catch (e) {
-                showToast('Publish error: ' + e.message, '#ff453a');
+                showToast('Publish error: ' + e.message, '#dc2626');
             }
         }
 
@@ -2723,17 +2532,17 @@
                 const data = await res.json();
                 if (data.success) {
                     if (data.replied_count > 0) {
-                        showToast(`🎉 Replied to ${data.replied_count} new viewer comment(s) with AI!`, '#30d158');
+                        showToast(`🎉 Replied to ${data.replied_count} new viewer comment(s) with AI!`, '#059669');
                     } else {
-                        showToast('✅ All recent reel comments are up to date (no unreplied comments).', '#0a84ff');
+                        showToast('✅ All recent reel comments are up to date (no unreplied comments).', '#2563eb');
                     }
                     loadChristianCommentsHistory();
                     switchChristianTab('comments');
                 } else {
-                    showToast('Comment scan notice: ' + (data.error || 'Check FB permissions'), '#ff9f0a');
+                    showToast('Comment scan notice: ' + (data.error || 'Check FB permissions'), '#d97706');
                 }
             } catch (e) {
-                showToast('Error syncing comments: ' + e.message, '#ff453a');
+                showToast('Error syncing comments: ' + e.message, '#dc2626');
             } finally {
                 if (btn1) btn1.disabled = false;
                 if (spin1) spin1.style.display = 'none';
@@ -2759,17 +2568,17 @@
                 const data = await res.json();
                 if (data.success) {
                     if (data.replied_count > 0) {
-                        showToast(`🎉 Replied to ${data.replied_count} YouTube viewer comment(s) with AI!`, '#30d158');
+                        showToast(`🎉 Replied to ${data.replied_count} YouTube viewer comment(s) with AI!`, '#059669');
                     } else {
-                        showToast('✅ All recent YouTube Shorts comments are up to date.', '#0a84ff');
+                        showToast('✅ All recent YouTube Shorts comments are up to date.', '#2563eb');
                     }
                     loadChristianCommentsHistory();
                     switchChristianTab('comments');
                 } else {
-                    showToast('YouTube comment notice: ' + (data.error || 'Check YouTube permissions'), '#ff9f0a');
+                    showToast('YouTube comment notice: ' + (data.error || 'Check YouTube permissions'), '#d97706');
                 }
             } catch (e) {
-                showToast('Error syncing YouTube comments: ' + e.message, '#ff453a');
+                showToast('Error syncing YouTube comments: ' + e.message, '#dc2626');
             } finally {
                 if (btn) btn.disabled = false;
                 if (spin) spin.style.display = 'none';
@@ -2779,7 +2588,7 @@
         async function triggerLongFormVideo(channel, btnId) {
             const btn = document.getElementById(btnId);
             if (btn) btn.disabled = true;
-            showToast(`📺 Generating & posting 16:9 ${channel === 'news' ? 'News Roundup' : 'Christian Reflection'}...`, '#0a84ff');
+            showToast(`📺 Generating & posting 16:9 ${channel === 'news' ? 'News Roundup' : 'Christian Reflection'}...`, '#2563eb');
             try {
                 const res = await fetch('/api/long-form/trigger', {
                     method: 'POST',
@@ -2790,13 +2599,13 @@
                 if (data.success) {
                     const fbOk = data.fb_res && data.fb_res.success;
                     const ytOk = data.yt_res && data.yt_res.success;
-                    showToast(`🎉 16:9 Video ready! FB: ${fbOk ? 'Posted' : 'Skipped/Err'} | YT: ${ytOk ? 'Posted' : 'Skipped/Err'}`, fbOk || ytOk ? '#30d158' : '#ff9f0a');
+                    showToast(`🎉 16:9 Video ready! FB: ${fbOk ? 'Posted' : 'Skipped/Err'} | YT: ${ytOk ? 'Posted' : 'Skipped/Err'}`, fbOk || ytOk ? '#059669' : '#d97706');
                     refreshLongFormStatus();
                 } else {
-                    showToast('16:9 Failed: ' + (data.error || 'Unknown error'), '#ff453a');
+                    showToast('16:9 Failed: ' + (data.error || 'Unknown error'), '#dc2626');
                 }
             } catch (e) {
-                showToast('16:9 Error: ' + e.message, '#ff453a');
+                showToast('16:9 Error: ' + e.message, '#dc2626');
             } finally {
                 if (btn) btn.disabled = false;
             }
