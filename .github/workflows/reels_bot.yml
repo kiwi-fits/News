@@ -4,8 +4,13 @@ on:
   schedule:
     # Runs every 35 minutes (:15 and :50 of every hour = ~25 runs/day, safely within Facebook broadcast limits)
     - cron: '15,50 * * * *'
-  workflow_dispatch: # Allows manual trigger from GitHub web / mobile app anytime
+  workflow_dispatch: # Allows manual trigger from GitHub web / mobile app or external cron (cron-job.org)
     inputs:
+      respect_heartbeat:
+        description: 'Skip if local Mac is online (set true for external cron like cron-job.org)'
+        required: false
+        default: false
+        type: boolean
       force:
         description: 'Force cycle execution'
         required: false
@@ -34,55 +39,65 @@ jobs:
       - name: Checkout Repository (with Git LFS Assets)
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 10
           ref: main
           lfs: true
 
       - name: Check Failover State (Is Local Mac Active?)
         id: check_mac
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RESPECT_HEARTBEAT: ${{ inputs.respect_heartbeat }}
         run: |
           python3 - <<'EOF'
           import json, os, datetime
 
           hb_file = "mac_heartbeat.json"
-          THRESHOLD_SEC = 600 # 10 min; Mac refreshes every 4 min, so 3 min caused false takeovers (double posting)
+          THRESHOLD_SEC = 600 # 10 min; Mac refreshes heartbeat every 8 min
           MAX_FUTURE_SEC = 300
-          should_run = "true"
-          reason = "No heartbeat file found — cloud assuming control."
+          event_name = os.environ.get("EVENT_NAME", "")
+          respect_hb = str(os.environ.get("RESPECT_HEARTBEAT", "")).lower() == "true"
 
-          if os.path.exists(hb_file):
-              try:
-                  with open(hb_file, "r", encoding="utf-8") as f:
-                      hb = json.load(f)
+          if event_name == "workflow_dispatch" and not respect_hb:
+              should_run = "true"
+              reason = "🚀 Manual GitHub workflow_dispatch trigger (heartbeat check bypassed)."
+          else:
+              should_run = "true"
+              reason = "No heartbeat file found — cloud assuming control."
 
-                  status = hb.get("status", "online")
-                  if status == "offline":
-                      reason = "💻 Local Mac was explicitly STOPPED. Cloud Runner TAKING OVER!"
-                      should_run = "true"
-                  else:
-                      last_ts = int(hb.get("last_heartbeat", 0))
-                      now_ts = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
-                      diff_sec = now_ts - last_ts
-                      future_sec = max(0, last_ts - now_ts)
+              if os.path.exists(hb_file):
+                  try:
+                      with open(hb_file, "r", encoding="utf-8") as f:
+                          hb = json.load(f)
 
-                      if future_sec > MAX_FUTURE_SEC:
-                          reason = "⚠️ Heartbeat clock skew. Cloud assuming control."
+                      status = hb.get("status", "online")
+                      if status == "offline":
+                          reason = "💻 Local Mac was explicitly STOPPED. Cloud Runner TAKING OVER!"
                           should_run = "true"
-                      elif diff_sec < THRESHOLD_SEC:
-                          reason = (
-                              f"💻 Local Mac is ACTIVE (heartbeat {diff_sec // 60}m {diff_sec % 60}s ago "
-                              f"< {THRESHOLD_SEC // 60}m). Cloud standing by."
-                          )
-                          should_run = "false"
                       else:
-                          reason = (
-                              f"☁️ Local Mac is OFF/asleep (heartbeat {diff_sec // 60}m ago "
-                              f">= {THRESHOLD_SEC // 60}m). Cloud Runner TAKING OVER!"
-                          )
-                          should_run = "true"
+                          last_ts = int(hb.get("last_heartbeat", 0))
+                          now_ts = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
+                          diff_sec = now_ts - last_ts
+                          future_sec = max(0, last_ts - now_ts)
 
-              except Exception as e:
-                  reason = f"⚠️ Heartbeat parse error: {e} — cloud running as fallback."
+                          if future_sec > MAX_FUTURE_SEC:
+                              reason = "⚠️ Heartbeat clock skew. Cloud assuming control."
+                              should_run = "true"
+                          elif diff_sec < THRESHOLD_SEC:
+                              reason = (
+                                  f"💻 Local Mac is ACTIVE (heartbeat {diff_sec // 60}m {diff_sec % 60}s ago "
+                                  f"< {THRESHOLD_SEC // 60}m). Cloud standing by."
+                              )
+                              should_run = "false"
+                          else:
+                              reason = (
+                                  f"☁️ Local Mac is OFF/asleep (heartbeat {diff_sec // 60}m ago "
+                                  f">= {THRESHOLD_SEC // 60}m). Cloud Runner TAKING OVER!"
+                              )
+                              should_run = "true"
+
+                  except Exception as e:
+                      reason = f"⚠️ Heartbeat parse error: {e} — cloud running as fallback."
 
           print(f"📊 State: {reason}")
           if should_run == "true":
@@ -95,32 +110,33 @@ jobs:
           EOF
 
       - name: Set up Python 3.11
-        if: steps.check_mac.outputs.should_run == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.check_mac.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install System Media Tools & Tamil Fonts
-        if: steps.check_mac.outputs.should_run == 'true' || github.event_name == 'workflow_dispatch'
+      - name: Ensure System Media Tools & Fonts
+        if: steps.check_mac.outputs.should_run == 'true'
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
-            ffmpeg \
-            fonts-noto-core \
-            fonts-noto-extra \
-            fontconfig \
-            ca-certificates
-          fc-cache -fv
+          if ! command -v ffmpeg >/dev/null 2>&1 || [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends \
+              ffmpeg \
+              fonts-dejavu-core \
+              ca-certificates
+          else
+            echo "✅ ffmpeg and base fonts already available; skipping apt-get."
+          fi
 
       - name: Install Python Dependencies
-        if: steps.check_mac.outputs.should_run == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.check_mac.outputs.should_run == 'true'
         run: |
           python -m pip install --upgrade pip --quiet
           pip install -r requirements.txt --quiet
 
       - name: Run News Reels Pipeline (Scrape → Gemini → Anbu Voice → 9:16 Video → FB Publish)
-        if: steps.check_mac.outputs.should_run == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.check_mac.outputs.should_run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
@@ -150,7 +166,7 @@ jobs:
           python run_cli.py $ARGS
 
       - name: Auto-Reply to YouTube Comments with AI
-        if: steps.check_mac.outputs.should_run == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.check_mac.outputs.should_run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
@@ -166,7 +182,7 @@ jobs:
           python3 youtube_comment_bot.py news || true
 
       - name: Commit & Push Updated History (Deduplication Shield)
-        if: steps.check_mac.outputs.should_run == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.check_mac.outputs.should_run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

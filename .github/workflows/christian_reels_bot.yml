@@ -6,6 +6,11 @@ on:
     - cron: '0,20,40 * * * *'
   workflow_dispatch:
     inputs:
+      respect_heartbeat:
+        description: 'Skip if local Mac is online (set true for external cron like cron-job.org)'
+        required: false
+        default: false
+        type: boolean
       category:
         description: 'Devotional Category'
         required: true
@@ -45,67 +50,78 @@ jobs:
       - name: Checkout Repository (with Git LFS Assets)
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 10
           ref: main
           lfs: true
 
       - name: Check Local Publisher Heartbeat
         id: check_local
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RESPECT_HEARTBEAT: ${{ inputs.respect_heartbeat }}
         run: |
           python3 - <<'PY'
           import datetime, json, os
           path = "mac_heartbeat.json"
-          should_run = True
-          reason = "No heartbeat; cloud publisher is active."
-          if os.path.exists(path):
-              try:
-                  with open(path, encoding="utf-8") as f:
-                      heartbeat = json.load(f)
-                  age = int(datetime.datetime.now(datetime.timezone.utc).timestamp()) - int(heartbeat.get("last_heartbeat", 0))
-                  if heartbeat.get("status") != "offline" and -300 <= age < 600:
-                      should_run = False
-                      reason = f"Local publisher heartbeat is fresh ({max(0, age)} seconds old)."
-                  else:
-                      reason = f"Local publisher heartbeat is stale/offline ({age} seconds old)."
-              except Exception as exc:
-                  reason = f"Heartbeat unreadable; cloud publisher will run: {exc}"
+          event_name = os.environ.get("EVENT_NAME", "")
+          respect_hb = str(os.environ.get("RESPECT_HEARTBEAT", "")).lower() == "true"
+
+          if event_name == "workflow_dispatch" and not respect_hb:
+              should_run = True
+              reason = "Manual workflow_dispatch override; cloud publisher will run."
+          else:
+              should_run = True
+              reason = "No heartbeat; cloud publisher is active."
+              if os.path.exists(path):
+                  try:
+                      with open(path, encoding="utf-8") as f:
+                          heartbeat = json.load(f)
+                      age = int(datetime.datetime.now(datetime.timezone.utc).timestamp()) - int(heartbeat.get("last_heartbeat", 0))
+                      if heartbeat.get("status") != "offline" and -300 <= age < 600:
+                          should_run = False
+                          reason = f"Local publisher heartbeat is fresh ({max(0, age)} seconds old)."
+                      else:
+                          reason = f"Local publisher heartbeat is stale/offline ({age} seconds old)."
+                  except Exception as exc:
+                      reason = f"Heartbeat unreadable; cloud publisher will run: {exc}"
           print(reason)
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"should_run={'true' if should_run else 'false'}\n")
+          PY
 
       - name: Skip when local publisher is active
-        if: steps.check_local.outputs.should_run != 'true' && github.event_name != 'workflow_dispatch'
+        if: steps.check_local.outputs.should_run != 'true'
         run: echo "Local publisher is active; skipping this scheduled cloud run."
 
       - name: Set up Python 3.11
-        if: steps.check_local.outputs.should_run == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.check_local.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install System Media Tools & Devotional Fonts
-        if: steps.check_local.outputs.should_run == 'true' || github.event_name == 'workflow_dispatch'
+      - name: Ensure System Media Tools & Devotional Fonts
+        if: steps.check_local.outputs.should_run == 'true'
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends \
-            ffmpeg \
-            fonts-noto-core \
-            fonts-noto-extra \
-            fonts-liberation \
-            fonts-dejavu-core \
-            fontconfig \
-            ca-certificates
-          fc-cache -fv
+          if ! command -v ffmpeg >/dev/null 2>&1 || [ ! -f /usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf ] || [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends \
+              ffmpeg \
+              fonts-liberation \
+              fonts-dejavu-core \
+              ca-certificates
+          else
+            echo "✅ ffmpeg and Serif fonts already available; skipping apt-get."
+          fi
 
       - name: Install Python Dependencies
-        if: steps.check_local.outputs.should_run == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.check_local.outputs.should_run == 'true'
         run: |
           python -m pip install --upgrade pip --quiet
           pip install -r requirements.txt --quiet
 
       - name: Run Jesus Hears You Devotional Pipeline
-        if: steps.check_local.outputs.should_run == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.check_local.outputs.should_run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CHRISTIAN_FB_PAGE_ID: ${{ secrets.CHRISTIAN_FB_PAGE_ID }}
@@ -141,7 +157,7 @@ jobs:
           python3 run_christian_cli.py $ARGS
 
       - name: Auto-Reply to YouTube & Facebook Comments with AI
-        if: (steps.check_local.outputs.should_run == 'true' || github.event_name == 'workflow_dispatch') && success()
+        if: steps.check_local.outputs.should_run == 'true' && success()
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CHRISTIAN_FB_PAGE_ID: ${{ secrets.CHRISTIAN_FB_PAGE_ID }}
@@ -155,7 +171,7 @@ jobs:
           python3 youtube_comment_bot.py christian || true
 
       - name: Commit Updated Christian State & History
-        if: steps.check_local.outputs.should_run == 'true' || github.event_name == 'workflow_dispatch'
+        if: steps.check_local.outputs.should_run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -168,6 +184,13 @@ jobs:
             echo "No state changes to commit."
           else
             git commit -m "✝️ Update Jesus Hears You Devotional State & Deduplication Registry [skip ci]"
-            git pull --rebase -X ours origin main
-            git push origin HEAD:main
+            for attempt in 1 2 3; do
+              git pull --rebase -X ours origin main --quiet || true
+              if git push origin HEAD:main --quiet; then
+                echo "✅ Successfully synced devotional state to GitHub!"
+                break
+              fi
+              echo "⚠️ Push attempt $attempt failed, retrying..."
+              sleep 3
+            done
           fi
