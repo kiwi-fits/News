@@ -10,32 +10,32 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* Clean Professional Studio Palette (Zero Neon) */
-            --ios-bg: #f4f6f9;
-            --ios-card: #ffffff;
-            --ios-card-secondary: #f8fafc;
-            --ios-card-tertiary: #f1f5f9;
-            --ios-separator: #e2e8f0;
-            --ios-separator-opaque: #cbd5e1;
+            /* Clean Matte Dark Studio Palette (Zero Neon) */
+            --ios-bg: #0b0f17;
+            --ios-card: #121826;
+            --ios-card-secondary: #182032;
+            --ios-card-tertiary: #202a40;
+            --ios-separator: #253047;
+            --ios-separator-opaque: #334155;
 
-            --ios-label: #0f172a;
-            --ios-secondary-label: #475569;
+            --ios-label: #f1f5f9;
+            --ios-secondary-label: #94a3b8;
             --ios-tertiary-label: #64748b;
-            --ios-quaternary-label: #94a3b8;
+            --ios-quaternary-label: #475569;
 
-            /* Restrained Semantic Accents */
-            --ios-blue: #2563eb;
-            --ios-blue-dim: #eff6ff;
-            --ios-green: #059669;
-            --ios-green-dim: #ecfdf5;
-            --ios-orange: #d97706;
-            --ios-orange-dim: #fffbeb;
-            --ios-red: #dc2626;
-            --ios-red-dim: #fef2f2;
-            --ios-purple: #4f46e5;
-            --ios-purple-dim: #eef2ff;
-            --ios-teal: #0284c7;
-            --ios-teal-dim: #f0f9ff;
+            /* Restrained Flat Accents */
+            --ios-blue: #3b82f6;
+            --ios-blue-dim: rgba(59, 130, 246, 0.14);
+            --ios-green: #10b981;
+            --ios-green-dim: rgba(16, 185, 129, 0.14);
+            --ios-orange: #f59e0b;
+            --ios-orange-dim: rgba(245, 158, 11, 0.14);
+            --ios-red: #ef4444;
+            --ios-red-dim: rgba(239, 68, 68, 0.14);
+            --ios-purple: #6366f1;
+            --ios-purple-dim: rgba(99, 102, 241, 0.14);
+            --ios-teal: #0ea5e9;
+            --ios-teal-dim: rgba(14, 165, 233, 0.14);
 
             --radius-outer: 14px;
             --radius-card: 10px;
@@ -106,15 +106,15 @@
         }
 
         .channel-pill-btn.active.news {
-            background: #eff6ff;
-            border-color: #bfdbfe;
-            color: #1e40af;
+            background: var(--ios-blue-dim);
+            border-color: rgba(59, 130, 246, 0.45);
+            color: #93c5fd;
         }
 
         .channel-pill-btn.active.christian {
-            background: #eef2ff;
-            border-color: #c7d2fe;
-            color: #3730a3;
+            background: var(--ios-purple-dim);
+            border-color: rgba(99, 102, 241, 0.45);
+            color: #c7d2fe;
         }
 
         .channel-pill-icon {
@@ -240,20 +240,20 @@
 
         .ios-chip-blue {
             background: var(--ios-blue-dim);
-            border-color: #bfdbfe;
-            color: #1d4ed8;
+            border-color: rgba(59, 130, 246, 0.3);
+            color: #93c5fd;
         }
 
         .ios-chip-green {
             background: var(--ios-green-dim);
-            border-color: #a7f3d0;
-            color: #047857;
+            border-color: rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
         }
 
         .ios-chip-teal {
             background: var(--ios-teal-dim);
-            border-color: #bae6fd;
-            color: #0369a1;
+            border-color: rgba(14, 165, 233, 0.3);
+            color: #7dd3fc;
         }
 
         .pulse-indicator {
@@ -412,7 +412,7 @@
         .timer-bar {
             width: 100%;
             height: 5px;
-            background: #e2e8f0;
+            background: var(--ios-separator);
             border-radius: var(--radius-pill);
             overflow: hidden;
             margin-top: 8px;
@@ -464,12 +464,12 @@
         }
 
         .segment-btn.active {
-            background: var(--ios-label);
+            background: var(--ios-blue);
             color: #ffffff;
         }
 
         .segment-badge {
-            background: #e2e8f0;
+            background: var(--ios-separator);
             color: var(--ios-secondary-label);
             font-size: 11px;
             font-weight: 700;
@@ -546,7 +546,7 @@
 
         .news-item:hover {
             border-color: var(--ios-separator-opaque);
-            background: #ffffff;
+            background: var(--ios-card-tertiary);
         }
 
         .news-item-content {
@@ -572,7 +572,7 @@
             text-transform: uppercase;
             font-weight: 600;
             font-size: 10px;
-            background: #e2e8f0;
+            background: var(--ios-separator);
             padding: 2px 7px;
             border-radius: 4px;
             color: var(--ios-secondary-label);
@@ -640,7 +640,7 @@
         }
 
         .script-bubble {
-            background: #ffffff;
+            background: var(--ios-bg);
             border: 1px solid var(--ios-separator);
             border-radius: var(--radius-button);
             padding: 12px 14px;
@@ -689,7 +689,7 @@
         }
 
         .caption-box {
-            background: #ffffff;
+            background: var(--ios-bg);
             border: 1px solid var(--ios-separator);
             border-radius: var(--radius-button);
             padding: 12px 14px;
@@ -702,18 +702,18 @@
         }
 
         /* -------------------------------------------------------------
-           LOGS CONSOLE (Clean High-Contrast Dark Slate)
+           LOGS CONSOLE
            ------------------------------------------------------------- */
         .terminal-box {
-            background: #0f172a;
-            border: 1px solid #1e293b;
+            background: #080b12;
+            border: 1px solid var(--ios-separator);
             border-radius: var(--radius-card);
             padding: 16px;
             font-family: ui-monospace, "SF Mono", Monaco, monospace;
             font-size: 12px;
             line-height: 1.65;
-            color: #e2e8f0;
-            height: 400px;
+            color: #cbd5e1;
+            height: 360px;
             overflow-y: auto;
         }
 
@@ -740,9 +740,9 @@
 
         .ios-input, .ios-textarea, .ios-select {
             width: 100%;
-            background: #ffffff;
+            background: var(--ios-card-secondary);
             color: var(--ios-label);
-            border: 1px solid var(--ios-separator-opaque);
+            border: 1px solid var(--ios-separator);
             padding: 10px 14px;
             border-radius: var(--radius-button);
             font-size: 14px;
@@ -774,7 +774,7 @@
             position: fixed;
             bottom: 24px;
             right: 24px;
-            background: #ffffff;
+            background: var(--ios-card-secondary);
             color: var(--ios-label);
             border: 1px solid var(--ios-separator-opaque);
             border-left: 4px solid var(--ios-blue);
@@ -782,7 +782,7 @@
             border-radius: var(--radius-button);
             font-size: 13.5px;
             font-weight: 600;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
             display: none;
             z-index: 9999;
             align-items: center;
@@ -829,7 +829,7 @@
             <span class="channel-pill-icon">🔴</span>
             <div class="channel-pill-text">
                 <span class="channel-pill-title">செய்தி மையம்</span>
-                <span class="channel-pill-subtitle">Tamil News Reels • 24/7 Sri Lanka</span>
+                <span class="channel-pill-subtitle">Tamil News • 24/7</span>
             </div>
         </button>
 
@@ -837,7 +837,7 @@
             <span class="channel-pill-icon">✝️</span>
             <div class="channel-pill-text">
                 <span class="channel-pill-title">Jesus Hears You</span>
-                <span class="channel-pill-subtitle">Divine Devotional • Every 20 Mins (72/Day)</span>
+                <span class="channel-pill-subtitle">Devotional • 72/Day</span>
             </div>
         </button>
     </div>
@@ -854,8 +854,8 @@
                 </svg>
             </div>
             <div class="app-title-group">
-                <h1>AI Tamil News Reels Studio • செய்தி மையம்</h1>
-                <p>Autonomous 24/7 Sri Lanka Broadcast News-to-Reels Automation</p>
+                <h1>செய்தி மையம் Studio</h1>
+                <p>Tamil News Reels & 16:9</p>
             </div>
         </div>
 
@@ -936,14 +936,11 @@
     <section class="engine-card">
         <div class="engine-text">
             <div class="engine-title">
-                <span>Autonomous Broadcast Engine</span>
+                <span>Broadcast Engine</span>
                 <span class="ios-chip ios-chip-green" style="font-size: 11px; padding: 2px 8px;">Active</span>
-                <span class="ios-chip ios-chip-blue" style="font-size: 11px; padding: 2px 8px;">⚡ 10-Min Cycle</span>
-                <span class="ios-chip ios-chip-teal" style="font-size: 11px; padding: 2px 8px;">✨ 30m Evergreen Fallback</span>
+                <span class="ios-chip ios-chip-blue" style="font-size: 11px; padding: 2px 8px;">10m Cycle</span>
+                <span class="ios-chip ios-chip-teal" style="font-size: 11px; padding: 2px 8px;">30m Evergreen</span>
             </div>
-            <p class="engine-desc">
-                Monitors Sri Lanka feeds every 30s. When breaking news arrives, it immediately posts and restarts the 10m timer. If news is quiet for 30 minutes, it automatically broadcasts Tamil History, Science, or Stories.
-            </p>
         </div>
 
         <div class="timer-capsule">
@@ -998,8 +995,7 @@
     <div id="tabFeeds" class="ios-panel">
         <div class="panel-top-row">
             <div class="panel-title">
-                <h2>Live Incoming News Feed (Newly Arrived)</h2>
-                <p>Fresh breaking news from Virakesari, Ada Derana, BBC Tamil, Thinakaran & Google News.</p>
+                <h2>Live News Feed</h2>
             </div>
             <div class="panel-actions">
                 <button class="ios-btn ios-btn-secondary" onclick="loadNewsStream()">
@@ -1039,8 +1035,7 @@
     <div id="tabPosted" class="ios-panel" style="display: none;">
         <div class="panel-top-row">
             <div class="panel-title">
-                <h2>Posted Stories (Last 10 Published Reels)</h2>
-                <p>Showing the last 10 posted stories with their Card Headline & full Spoken Voiceover Script.</p>
+                <h2>Posted Stories</h2>
             </div>
             <button class="ios-btn ios-btn-secondary" onclick="loadNewsStream()">
                 <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24">
@@ -1064,8 +1059,7 @@
     <div id="tabCustom" class="ios-panel" style="display: none;">
         <div class="panel-top-row">
             <div class="panel-title">
-                <h2>Custom Script & Reel Studio</h2>
-                <p>Craft custom broadcast scripts and compose 9:16 vertical Reels</p>
+                <h2>Custom Script Studio</h2>
             </div>
         </div>
 
@@ -1142,8 +1136,8 @@
                     </svg>
                 </div>
                 <div class="app-title-group">
-                    <h1>Jesus Hears You • Global Devotional Studio</h1>
-                    <p>Autonomous 24/7 Daily Christian Inspiration & Bible Promises</p>
+                    <h1>Jesus Hears You Studio</h1>
+                    <p>Devotional Reels & 16:9</p>
                 </div>
             </div>
 
@@ -1233,14 +1227,10 @@
         <section class="engine-card">
             <div class="engine-text">
                 <div class="engine-title">
-                    <span>Autonomous Devotional Broadcast Engine</span>
+                    <span>Devotional Engine</span>
                     <span class="ios-chip ios-chip-green" style="font-size: 11px; padding: 2px 8px;">Active</span>
-                    <span class="ios-chip ios-chip-blue" style="font-size: 11px; padding: 2px 8px;" id="christianEngineCadenceChip">Every 20 Mins • 72 Daily Reels</span>
-                    <span class="ios-chip ios-chip-teal" style="font-size: 11px; padding: 2px 8px;">Audience: PH • NG • ZA • US • IN</span>
+                    <span class="ios-chip ios-chip-blue" style="font-size: 11px; padding: 2px 8px;" id="christianEngineCadenceChip">Every 20m • 72/Day</span>
                 </div>
-                <p class="engine-desc">
-                    Continuous 24/7 devotional automation: 1 inspirational reel published every <strong>20 minutes</strong> (:00, :20, :40 of every hour), cycling across Morning Promise, Biblical Wisdom, Faith Parables, Bible History, and Bedtime Prayers.
-                </p>
             </div>
 
             <div class="timer-capsule">
@@ -1291,8 +1281,7 @@
         <div id="tabChristianSlots" class="ios-panel">
             <div class="panel-top-row">
                 <div class="panel-title">
-                    <h2>Scheduled Devotional Broadcast (Every 20 Minutes)</h2>
-                    <p>72 daily devotional reels posted every 20 minutes (:00, :20, :40 of every hour) targeting Philippines, Nigeria, South Africa, USA & India.</p>
+                    <h2>Devotional Themes</h2>
                 </div>
                 <div class="panel-actions">
                     <button class="ios-btn ios-btn-secondary" onclick="syncChristianStatus()">
@@ -1311,26 +1300,16 @@
                 <!-- Slot 1: Promise -->
                 <div class="news-item">
                     <div class="news-item-content">
-                        <div class="news-meta-row">
-                            <span class="meta-source">🔄 Theme 1 • Every 20 Mins</span>
-                            <span>•</span>
-                            <span class="meta-category">Promise</span>
-                            <span>•</span>
-                            <span class="meta-queue">
-                                <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                Global English Broadcast
-                            </span>
-                        </div>
+                        <div class="news-meta-row"><span class="meta-category">Promise</span></div>
                         <div class="news-title-text">🌅 Morning Promise & Grace</div>
-                        <div class="news-snippet-text">Inspiring morning promises of God's protection, divine grace, unshakeable peace, and faith (Joshua 1:5, Isaiah 41:10).</div>
+                        <div class="news-snippet-text">God's protection, peace, and daily promises.</div>
                     </div>
                     <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                         <button class="ios-btn ios-btn-secondary" id="btnGen_promise" style="padding: 7px 12px; font-size: 12px; white-space: nowrap;" onclick="generateChristianReel('promise', false)">
                             <span class="ios-spinner" id="spin_promise"></span>
-                            <span>Generate Reel</span>
+                            <span>Generate</span>
                         </button>
                         <button class="ios-btn ios-btn-primary" id="btnPub_promise" style="padding: 7px 14px; font-size: 12px; white-space: nowrap;" onclick="generateChristianReel('promise', true)">
-                            <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                             <span>Post Now</span>
                         </button>
                     </div>
@@ -1339,26 +1318,16 @@
                 <!-- Slot 2: Wisdom -->
                 <div class="news-item">
                     <div class="news-item-content">
-                        <div class="news-meta-row">
-                            <span class="meta-source">🔄 Theme 2 • Every 20 Mins</span>
-                            <span>•</span>
-                            <span class="meta-category">Wisdom</span>
-                            <span>•</span>
-                            <span class="meta-queue">
-                                <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                Global English Broadcast
-                            </span>
-                        </div>
+                        <div class="news-meta-row"><span class="meta-category">Wisdom</span></div>
                         <div class="news-title-text">📖 Practical Biblical Wisdom</div>
-                        <div class="news-snippet-text">Practical guidance from Proverbs and Psalms for family peace, patience, gentle speech, and overcoming anxiety.</div>
+                        <div class="news-snippet-text">Guidance from Proverbs & Psalms for daily life.</div>
                     </div>
                     <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                         <button class="ios-btn ios-btn-secondary" id="btnGen_wisdom" style="padding: 7px 12px; font-size: 12px; white-space: nowrap;" onclick="generateChristianReel('wisdom', false)">
                             <span class="ios-spinner" id="spin_wisdom"></span>
-                            <span>Generate Reel</span>
+                            <span>Generate</span>
                         </button>
                         <button class="ios-btn ios-btn-primary" id="btnPub_wisdom" style="padding: 7px 14px; font-size: 12px; white-space: nowrap;" onclick="generateChristianReel('wisdom', true)">
-                            <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                             <span>Post Now</span>
                         </button>
                     </div>
@@ -1367,26 +1336,16 @@
                 <!-- Slot 3: Parable -->
                 <div class="news-item">
                     <div class="news-item-content">
-                        <div class="news-meta-row">
-                            <span class="meta-source">🔄 Theme 3 • Every 20 Mins</span>
-                            <span>•</span>
-                            <span class="meta-category">Parable</span>
-                            <span>•</span>
-                            <span class="meta-queue">
-                                <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                Global English Broadcast
-                            </span>
-                        </div>
+                        <div class="news-meta-row"><span class="meta-category">Parable</span></div>
                         <div class="news-title-text">✨ Faith Story & Gospel Parable</div>
-                        <div class="news-snippet-text">Heartfelt Gospel parables of Jesus (The Lost Sheep, Good Samaritan, Prodigal Son) and moving 1-minute testimonies.</div>
+                        <div class="news-snippet-text">Gospel parables of Jesus and testimonies.</div>
                     </div>
                     <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                         <button class="ios-btn ios-btn-secondary" id="btnGen_parable" style="padding: 7px 12px; font-size: 12px; white-space: nowrap;" onclick="generateChristianReel('parable', false)">
                             <span class="ios-spinner" id="spin_parable"></span>
-                            <span>Generate Reel</span>
+                            <span>Generate</span>
                         </button>
                         <button class="ios-btn ios-btn-primary" id="btnPub_parable" style="padding: 7px 14px; font-size: 12px; white-space: nowrap;" onclick="generateChristianReel('parable', true)">
-                            <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                             <span>Post Now</span>
                         </button>
                     </div>
@@ -1395,26 +1354,16 @@
                 <!-- Slot 4: Mystery -->
                 <div class="news-item">
                     <div class="news-item-content">
-                        <div class="news-meta-row">
-                            <span class="meta-source">🔄 Theme 4 • Every 20 Mins</span>
-                            <span>•</span>
-                            <span class="meta-category">History</span>
-                            <span>•</span>
-                            <span class="meta-queue">
-                                <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                Global English Broadcast
-                            </span>
-                        </div>
+                        <div class="news-meta-row"><span class="meta-category">History</span></div>
                         <div class="news-title-text">🔍 Bible Wonders & History</div>
-                        <div class="news-snippet-text">Fascinating Biblical history and archaeological discoveries (Noah's Ark, Red Sea Crossing, Dead Sea Scrolls, ancient Jerusalem).</div>
+                        <div class="news-snippet-text">Biblical history & archaeological discoveries.</div>
                     </div>
                     <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                         <button class="ios-btn ios-btn-secondary" id="btnGen_mystery" style="padding: 7px 12px; font-size: 12px; white-space: nowrap;" onclick="generateChristianReel('mystery', false)">
                             <span class="ios-spinner" id="spin_mystery"></span>
-                            <span>Generate Reel</span>
+                            <span>Generate</span>
                         </button>
                         <button class="ios-btn ios-btn-primary" id="btnPub_mystery" style="padding: 7px 14px; font-size: 12px; white-space: nowrap;" onclick="generateChristianReel('mystery', true)">
-                            <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                             <span>Post Now</span>
                         </button>
                     </div>
@@ -1423,26 +1372,16 @@
                 <!-- Slot 5: Prayer -->
                 <div class="news-item">
                     <div class="news-item-content">
-                        <div class="news-meta-row">
-                            <span class="meta-source">🔄 Theme 5 • Every 20 Mins</span>
-                            <span>•</span>
-                            <span class="meta-category">Night Prayer</span>
-                            <span>•</span>
-                            <span class="meta-queue">
-                                <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                                Global English Broadcast
-                            </span>
-                        </div>
+                        <div class="news-meta-row"><span class="meta-category">Night Prayer</span></div>
                         <div class="news-title-text">🕊️ Bedtime Peace & Night Prayer</div>
-                        <div class="news-snippet-text">Calming evening prayer, Psalm 91 and Psalm 23 reflections, releasing worry to Jesus for deep, restful sleep and safety.</div>
+                        <div class="news-snippet-text">Evening prayer and Psalm 91 / Psalm 23 rest.</div>
                     </div>
                     <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                         <button class="ios-btn ios-btn-secondary" id="btnGen_prayer" style="padding: 7px 12px; font-size: 12px; white-space: nowrap;" onclick="generateChristianReel('prayer', false)">
                             <span class="ios-spinner" id="spin_prayer"></span>
-                            <span>Generate Reel</span>
+                            <span>Generate</span>
                         </button>
                         <button class="ios-btn ios-btn-primary" id="btnPub_prayer" style="padding: 7px 14px; font-size: 12px; white-space: nowrap;" onclick="generateChristianReel('prayer', true)">
-                            <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
                             <span>Post Now</span>
                         </button>
                     </div>
@@ -1454,8 +1393,7 @@
         <div id="tabChristianPosted" class="ios-panel" style="display: none;">
             <div class="panel-top-row">
                 <div class="panel-title">
-                    <h2>Posted Devotionals (Published Reels)</h2>
-                    <p>Showing all posted Bible promises and devotionals with Card Headline & full voiceover script.</p>
+                    <h2>Posted Devotionals</h2>
                 </div>
                 <button class="ios-btn ios-btn-secondary" onclick="loadChristianHistory()">
                     <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24">
@@ -1480,7 +1418,6 @@
             <div class="panel-top-row">
                 <div class="panel-title">
                     <h2>Custom Devotional Studio</h2>
-                    <p>Craft custom Christian devotional scripts and compose 9:16 vertical Reels</p>
                 </div>
             </div>
 
@@ -1512,12 +1449,11 @@
                 </div>
             </div>
 
-            <div style="margin-top: 14px; padding: 12px 16px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <div style="margin-top: 14px; padding: 12px 16px; background: var(--ios-red-dim); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
                 <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; cursor: pointer; color: var(--ios-label); font-weight: 600;">
-                    <input type="checkbox" id="chkCustChristianYoutube" style="cursor: pointer; width: 17px; height: 17px; accent-color: #ff3b30;">
+                    <input type="checkbox" id="chkCustChristianYoutube" style="cursor: pointer; width: 17px; height: 17px; accent-color: var(--ios-red);">
                     <span>📺 Also Post to YouTube Shorts</span>
                 </label>
-                <span style="font-size: 12px; color: var(--ios-secondary-label);">Publishes 9:16 vertical video directly as a YouTube Short</span>
             </div>
 
             <div style="display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap;">
@@ -1538,8 +1474,7 @@
         <div id="tabChristianComments" class="ios-panel" style="display: none;">
             <div class="panel-top-row">
                 <div class="panel-title">
-                    <h2>AI Pastoral Comment & Prayer Responder</h2>
-                    <p>Monitors published Facebook Reels, drafts comforting prayers & blessings using Google Gemini, and replies directly to viewers.</p>
+                    <h2>AI Comment Responder</h2>
                 </div>
                 <div class="panel-actions">
                     <button class="ios-btn ios-btn-danger" onclick="triggerYouTubeCommentReplies('christian')" id="btnYouTubeCommentsTab">
@@ -1556,10 +1491,9 @@
             </div>
 
             <!-- Comment Info Banner -->
-            <div style="background: var(--ios-purple-dim); border: 1px solid #c7d2fe; border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
-                <div style="font-size: 13px; color: var(--ios-label);">
-                    <div style="font-weight: 700; color: var(--ios-purple); margin-bottom: 3px;">🕊️ How It Interacts With Viewers:</div>
-                    When viewers comment <em>"Amen"</em>, ask for prayer for sick relatives, or ask about scripture, Gemini responds with empathetic, personal faith messages in Jesus' name.
+            <div style="background: var(--ios-purple-dim); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                <div style="font-size: 12.5px; color: var(--ios-secondary-label);">
+                    Auto-replies to viewer comments & prayer requests on Facebook & YouTube.
                 </div>
                 <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; white-space: nowrap; color: var(--ios-secondary-label);">
                     <input type="checkbox" id="chkSendPrivateDms" style="cursor: pointer;">
@@ -1841,8 +1775,8 @@
                                         </div>
                                         <div style="display: flex; gap: 6px; align-items: center;">
                                             ${item.youtube_url ? `
-                                                <a href="${escapeHtml(item.youtube_url)}" target="_blank" class="ios-btn" style="padding: 5px 10px; font-size: 11px; background: #fef2f2; color: #dc2626; text-decoration: none; border: 1px solid #fecaca; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
-                                                    <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24" style="stroke: #dc2626;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                                <a href="${escapeHtml(item.youtube_url)}" target="_blank" class="ios-btn" style="padding: 5px 10px; font-size: 11px; background: rgba(239, 68, 68, 0.14); color: #fca5a5; text-decoration: none; border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
+                                                    <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24" style="stroke: #fca5a5;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                                                     <span>YouTube Shorts</span>
                                                 </a>
                                             ` : ''}
@@ -1857,21 +1791,15 @@
                                         </div>
                                     </div>
 
-                                    <div>
-                                        <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ios-tertiary-label); letter-spacing: 0.05em;">Card Headline</span>
-                                        <div class="posted-headline">${escapeHtml(item.headline || '')}</div>
-                                    </div>
+                                    <div class="posted-headline">${escapeHtml(item.headline || '')}</div>
 
-                                    <div class="script-bubble">
-                                        <div class="script-bubble-header">
-                                            <span class="script-header-title">
-                                                <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
-                                                Anbu Neural Broadcast Script
-                                            </span>
-                                            <span style="font-size: 11px; color: var(--ios-teal);">Full Story Audio</span>
-                                        </div>
-                                        <div class="script-body-text" id="postedScript_${idx}">${escapeHtml(item.voice_script || item.headline || '')}</div>
-                                    </div>
+                                    <details class="caption-accordion">
+                                        <summary>
+                                            <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                            View Voiceover Script
+                                        </summary>
+                                        <div class="caption-box" id="postedScript_${idx}">${escapeHtml(item.voice_script || item.headline || '')}</div>
+                                    </details>
 
                                     ${item.caption ? `
                                         <details class="caption-accordion">
@@ -2053,8 +1981,8 @@
         function showToast(msg, color) {
             const toast = document.getElementById('toastMessage');
             if (toast) {
-                toast.style.borderLeftColor = color || '#059669';
-                toast.style.color = '#0f172a';
+                toast.style.borderLeftColor = color || '#10b981';
+                toast.style.color = '#f1f5f9';
                 toast.innerText = msg;
                 toast.style.display = 'inline-flex';
                 setTimeout(() => { toast.style.display = 'none'; }, 4000);
@@ -2346,12 +2274,12 @@
                                         <span>Copy Caption</span>
                                     </button>
                                     ${(item.fb_reel_url || item.fb_video_id) ? `
-                                        <a href="${escapeHtml(item.fb_reel_url || ('https://www.facebook.com/reel/' + item.fb_video_id + '/'))}" target="_blank" class="ios-btn" style="padding: 5px 10px; font-size: 11px; background: #eff6ff; color: #2563eb; text-decoration: none; border: 1px solid #bfdbfe; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
+                                        <a href="${escapeHtml(item.fb_reel_url || ('https://www.facebook.com/reel/' + item.fb_video_id + '/'))}" target="_blank" class="ios-btn" style="padding: 5px 10px; font-size: 11px; background: rgba(59, 130, 246, 0.14); color: #93c5fd; text-decoration: none; border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
                                             <span>🔗 FB Reel</span>
                                         </a>
                                     ` : ''}
                                     ${item.youtube_url ? `
-                                        <a href="${escapeHtml(item.youtube_url)}" target="_blank" class="ios-btn" style="padding: 5px 10px; font-size: 11px; background: #fef2f2; color: #dc2626; text-decoration: none; border: 1px solid #fecaca; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
+                                        <a href="${escapeHtml(item.youtube_url)}" target="_blank" class="ios-btn" style="padding: 5px 10px; font-size: 11px; background: rgba(239, 68, 68, 0.14); color: #fca5a5; text-decoration: none; border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 6px; display: inline-flex; align-items: center; gap: 4px;">
                                             <span>▶ YT Shorts</span>
                                         </a>
                                     ` : ''}
@@ -2363,27 +2291,21 @@
                                 </div>
                             </div>
 
-                            <div>
-                                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ios-tertiary-label); letter-spacing: 0.05em;">Devotional Headline</span>
-                                <div class="posted-headline">${escapeHtml(item.headline || '')}</div>
-                            </div>
+                            <div class="posted-headline">${escapeHtml(item.headline || '')}</div>
 
                             ${item.verse_reference ? `
-                                <div style="background: #eff6ff; border-left: 3px solid var(--ios-blue); padding: 7px 12px; border-radius: 4px; font-size: 12.5px; font-weight: 600; color: var(--ios-blue); margin-bottom: 10px;">
-                                    📖 Scripture: ${escapeHtml(item.verse_reference)}
+                                <div style="background: var(--ios-blue-dim); border-left: 3px solid var(--ios-blue); padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: 600; color: #93c5fd;">
+                                    📖 ${escapeHtml(item.verse_reference)}
                                 </div>
                             ` : ''}
 
-                            <div class="script-bubble">
-                                <div class="script-bubble-header">
-                                    <span class="script-header-title">
-                                        <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
-                                        Christopher Neural Voice Script
-                                    </span>
-                                    <span style="font-size: 11px; color: var(--ios-teal);">${item.duration ? item.duration.toFixed(1) + 's' : ''}</span>
-                                </div>
-                                <div class="script-body-text" id="christianScript_${idx}">${escapeHtml(item.script || item.headline || '')}</div>
-                            </div>
+                            <details class="caption-accordion">
+                                <summary>
+                                    <svg class="sf-icon sf-icon-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                    View Voiceover Script (${item.duration ? item.duration.toFixed(1) + 's' : ''})
+                                </summary>
+                                <div class="caption-box" id="christianScript_${idx}">${escapeHtml(item.script || item.headline || '')}</div>
+                            </details>
 
                             ${item.caption ? `
                                 <details class="caption-accordion">
