@@ -184,23 +184,24 @@ class ChristianReelScheduler:
 
             # Check once-daily 16:9 long-form devotional window (09:15 AM - 04:45 PM)
             if not self.is_processing and should_post_long_form_now("christian"):
+                acquired = False
                 with self._lock:
                     if not self.is_processing:
                         self.is_processing = True
-                    else:
-                        continue
-                self.log("📺 Daily 16:9 Christian Long-Form window reached! Generating & publishing...")
-                try:
-                    lf_res = run_daily_christian_long_form_cycle(auto_publish=True)
-                    if lf_res.get("success"):
-                        self.log(f"🎉 Daily 16:9 Christian video published: {lf_res.get('video_path')}")
-                    else:
-                        self.log(f"⚠️ Daily 16:9 Christian run failed: {lf_res.get('error')}")
-                except Exception as ex:
-                    self.log(f"Error executing daily 16:9 Christian run: {ex}")
-                finally:
-                    with self._lock:
-                        self.is_processing = False
+                        acquired = True
+                if acquired:
+                    self.log("📺 Daily 16:9 Christian Long-Form window reached! Generating & publishing...")
+                    try:
+                        lf_res = run_daily_christian_long_form_cycle(auto_publish=True)
+                        if lf_res.get("success"):
+                            self.log(f"🎉 Daily 16:9 Christian video published: {lf_res.get('video_path')}")
+                        else:
+                            self.log(f"⚠️ Daily 16:9 Christian run failed: {lf_res.get('error')}")
+                    except Exception as ex:
+                        self.log(f"Error executing daily 16:9 Christian run: {ex}")
+                    finally:
+                        with self._lock:
+                            self.is_processing = False
 
             # Sleep 15 seconds before next evaluation
             self._stop_event.wait(15)

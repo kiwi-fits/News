@@ -255,7 +255,7 @@ def download_authentic_image(image_url, filename_prefix="news_photo"):
     if not image_url:
         return None
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    out_path = os.path.join(OUTPUT_DIR, f"{filename_prefix}_{int(time.time())}.jpg")
+    out_path = os.path.join(OUTPUT_DIR, f"{filename_prefix}_{time.time_ns()}.jpg")
     try:
         resp = _session.get(image_url, timeout=14)
         if resp.status_code == 200 and len(resp.content) > 3000:
@@ -275,23 +275,23 @@ def download_authentic_video(video_url, filename_prefix="news_video"):
     if not video_url:
         return None
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    out_path = os.path.join(OUTPUT_DIR, f"{filename_prefix}_{int(time.time())}.mp4")
+    out_path = os.path.join(OUTPUT_DIR, f"{filename_prefix}_{time.time_ns()}.mp4")
     try:
-        resp = _session.get(video_url, stream=True, timeout=30)
-        if resp.status_code == 200:
-            bytes_written = 0
-            with open(out_path, "wb") as f:
-                for chunk in resp.iter_content(chunk_size=65536):
-                    if chunk:
-                        f.write(chunk)
-                        bytes_written += len(chunk)
-                        if bytes_written > 50 * 1024 * 1024:
-                            print("⚠️ Video exceeds 50MB. Skipping.")
-                            if os.path.exists(out_path):
-                                os.remove(out_path)
-                            return None
-            if os.path.exists(out_path) and os.path.getsize(out_path) > 10000:
-                return out_path
+        with _session.get(video_url, stream=True, timeout=30) as resp:
+            if resp.status_code == 200:
+                bytes_written = 0
+                with open(out_path, "wb") as f:
+                    for chunk in resp.iter_content(chunk_size=65536):
+                        if chunk:
+                            f.write(chunk)
+                            bytes_written += len(chunk)
+                            if bytes_written > 50 * 1024 * 1024:
+                                print("⚠️ Video exceeds 50MB. Skipping.")
+                                if os.path.exists(out_path):
+                                    os.remove(out_path)
+                                return None
+                if os.path.exists(out_path) and os.path.getsize(out_path) > 10000:
+                    return out_path
     except Exception as e:
         print(f"Notice: Video download error ({video_url}): {e}")
     return None

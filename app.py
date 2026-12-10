@@ -641,7 +641,7 @@ def api_long_form_status():
 
 @app.route("/api/long-form/trigger", methods=["POST"])
 def api_long_form_trigger():
-    data = request.json or {}
+    data = request.get_json(silent=True) or {}
     channel = data.get("channel", "christian")
     auto_publish = bool(data.get("auto_publish", True))
     from long_form_pipeline import run_daily_christian_long_form_cycle, run_daily_news_long_form_cycle

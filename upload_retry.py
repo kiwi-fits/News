@@ -84,7 +84,7 @@ def process_pending_uploads(channel: str | None = None, max_retries: int = 1) ->
 
         if plat == "facebook":
             page_id = CHRISTIAN_FB_PAGE_ID if ch == "christian" else FB_PAGE_ID
-            blocked, _ = is_page_blocked(page_id)
+            blocked, _, _ = is_page_blocked(page_id)
             if blocked:
                 kept.append(item)
                 continue

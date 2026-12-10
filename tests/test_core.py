@@ -57,6 +57,24 @@ class TestCoreGuards(unittest.TestCase):
             with patch.object(ur, "QUEUE_FILE", q_path):
                 ur.enqueue_failed_upload("christian", "facebook", vid_path, {"headline": "Test"})
                 self.assertIn("clip_123.mp4", ur.get_protected_video_files())
+                with patch("fb_publisher.is_page_blocked", return_value=(True, 600, {})):
+                    self.assertEqual(ur.process_pending_uploads("christian"), 0)
+
+    def test_fb_comment_bot_null_from_and_studio_trigger_no_ct(self):
+        import fb_comment_bot as fcb
+        import app as studio_app
+        with patch.object(fcb, "CHRISTIAN_FB_PAGE_ID", "123"), \
+             patch.object(fcb, "CHRISTIAN_FB_ACCESS_TOKEN", "tok"), \
+             patch.object(fcb, "fetch_recent_christian_video_ids", return_value=["v1"]), \
+             patch.object(fcb, "fetch_comments_for_video", return_value=[{"id": "c1", "message": "Amen", "from": None}]), \
+             patch.object(fcb, "is_comment_already_replied", return_value=True):
+            res = fcb.run_christian_comment_reply_cycle()
+            self.assertTrue(res["success"])
+
+        client = studio_app.app.test_client()
+        with patch("long_form_pipeline.run_daily_christian_long_form_cycle", return_value={"success": True}):
+            r = client.post("/api/long-form/trigger")
+            self.assertEqual(r.status_code, 200)
 
     def test_long_form_thumbnail_and_xfade_render(self):
         from PIL import Image

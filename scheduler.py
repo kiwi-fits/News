@@ -173,18 +173,24 @@ class AutoReelScheduler:
 
             # Daily 16:9 News Roundup check (once daily between 09:15 AM - 04:45 PM)
             if should_post_long_form_now("news"):
-                try:
-                    self.is_processing = True
-                    self.log("📺 Daily 16:9 Tamil News Roundup window reached! Generating...")
-                    lf_res = run_daily_news_long_form_cycle(auto_publish=self.auto_publish_fb)
-                    if lf_res.get("success"):
-                        self.log(f"🎉 Daily 16:9 News Roundup published: {lf_res.get('video_path')}")
-                    else:
-                        self.log(f"⚠️ Daily 16:9 News Roundup skipped: {lf_res.get('error')}")
-                except Exception as e:
-                    self.log(f"Daily 16:9 News Roundup error: {e}")
-                finally:
-                    self.is_processing = False
+                acquired_lf = False
+                with self._lock:
+                    if not self.is_processing:
+                        self.is_processing = True
+                        acquired_lf = True
+                if acquired_lf:
+                    try:
+                        self.log("📺 Daily 16:9 Tamil News Roundup window reached! Generating...")
+                        lf_res = run_daily_news_long_form_cycle(auto_publish=self.auto_publish_fb)
+                        if lf_res.get("success"):
+                            self.log(f"🎉 Daily 16:9 News Roundup published: {lf_res.get('video_path')}")
+                        else:
+                            self.log(f"⚠️ Daily 16:9 News Roundup skipped: {lf_res.get('error')}")
+                    except Exception as e:
+                        self.log(f"Daily 16:9 News Roundup error: {e}")
+                    finally:
+                        with self._lock:
+                            self.is_processing = False
 
             now = time.time()
             # Enforce countdown timer: do NOT post before the configured interval has elapsed
@@ -197,18 +203,27 @@ class AutoReelScheduler:
             # -------------------------------------------------------------
             # 1. IMMEDIATE BREAKING NEWS CHECK
             # -------------------------------------------------------------
-            try:
-                res = run_automated_news_cycle(auto_publish=self.auto_publish_fb)
-                if res and res.get("processed"):
-                    reel = res.get("reel", {})
-                    headline = reel.get("headline", "")
-                    self.record_post_event(headline)
-                    desc = f"{self.interval_seconds}s" if self.interval_seconds < 60 else f"{int(self.interval_seconds / 60)}m"
-                    self.log(f"🚨 Breaking News Reel Published: {headline[:35]}! Countdown reset to {desc}.")
-                    self.last_run_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                    continue
-            except Exception as e:
-                print(f"Notice: News check error: {e}")
+            acquired_news = False
+            with self._lock:
+                if not self.is_processing:
+                    self.is_processing = True
+                    acquired_news = True
+            if acquired_news:
+                try:
+                    res = run_automated_news_cycle(auto_publish=self.auto_publish_fb)
+                    if res and res.get("processed"):
+                        reel = res.get("reel", {})
+                        headline = reel.get("headline", "")
+                        self.record_post_event(headline)
+                        desc = f"{self.interval_seconds}s" if self.interval_seconds < 60 else f"{int(self.interval_seconds / 60)}m"
+                        self.log(f"🚨 Breaking News Reel Published: {headline[:35]}! Countdown reset to {desc}.")
+                        self.last_run_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                        continue
+                except Exception as e:
+                    print(f"Notice: News check error: {e}")
+                finally:
+                    with self._lock:
+                        self.is_processing = False
 
             # Re-evaluate idle time after the news check
             now = time.time()
@@ -224,23 +239,29 @@ class AutoReelScheduler:
                 idle_desc = f"{int(secs_idle / 60)}m"
                 ev_desc = f"{int(secs_since_evergreen / 60)}m"
                 self.log(f"Quiet news period ({idle_desc} no new posts, {ev_desc} since last evergreen). Triggering Evergreen Fallback...")
-                try:
-                    self.is_processing = True
-                    ev_res = run_automated_evergreen_cycle(auto_publish=self.auto_publish_fb)
-                    if ev_res and ev_res.get("processed"):
-                        self.last_evergreen_timestamp = time.time()
-                        reel = ev_res.get("reel", {})
-                        headline = reel.get("headline", "")
-                        self.record_post_event(headline)
-                        desc = f"{self.interval_seconds}s" if self.interval_seconds < 60 else f"{int(self.interval_seconds / 60)}m"
-                        self.log(f"🏛️ Evergreen Reel Published: {headline[:35]}! Countdown reset to {desc}.")
-                    else:
-                        self.log(f"Evergreen notice: {ev_res.get('error', 'Skipped')}")
-                except Exception as e:
-                    self.log(f"Evergreen execution error: {e}")
-                finally:
-                    self.is_processing = False
-                    self.last_run_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                acquired_ev = False
+                with self._lock:
+                    if not self.is_processing:
+                        self.is_processing = True
+                        acquired_ev = True
+                if acquired_ev:
+                    try:
+                        ev_res = run_automated_evergreen_cycle(auto_publish=self.auto_publish_fb)
+                        if ev_res and ev_res.get("processed"):
+                            self.last_evergreen_timestamp = time.time()
+                            reel = ev_res.get("reel", {})
+                            headline = reel.get("headline", "")
+                            self.record_post_event(headline)
+                            desc = f"{self.interval_seconds}s" if self.interval_seconds < 60 else f"{int(self.interval_seconds / 60)}m"
+                            self.log(f"🏛️ Evergreen Reel Published: {headline[:35]}! Countdown reset to {desc}.")
+                        else:
+                            self.log(f"Evergreen notice: {ev_res.get('error', 'Skipped')}")
+                    except Exception as e:
+                        self.log(f"Evergreen execution error: {e}")
+                    finally:
+                        with self._lock:
+                            self.is_processing = False
+                            self.last_run_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 continue
 
             # -------------------------------------------------------------

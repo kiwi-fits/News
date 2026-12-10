@@ -10,7 +10,8 @@ from config import (
     CHRISTIAN_FB_ACCESS_TOKEN,
     FB_PAGE_ID,
     FB_ACCESS_TOKEN,
-    CHRISTIAN_HISTORY_FILE
+    CHRISTIAN_HISTORY_FILE,
+    redact_url_secrets
 )
 
 REPLIED_COMMENTS_FILE = os.path.join(BASE_DIR, "replied_comments.json")
@@ -186,13 +187,17 @@ def fetch_comments_for_video(video_id, access_token):
     """
     Fetches comments on a Facebook video/reel via Graph API.
     """
-    url = f"https://graph.facebook.com/v19.0/{video_id}/comments?fields=id,message,from,created_time&limit=25&access_token={access_token}"
+    url = f"https://graph.facebook.com/v19.0/{video_id}/comments"
     try:
-        resp = _session.get(url, timeout=12)
+        resp = _session.get(
+            url,
+            params={"fields": "id,message,from,created_time", "limit": 25, "access_token": access_token},
+            timeout=12,
+        )
         if resp.status_code == 200:
             return resp.json().get("data", [])
     except Exception as e:
-        print(f"Notice: Exception fetching comments for {video_id}: {e}")
+        print(f"Notice: Exception fetching comments for {video_id}: {redact_url_secrets(e)}")
     return []
 
 def post_public_comment_reply(comment_id, reply_text, access_token):
@@ -266,13 +271,13 @@ def run_christian_comment_reply_cycle(send_private_dms=False, max_replies_per_cy
         comments = fetch_comments_for_video(vid, CHRISTIAN_FB_ACCESS_TOKEN)
         for comm in comments:
             cid = comm.get("id")
-            text = comm.get("message", "").strip()
-            sender = comm.get("from", {})
+            text = (comm.get("message") or "").strip()
+            sender = comm.get("from") or {}
             sender_id = sender.get("id")
-            sender_name = sender.get("name", "Friend")
+            sender_name = sender.get("name") or "Friend"
 
-            # 1. Skip if already replied
-            if is_comment_already_replied(cid):
+            # 1. Skip if missing id or already replied
+            if not cid or is_comment_already_replied(cid):
                 continue
 
             # 2. Skip if comment was made by the Page itself
