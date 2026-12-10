@@ -25,6 +25,16 @@ from christian_content_engine import CHRISTIAN_CATEGORIES
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 app.secret_key = SECRET_KEY
+app.config["TEMPLATES_AUTO_RELOAD"] = True
+app.jinja_env.auto_reload = True
+
+
+@app.after_request
+def disable_html_cache(response):
+    """Ensure dashboard HTML reloads fresh after template updates."""
+    if response.content_type and response.content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return response
 
 @app.route("/")
 def index():
