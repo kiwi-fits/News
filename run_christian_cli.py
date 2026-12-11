@@ -32,7 +32,7 @@ def main():
     cleanup_stale_christian_media()
 
     auto_publish = not args.dry_run
-    publish_youtube = args.youtube
+    publish_youtube = True if args.youtube else None
     target_category = None if args.category == "auto" else args.category
 
     # Check daily target (40 reels/day) unless --force is passed
