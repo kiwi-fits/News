@@ -23,7 +23,7 @@ from christian_scheduler import christian_scheduler
 from christian_pipeline import load_christian_history, create_christian_reel
 from christian_content_engine import CHRISTIAN_CATEGORIES
 
-app = Flask(__name__, template_folder="templates", static_folder="static")
+app = Flask(__name__, template_folder="templates")
 app.secret_key = SECRET_KEY
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 app.jinja_env.auto_reload = True

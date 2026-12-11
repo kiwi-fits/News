@@ -40,17 +40,45 @@ def load_christian_history():
 
 def get_today_christian_post_count():
     """
-    Returns the number of devotional reels successfully published today (UTC/local).
-    Used to track and enforce the 40 reels/day target.
+    Returns the number of devotional reels successfully published today.
+    Combines persistent daily counter in christian_state.json (survives the 10-item history trim)
+    with christian_history.json so CHRISTIAN_DAILY_TARGET is enforced accurately.
     """
     import datetime
     today_str = datetime.date.today().strftime("%Y-%m-%d")
     hist = load_christian_history()
-    return sum(
+    hist_count = sum(
         1 for h in hist
         if str(h.get("timestamp", "")).startswith(today_str)
-        and (h.get("status") == "Published to Facebook" or h.get("fb_video_id"))
+        and (h.get("status") == "Published to Facebook" or h.get("fb_video_id") or h.get("youtube_video_id"))
     )
+    state_count = 0
+    try:
+        from christian_content_engine import load_christian_state
+        state = load_christian_state()
+        state_count = int((state.get("daily_counts") or {}).get(today_str, 0))
+    except Exception:
+        pass
+    return max(hist_count, state_count)
+
+
+def _increment_today_christian_post_count():
+    """Increments today's devotional post count in christian_state.json and prunes old days."""
+    import datetime
+    today_str = datetime.date.today().strftime("%Y-%m-%d")
+    try:
+        from christian_content_engine import load_christian_state, save_christian_state
+        state = load_christian_state()
+        counts = state.get("daily_counts")
+        if not isinstance(counts, dict):
+            counts = {}
+        counts[today_str] = max(int(counts.get(today_str, 0)), get_today_christian_post_count()) + 1
+        # Keep only the last 7 days so christian_state.json stays compact
+        recent_keys = sorted(counts.keys())[-7:]
+        state["daily_counts"] = {k: counts[k] for k in recent_keys}
+        save_christian_state(state)
+    except Exception as e:
+        print(f"Notice: Failed to update daily devotional counter: {e}")
 
 def save_christian_history(item):
     """
@@ -293,6 +321,7 @@ def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_s
 
     # 7. Deduplication & Cleanup
     if (fb_res and fb_res.get("success")) or (yt_res and yt_res.get("success")):
+        _increment_today_christian_post_count()
         try:
             record_used_christian_content(
                 verse_ref=verse_ref,
@@ -304,10 +333,16 @@ def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_s
         except Exception as d_err:
             print(f"Notice: Failed to record deduplication video ID: {d_err}")
 
-        # Clean up temporary media files to preserve disk space
+        # Clean up temporary media files to preserve disk space (preserve any queued retry video)
+        protected_files = set()
+        try:
+            from upload_retry import get_protected_video_files
+            protected_files = get_protected_video_files()
+        except Exception:
+            pass
         cleanup_files = [reel_video_path, voice_path] + visual_paths
         for p in cleanup_files:
-            if p and os.path.exists(p):
+            if p and os.path.exists(p) and os.path.basename(p) not in protected_files:
                 try:
                     os.remove(p)
                     print(f"🗑️ Cleaned temporary file: {os.path.basename(p)}")

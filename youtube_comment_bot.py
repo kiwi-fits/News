@@ -68,9 +68,9 @@ def fetch_recent_youtube_video_ids(channel="christian", max_videos=8):
         except Exception as e:
             print(f"Notice: Failed to load YouTube video IDs from {h_file}: {e}")
 
-    # Fallback to search API if history has fewer than max_videos
+    # Fallback to search API (100 quota units) ONLY when history has no YouTube video IDs
     token = get_youtube_access_token(channel)
-    if token and len(video_ids) < max_videos:
+    if token and not video_ids:
         try:
             url = f"https://www.googleapis.com/youtube/v3/search?part=snippet&forMine=true&type=video&maxResults={max_videos}&order=date"
             headers = {"Authorization": f"Bearer {token}"}
@@ -323,6 +323,10 @@ def run_youtube_comment_reply_cycle(channel="christian", max_replies_per_cycle=1
 
             # 2. Skip if comment was authored by our own channel (verified via authorChannelId)
             # Or if text is an existing seed comment
+            owner_channel_id = (thread.get("snippet", {}).get("channelId") or "").strip()
+            author_channel_id = (comm_snippet.get("authorChannelId", {}).get("value") or "").strip()
+            if owner_channel_id and author_channel_id and author_channel_id == owner_channel_id:
+                continue
             if any(sc in text for sc in ["Heavenly Father, I pray", "Jesus said: 'Come to Me", "செய்தி மையம் AI-ஐ"]):
                 continue
 

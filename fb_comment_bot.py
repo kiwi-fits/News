@@ -482,3 +482,14 @@ def run_news_comment_reply_cycle(max_posts=6):
                 replied_count += 1
                 time.sleep(1.2)
     return {"success": True, "replied_count": replied_count}
+
+
+if __name__ == "__main__":
+    import sys
+    mode = (sys.argv[1] if len(sys.argv) > 1 else "christian").strip().lower()
+    if mode == "news":
+        print("📰 Running AI Comment Bot on Tamil News Facebook page...")
+        print("Result:", run_news_comment_reply_cycle())
+    else:
+        print("✝️ Running AI Comment Bot on Jesus Hears You Facebook page...")
+        print("Result:", run_christian_comment_reply_cycle(send_private_dms=False))

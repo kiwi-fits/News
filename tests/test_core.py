@@ -110,6 +110,42 @@ class TestCoreGuards(unittest.TestCase):
             res = fcb.run_news_comment_reply_cycle(max_posts=1)
             self.assertTrue(res["success"])
 
+    def test_youtube_comment_bot_skips_own_channel_comments(self):
+        import youtube_comment_bot as ycb
+        own_thread = {
+            "id": "th_own",
+            "snippet": {
+                "channelId": "UC_MY_CHANNEL",
+                "topLevelComment": {
+                    "id": "c_own",
+                    "snippet": {
+                        "textDisplay": "🙏 (Psalm 4:8) Type AMEN!",
+                        "authorDisplayName": "@jesushearsyou2026",
+                        "authorChannelId": {"value": "UC_MY_CHANNEL"},
+                    },
+                },
+            },
+        }
+        with patch.object(ycb, "is_youtube_configured", return_value=True), \
+             patch.object(ycb, "get_youtube_access_token", return_value="tok"), \
+             patch.object(ycb, "fetch_recent_youtube_video_ids", return_value=["vid1"]), \
+             patch.object(ycb, "fetch_comments_for_youtube_video", return_value=([own_thread], None)), \
+             patch.object(ycb, "is_comment_already_replied", return_value=False), \
+             patch.object(ycb, "post_youtube_comment_reply") as mock_post:
+            res = ycb.run_youtube_comment_reply_cycle(channel="christian")
+            self.assertTrue(res["success"])
+            self.assertEqual(res["replied_count"], 0)
+            mock_post.assert_not_called()
+
+    def test_christian_daily_post_count_exceeds_history_cap(self):
+        import datetime
+        import christian_pipeline as cp
+        import christian_content_engine as cce
+        today_str = datetime.date.today().strftime("%Y-%m-%d")
+        with patch.object(cp, "load_christian_history", return_value=[]), \
+             patch.object(cce, "load_christian_state", return_value={"daily_counts": {today_str: 45}}):
+            self.assertEqual(cp.get_today_christian_post_count(), 45)
+
 
 if __name__ == "__main__":
     unittest.main()

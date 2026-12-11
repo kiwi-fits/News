@@ -34,6 +34,8 @@ jobs:
   publish-reels:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      TZ: "Asia/Kolkata"
 
     steps:
       - name: Checkout Repository (with Git LFS Assets)
@@ -178,7 +180,8 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
-          echo "🤖 Checking YouTube news comments for AI auto-replies..."
+          echo "🤖 Checking Facebook & YouTube news comments for AI auto-replies..."
+          python3 fb_comment_bot.py news || true
           python3 youtube_comment_bot.py news || true
 
       - name: Commit & Push Updated History (Deduplication Shield)

@@ -45,6 +45,8 @@ jobs:
   publish-devotional:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      TZ: "Asia/Kolkata"
 
     steps:
       - name: Checkout Repository (with Git LFS Assets)
@@ -167,7 +169,7 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           echo "🤖 Checking Facebook and YouTube comments for devotional AI auto-replies..."
-          python3 fb_comment_bot.py || true
+          python3 fb_comment_bot.py christian || true
           python3 youtube_comment_bot.py christian || true
 
       - name: Commit Updated Christian State & History
