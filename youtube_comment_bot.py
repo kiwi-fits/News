@@ -10,7 +10,9 @@ from config import (
 )
 from youtube_publisher import (
     get_youtube_access_token,
-    is_youtube_configured
+    is_youtube_configured,
+    is_youtube_quota_exhausted,
+    mark_youtube_quota_exhausted,
 )
 from fb_comment_bot import (
     record_replied_comment,
@@ -105,6 +107,9 @@ def fetch_comments_for_youtube_video(video_id, access_token):
             reasons = [e.get("reason") for e in err_data.get("errors", [])]
             if "insufficientPermissions" in reasons or "ACCESS_TOKEN_SCOPE_INSUFFICIENT" in str(resp.text):
                 return [], "insufficient_scope"
+            elif "quotaExceeded" in reasons or "quotaExceeded" in str(resp.text):
+                mark_youtube_quota_exhausted()
+                return [], "quota_exceeded"
             else:
                 print(f"Notice: YouTube API commentThreads 403 for video {video_id}: {resp.text}")
         else:
@@ -271,6 +276,10 @@ def run_youtube_comment_reply_cycle(channel="christian", max_replies_per_cycle=1
             "error": f"YouTube API credentials not configured for {channel} channel."
         }
 
+    if is_youtube_quota_exhausted():
+        print("⏸️ YouTube API daily quota already exhausted today (PT); skipping comment scan until midnight PT.")
+        return {"success": True, "replied_count": 0, "message": "YouTube daily quota exhausted until midnight PT."}
+
     token = get_youtube_access_token(channel)
     if not token:
         return {
@@ -296,6 +305,9 @@ def run_youtube_comment_reply_cycle(channel="christian", max_replies_per_cycle=1
             break
 
         threads, err = fetch_comments_for_youtube_video(vid, token)
+        if err == "quota_exceeded":
+            print("⏸️ YouTube API quotaExceeded during comment scan; stopping further comment API calls until midnight PT.")
+            return {"success": True, "replied_count": replied_count, "message": "YouTube daily quota exhausted until midnight PT."}
         if err == "insufficient_scope":
             print("\n⚠️ [YouTube Comment Bot] Scope Notice: The current YouTube OAuth token does not have 'youtube.force-ssl' permission.")
             print("👉 Please run: python setup_youtube.py once to grant comment management access.\n")

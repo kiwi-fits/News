@@ -38,12 +38,12 @@ jobs:
       TZ: "Asia/Kolkata"
 
     steps:
-      - name: Checkout Repository (with Git LFS Assets)
+      - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 10
           ref: main
-          lfs: true
+          lfs: false
 
       - name: Check Failover State (Is Local Mac Active?)
         id: check_mac
@@ -110,6 +110,19 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"should_run={should_run}\n")
           EOF
+
+      - name: Restore Git LFS Assets Cache
+        if: steps.check_mac.outputs.should_run == 'true'
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs/objects
+          key: ${{ runner.os }}-lfs-${{ hashFiles('.gitattributes', 'assets/**') }}
+          restore-keys: |
+            ${{ runner.os }}-lfs-
+
+      - name: Materialize Git LFS Assets
+        if: steps.check_mac.outputs.should_run == 'true'
+        run: git lfs pull
 
       - name: Set up Python 3.11
         if: steps.check_mac.outputs.should_run == 'true'
@@ -193,7 +206,7 @@ jobs:
           # Clean up rendered video binaries from runner disk
           rm -rf generated/* || true
 
-          git add seen_articles.json reels_history.json mac_heartbeat.json evergreen_state.json rejected_articles.json news_seen_topics.json fb_block_state.json replied_comments.json long_form_state.json analytics_state.json pending_uploads.json 2>/dev/null || true
+          git add seen_articles.json reels_history.json mac_heartbeat.json evergreen_state.json rejected_articles.json news_seen_topics.json fb_block_state.json replied_comments.json long_form_state.json analytics_state.json pending_uploads.json youtube_quota_state.json 2>/dev/null || true
 
           if git diff --staged --quiet; then
             echo "No state changes to commit."

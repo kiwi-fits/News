@@ -27,6 +27,7 @@ STATE_FILES = [
     "long_form_state.json",
     "analytics_state.json",
     "pending_uploads.json",
+    "youtube_quota_state.json",
 ]
 
 

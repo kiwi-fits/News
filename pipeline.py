@@ -693,13 +693,14 @@ def create_ai_news_reel_for_article(article, auto_publish=False, publish_to_yout
             else:
                 item["youtube_error"] = yt_res.get("error")
                 print(f"⚠️ YouTube Shorts news upload notice: {yt_res.get('error')}")
-                try:
-                    from upload_retry import enqueue_failed_upload
-                    enqueue_failed_upload("news", "youtube", reel_video_path, {
-                        "headline": reel_headline, "script": voice_script, "category": article.get("category", "breaking"), "is_short": True
-                    })
-                except Exception:
-                    pass
+                if not (yt_res.get("skipped_quota") or yt_res.get("quota_exceeded")):
+                    try:
+                        from upload_retry import enqueue_failed_upload
+                        enqueue_failed_upload("news", "youtube", reel_video_path, {
+                            "headline": reel_headline, "script": voice_script, "category": article.get("category", "breaking"), "is_short": True
+                        })
+                    except Exception:
+                        pass
         else:
             print("Notice: News YouTube publishing requested, but NEWS_YOUTUBE credentials not configured in .env")
 

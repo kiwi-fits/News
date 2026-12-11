@@ -1,7 +1,14 @@
 import os
+import json
 import time
+import datetime
 import requests
+try:
+    from zoneinfo import ZoneInfo
+except Exception:
+    ZoneInfo = None
 from config import (
+    BASE_DIR,
     YOUTUBE_CLIENT_ID,
     YOUTUBE_CLIENT_SECRET,
     YOUTUBE_REFRESH_TOKEN,
@@ -10,8 +17,105 @@ from config import (
     NEWS_YOUTUBE_CLIENT_ID,
     NEWS_YOUTUBE_CLIENT_SECRET,
     NEWS_YOUTUBE_REFRESH_TOKEN,
-    NEWS_YOUTUBE_PRIVACY_STATUS
+    NEWS_YOUTUBE_PRIVACY_STATUS,
+    YOUTUBE_DAILY_UPLOAD_CAP_CHRISTIAN,
+    YOUTUBE_DAILY_UPLOAD_CAP_NEWS,
 )
+
+YOUTUBE_QUOTA_STATE_FILE = os.path.join(BASE_DIR, "youtube_quota_state.json")
+
+
+def _pt_today_str():
+    """Returns today's date in Pacific Time (America/Los_Angeles), matching YouTube's quota reset."""
+    try:
+        tz = ZoneInfo("America/Los_Angeles") if ZoneInfo else datetime.timezone(datetime.timedelta(hours=-8))
+    except Exception:
+        tz = datetime.timezone(datetime.timedelta(hours=-8))
+    return datetime.datetime.now(tz).strftime("%Y-%m-%d")
+
+
+def _load_youtube_quota_state():
+    if os.path.exists(YOUTUBE_QUOTA_STATE_FILE):
+        try:
+            with open(YOUTUBE_QUOTA_STATE_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                return data if isinstance(data, dict) else {}
+        except Exception:
+            pass
+    return {}
+
+
+def _save_youtube_quota_state(state):
+    try:
+        with open(YOUTUBE_QUOTA_STATE_FILE, "w", encoding="utf-8") as f:
+            json.dump(state, f, separators=(",", ":"))
+    except Exception as e:
+        print(f"Notice: Failed to save YouTube quota state: {e}")
+
+
+def is_youtube_quota_exhausted():
+    """True if YouTube returned 403 quotaExceeded during the current Pacific Time quota day."""
+    state = _load_youtube_quota_state()
+    return state.get("quota_exceeded_pt_date") == _pt_today_str()
+
+
+def mark_youtube_quota_exhausted():
+    """Records 403 quotaExceeded for the current Pacific Time quota day."""
+    state = _load_youtube_quota_state()
+    state["quota_exceeded_pt_date"] = _pt_today_str()
+    _save_youtube_quota_state(state)
+
+
+def record_youtube_upload(channel="christian"):
+    """Records a successful YouTube upload for the channel in today's Pacific Time quota bucket."""
+    today_pt = _pt_today_str()
+    state = _load_youtube_quota_state()
+    uploads = state.get("uploads")
+    if not isinstance(uploads, dict):
+        uploads = {}
+    day_bucket = uploads.get(today_pt)
+    if not isinstance(day_bucket, dict):
+        day_bucket = {}
+    day_bucket[channel] = int(day_bucket.get(channel, 0)) + 1
+    uploads[today_pt] = day_bucket
+    # Keep only last 7 quota days
+    recent = sorted(uploads.keys())[-7:]
+    state["uploads"] = {k: uploads[k] for k in recent}
+    _save_youtube_quota_state(state)
+
+
+def can_upload_to_youtube(channel="christian", is_short=True):
+    """
+    Enforces shared Google Cloud project daily YouTube upload quota:
+    - Immediately blocks if 403 quotaExceeded was already hit today (Pacific Time).
+    - Enforces per-channel daily cap (default 3 Christian + 3 News = 6/day ≈ 9,600 units).
+    - Reserves 1 upload slot per channel for the daily 16:9 long-form video until posted.
+    """
+    if is_youtube_quota_exhausted():
+        return False, "YouTube daily API quota exhausted until midnight Pacific Time."
+
+    cap = YOUTUBE_DAILY_UPLOAD_CAP_CHRISTIAN if channel == "christian" else YOUTUBE_DAILY_UPLOAD_CAP_NEWS
+    if cap <= 0:
+        return True, ""
+
+    today_pt = _pt_today_str()
+    state = _load_youtube_quota_state()
+    count = int(((state.get("uploads") or {}).get(today_pt) or {}).get(channel, 0))
+
+    if count >= cap:
+        return False, f"YouTube daily {channel} upload cap ({cap}/day) reached; preserving shared project quota."
+
+    # Reserve the final slot for today's 16:9 long-form video if it hasn't posted yet
+    if is_short and cap >= 2 and count == cap - 1:
+        try:
+            from long_form_scheduler import load_long_form_state, _now_ist
+            lf_state = load_long_form_state().get(channel, {})
+            if lf_state.get("last_posted_date") != _now_ist().strftime("%Y-%m-%d"):
+                return False, f"Reserving final YouTube {channel} upload slot ({count}/{cap}) for today's 16:9 video."
+        except Exception:
+            pass
+
+    return True, ""
 
 _cached_tokens = {}  # channel_type -> (access_token, expiry_timestamp)
 
@@ -95,7 +199,7 @@ def get_youtube_access_token(channel="christian"):
         print(f"Notice: YouTube OAuth refresh error ({channel}): {e}")
         return None
 
-def _execute_resumable_upload(video_path, metadata, access_token, log_title=None, is_short=True):
+def _execute_resumable_upload(video_path, metadata, access_token, log_title=None, is_short=True, channel="christian"):
     """
     Executes a Google YouTube Resumable Video Upload:
     1. Sends metadata packet to obtain upload session Location URL.
@@ -116,6 +220,13 @@ def _execute_resumable_upload(video_path, metadata, access_token, log_title=None
     try:
         init_resp = _session.post(init_url, headers=init_headers, json=metadata, timeout=20)
         if init_resp.status_code != 200:
+            if init_resp.status_code == 403 and "quotaExceeded" in (init_resp.text or ""):
+                mark_youtube_quota_exhausted()
+                return {
+                    "success": False,
+                    "quota_exceeded": True,
+                    "error": "YouTube daily API quota exceeded (403 quotaExceeded); paused until midnight PT."
+                }
             return {
                 "success": False,
                 "error": f"YouTube upload initialization failed ({init_resp.status_code}): {init_resp.text[:200]}"
@@ -139,6 +250,7 @@ def _execute_resumable_upload(video_path, metadata, access_token, log_title=None
             video_id = res_data.get("id")
             video_url = f"https://www.youtube.com/shorts/{video_id}" if is_short else f"https://www.youtube.com/watch?v={video_id}"
             label = "YouTube Shorts" if is_short else "YouTube"
+            record_youtube_upload(channel)
             print(f"🎉 Successfully posted to {label}! URL: {video_url}")
             return {
                 "success": True,
@@ -147,6 +259,13 @@ def _execute_resumable_upload(video_path, metadata, access_token, log_title=None
                 "title": display_title
             }
         else:
+            if upload_resp.status_code == 403 and "quotaExceeded" in (upload_resp.text or ""):
+                mark_youtube_quota_exhausted()
+                return {
+                    "success": False,
+                    "quota_exceeded": True,
+                    "error": "YouTube daily API quota exceeded (403 quotaExceeded); paused until midnight PT."
+                }
             return {
                 "success": False,
                 "error": f"YouTube video upload failed ({upload_resp.status_code}): {upload_resp.text[:250]}"
@@ -171,6 +290,11 @@ def publish_to_youtube_shorts(video_path, headline, script="", verse_reference="
             "success": False,
             "error": "Christian YouTube API credentials not configured (YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN in .env)"
         }
+
+    allowed, quota_reason = can_upload_to_youtube(channel="christian", is_short=is_short)
+    if not allowed:
+        print(f"⏸️ Skipping Christian YouTube upload: {quota_reason}")
+        return {"success": False, "skipped_quota": True, "error": quota_reason}
 
     access_token = get_youtube_access_token(channel="christian")
     if not access_token:
@@ -243,7 +367,7 @@ def publish_to_youtube_shorts(video_path, headline, script="", verse_reference="
         }
     }
 
-    return _execute_resumable_upload(video_path, metadata, access_token, title, is_short=is_short)
+    return _execute_resumable_upload(video_path, metadata, access_token, title, is_short=is_short, channel="christian")
 
 def publish_news_to_youtube_shorts(video_path, headline, voice_script="", article_link=None, category="breaking", tags=None, privacy_status=None, is_short=True):
     """
@@ -262,6 +386,11 @@ def publish_news_to_youtube_shorts(video_path, headline, voice_script="", articl
             "success": False,
             "error": "News YouTube credentials not configured (NEWS_YOUTUBE_CLIENT_ID, NEWS_YOUTUBE_CLIENT_SECRET, NEWS_YOUTUBE_REFRESH_TOKEN in .env)"
         }
+
+    allowed, quota_reason = can_upload_to_youtube(channel="news", is_short=is_short)
+    if not allowed:
+        print(f"⏸️ Skipping News YouTube upload: {quota_reason}")
+        return {"success": False, "skipped_quota": True, "error": quota_reason}
 
     access_token = get_youtube_access_token(channel="news")
     if not access_token:
@@ -349,7 +478,7 @@ def publish_news_to_youtube_shorts(video_path, headline, voice_script="", articl
         }
     }
 
-    return _execute_resumable_upload(video_path, metadata, access_token, title, is_short=is_short)
+    return _execute_resumable_upload(video_path, metadata, access_token, title, is_short=is_short, channel="news")
 
 
 def set_youtube_thumbnail(video_id: str, thumbnail_path: str, channel: str = "christian") -> dict:

@@ -146,6 +146,31 @@ class TestCoreGuards(unittest.TestCase):
              patch.object(cce, "load_christian_state", return_value={"daily_counts": {today_str: 45}}):
             self.assertEqual(cp.get_today_christian_post_count(), 45)
 
+    def test_youtube_daily_quota_split_and_long_form_reserve(self):
+        import youtube_publisher as yp
+        with tempfile.TemporaryDirectory() as tmp:
+            qfile = os.path.join(tmp, "youtube_quota_state.json")
+            with patch.object(yp, "YOUTUBE_QUOTA_STATE_FILE", qfile), \
+                 patch.object(yp, "YOUTUBE_DAILY_UPLOAD_CAP_CHRISTIAN", 3), \
+                 patch.object(yp, "YOUTUBE_DAILY_UPLOAD_CAP_NEWS", 3), \
+                 patch("long_form_scheduler.load_long_form_state", return_value={}):
+                # First 2 shorts allowed
+                self.assertTrue(yp.can_upload_to_youtube("christian", is_short=True)[0])
+                yp.record_youtube_upload("christian")
+                self.assertTrue(yp.can_upload_to_youtube("christian", is_short=True)[0])
+                yp.record_youtube_upload("christian")
+                # 3rd slot reserved for daily 16:9 long-form video
+                self.assertFalse(yp.can_upload_to_youtube("christian", is_short=True)[0])
+                self.assertTrue(yp.can_upload_to_youtube("christian", is_short=False)[0])
+                yp.record_youtube_upload("christian")
+                # At cap (3/3): Christian blocked, News still allowed
+                self.assertFalse(yp.can_upload_to_youtube("christian", is_short=False)[0])
+                self.assertTrue(yp.can_upload_to_youtube("news", is_short=True)[0])
+                # 403 quotaExceeded pauses both channels until midnight PT
+                yp.mark_youtube_quota_exhausted()
+                self.assertTrue(yp.is_youtube_quota_exhausted())
+                self.assertFalse(yp.can_upload_to_youtube("news", is_short=True)[0])
+
 
 if __name__ == "__main__":
     unittest.main()

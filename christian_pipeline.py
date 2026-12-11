@@ -309,13 +309,14 @@ def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_s
             else:
                 item["youtube_error"] = yt_res.get("error")
                 print(f"⚠️ YouTube Shorts upload notice: {yt_res.get('error')}")
-                try:
-                    from upload_retry import enqueue_failed_upload
-                    enqueue_failed_upload("christian", "youtube", reel_video_path, {
-                        "headline": headline, "script": script_text, "verse_reference": verse_ref, "is_short": True
-                    })
-                except Exception:
-                    pass
+                if not (yt_res.get("skipped_quota") or yt_res.get("quota_exceeded")):
+                    try:
+                        from upload_retry import enqueue_failed_upload
+                        enqueue_failed_upload("christian", "youtube", reel_video_path, {
+                            "headline": headline, "script": script_text, "verse_reference": verse_ref, "is_short": True
+                        })
+                    except Exception:
+                        pass
         else:
             print("Notice: YouTube publishing requested, but YouTube credentials not yet configured in .env")
 
