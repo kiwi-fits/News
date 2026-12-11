@@ -1,0 +1,1 @@
+/Users/vinith/Desktop/tamil-ai-news-reels-bot/start.command
