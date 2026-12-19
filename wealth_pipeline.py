@@ -208,8 +208,32 @@ async def _tts_with_timings(text: str, voice: str, out_mp3: str) -> list[dict]:
     return timings
 
 
+_STOP_WORDS = {
+    "the", "a", "an", "is", "are", "was", "were", "be", "been", "being", "to", "of",
+    "in", "on", "for", "with", "and", "or", "but", "if", "so", "at", "by", "as", "from",
+    "into", "about", "than", "then", "when", "what", "how", "who", "why", "where",
+    "you", "your", "yours", "it", "its", "that", "this", "these", "those", "they",
+    "them", "their", "we", "our", "us", "he", "she", "his", "her", "can", "could",
+    "will", "would", "should", "may", "might", "do", "does", "did", "have", "has",
+    "had", "just", "not", "no", "yes", "very", "more", "most", "some", "any", "all",
+    "also", "even", "only", "ever", "never", "really", "actually", "instead", "because",
+}
+
+_POWER_WORDS = {
+    "ai", "free", "wealth", "wealthy", "invest", "investing", "automate", "automation",
+    "compound", "compounding", "profit", "income", "habit", "habits", "save", "saving",
+    "tools", "tool", "prompt", "prompts", "budget", "budgeting", "passive", "smart",
+    "secret", "mistake", "broke", "rich", "future", "money", "million", "thousand",
+    "hundred", "hours", "daily", "faster", "freedom", "return", "growth", "hustle",
+    "skill", "skills", "business", "client", "laptop", "bucket", "rule", "focus",
+}
+
+
 def _create_wealth_word_subtitles(words: list[dict], total_duration: float, work_dir: str) -> str | None:
-    """Renders crisp 3-word-per-line karaoke subtitles (white + Emerald Green active word) as FFmpeg concat PNGs."""
+    """
+    Renders ONLY impactful keywords (numbers, $ amounts, AI/finance power words) as BIG BOLD (88px)
+    pop-ups synchronized to the voiceover, spaced cleanly so the video stays uncluttered and punchy.
+    """
     if not words:
         return None
     sub_dir = os.path.join(work_dir, "subs")
@@ -224,55 +248,65 @@ def _create_wealth_word_subtitles(words: list[dict], total_duration: float, work
     ):
         if os.path.exists(fp):
             try:
-                font = ImageFont.truetype(fp, 54)
+                font = ImageFont.truetype(fp, 86)
                 break
             except Exception:
                 pass
     if font is None:
         font = ImageFont.load_default()
 
-    # Group into chunks of 3 words
-    chunks = [words[i:i + 3] for i in range(0, len(words), 3)]
+    # Select only punchy keywords spaced at least 1.3s apart
+    selected = []
+    last_end = -2.0
+    for w_item in words:
+        raw = str(w_item.get("word", "")).strip()
+        clean = raw.strip(".,!?;:\"'()[]")
+        low = clean.lower()
+        start_t = float(w_item["start"])
+        if not clean or low in _STOP_WORDS or start_t < last_end + 0.5:
+            continue
+        has_num = any(ch.isdigit() or ch in "$%" for ch in clean)
+        is_power = low in _POWER_WORDS
+        if has_num or is_power or len(clean) >= 7:
+            hold_end = min(total_duration - 2.6, max(float(w_item["end"]) + 0.45, start_t + 0.85))
+            if hold_end > start_t + 0.25:
+                selected.append((clean.upper(), start_t, hold_end, has_num or is_power))
+                last_end = hold_end
+
+    if not selected:
+        return None
+
     playlist_path = os.path.join(sub_dir, "subs.txt")
     entries = []
     cur_t = 0.0
-
     blank_png = os.path.join(sub_dir, "blank.png")
     Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0)).save(blank_png, "PNG")
 
-    frame_idx = 0
-    for ch in chunks:
-        for active_i, w_item in enumerate(ch):
-            start_t = max(cur_t, float(w_item["start"]))
-            end_t = max(start_t + 0.08, float(w_item["end"]))
-            if start_t - cur_t > 0.04:
-                entries.append((blank_png, start_t - cur_t))
+    # Safe-zone pop-up positions (keeps center-lower clean and feels dynamic)
+    y_slots = [1080, 1210, 1130]
 
-            img = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
-            draw = ImageDraw.Draw(img)
-            line_words = [x["word"] for x in ch]
-            widths = [draw.textbbox((0, 0), lw, font=font)[2] - draw.textbbox((0, 0), lw, font=font)[0] for lw in line_words]
-            space_w = 14
-            total_w = sum(widths) + space_w * max(0, len(line_words) - 1)
-            box_w = min(VIDEO_WIDTH - 96, total_w + 76)
-            bx0 = (VIDEO_WIDTH - box_w) // 2
-            by0 = 1140
-            box_h = 112
-            draw.rounded_rectangle([(bx0, by0), (bx0 + box_w, by0 + box_h)], radius=28, fill=(10, 15, 30, 200), outline=(16, 185, 129, 180), width=2)
+    for idx, (word_txt, start_t, end_t, is_emerald) in enumerate(selected):
+        if start_t - cur_t > 0.04:
+            entries.append((blank_png, start_t - cur_t))
 
-            ref_bb = draw.textbbox((0, 0), "Ag", font=font)
-            text_y = by0 + (box_h - (ref_bb[3] + ref_bb[1])) // 2
-            x = (VIDEO_WIDTH - total_w) // 2
-            for idx_w, lw in enumerate(line_words):
-                color = (16, 185, 129, 255) if idx_w == active_i else (255, 255, 255, 255)
-                draw.text((x, text_y), lw, font=font, fill=color)
-                x += widths[idx_w] + space_w
+        img = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        bb = draw.textbbox((0, 0), word_txt, font=font)
+        tw, th = bb[2] - bb[0], bb[3] - bb[1]
+        box_w = min(VIDEO_WIDTH - 96, tw + 96)
+        box_h = th + 54
+        bx0 = (VIDEO_WIDTH - box_w) // 2
+        by0 = y_slots[idx % len(y_slots)]
+        accent = (16, 185, 129, 255) if is_emerald else (245, 158, 11, 255)
+        draw.rounded_rectangle([(bx0, by0), (bx0 + box_w, by0 + box_h)], radius=32, fill=(10, 15, 30, 215), outline=accent, width=4)
+        tx = (VIDEO_WIDTH - tw) // 2
+        ty = by0 + (box_h - (bb[3] + bb[1])) // 2
+        draw.text((tx, ty), word_txt, font=font, fill=accent)
 
-            f_png = os.path.join(sub_dir, f"sub_{frame_idx:04d}.png")
-            img.save(f_png, "PNG")
-            entries.append((f_png, end_t - start_t))
-            cur_t = end_t
-            frame_idx += 1
+        f_png = os.path.join(sub_dir, f"kw_{idx:03d}.png")
+        img.save(f_png, "PNG")
+        entries.append((f_png, end_t - start_t))
+        cur_t = end_t
 
     if total_duration > cur_t:
         entries.append((blank_png, total_duration - cur_t))
