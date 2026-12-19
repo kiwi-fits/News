@@ -437,9 +437,8 @@ def _build_wealth_overlay_png(badge: str, headline: str, out_png: str) -> str:
                     pass
         return ImageFont.load_default()
 
-    # Subtle dark top/bottom gradient bands with generous padding
+    # Subtle dark top band for header/headline readability (keep bottom full-bleed video)
     draw.rectangle([(0, 0), (VIDEO_WIDTH, 375)], fill=(10, 15, 30, 155))
-    draw.rectangle([(0, VIDEO_HEIGHT - 410), (VIDEO_WIDTH, VIDEO_HEIGHT)], fill=(10, 15, 30, 165))
 
     # Top Obsidian pill with Metallic Gold border (solid opaque)
     pill_y0, pill_y1 = 84, 168
