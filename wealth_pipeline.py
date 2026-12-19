@@ -239,7 +239,8 @@ def _create_wealth_word_subtitles(words: list[dict], total_duration: float, work
     sub_dir = os.path.join(work_dir, "subs")
     os.makedirs(sub_dir, exist_ok=True)
 
-    font = None
+    font_sm = None
+    font_lg = None
     for fp in (
         "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -248,14 +249,15 @@ def _create_wealth_word_subtitles(words: list[dict], total_duration: float, work
     ):
         if os.path.exists(fp):
             try:
-                font = ImageFont.truetype(fp, 86)
+                font_sm = ImageFont.truetype(fp, 74)
+                font_lg = ImageFont.truetype(fp, 94)
                 break
             except Exception:
                 pass
-    if font is None:
-        font = ImageFont.load_default()
+    if font_lg is None:
+        font_sm = font_lg = ImageFont.load_default()
 
-    # Select only punchy keywords spaced at least 1.3s apart
+    # Select only punchy keywords; numbers/currency ALWAYS pop up
     selected = []
     last_end = -2.0
     for w_item in words:
@@ -265,16 +267,13 @@ def _create_wealth_word_subtitles(words: list[dict], total_duration: float, work
         start_t = float(w_item["start"])
         has_num = any(ch.isdigit() or ch in "$%" for ch in clean)
         is_power = low in _POWER_WORDS
-        # Numbers & currency figures ALWAYS pop up (never skipped by cooldown)
         if not clean or low in _STOP_WORDS:
             continue
         if not has_num and start_t < last_end + 0.5:
             continue
-        if has_num and start_t < last_end:
-            # Trim previous word slightly so the number pops immediately
-            if selected:
-                prev = selected[-1]
-                selected[-1] = (prev[0], prev[1], max(prev[1] + 0.25, start_t - 0.05), prev[3])
+        if has_num and start_t < last_end and selected:
+            prev = selected[-1]
+            selected[-1] = (prev[0], prev[1], max(prev[1] + 0.25, start_t - 0.05), prev[3])
         if has_num or is_power or len(clean) >= 7:
             hold_end = min(total_duration - 2.6, max(float(w_item["end"]) + 0.45, start_t + 0.85))
             if hold_end > start_t + 0.25:
@@ -290,30 +289,59 @@ def _create_wealth_word_subtitles(words: list[dict], total_duration: float, work
     blank_png = os.path.join(sub_dir, "blank.png")
     Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0)).save(blank_png, "PNG")
 
-    # Safe-zone pop-up positions (keeps center-lower clean and feels dynamic)
-    y_slots = [1080, 1210, 1130]
+    # Randomized safe-zone anchor regions (x_align, y_pos) avoiding top header (<420) & bottom CTA (>1520)
+    spots = [
+        ("left", 500),
+        ("right", 620),
+        ("center", 1060),
+        ("left", 1180),
+        ("right", 1280),
+        ("center", 560),
+        ("left", 1040),
+        ("right", 1140),
+    ]
+    random.shuffle(spots)
+
+    def _render_floating_word(txt, fnt, color, x_align, y_pos, path):
+        img = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        bb = draw.textbbox((0, 0), txt, font=fnt)
+        tw = bb[2] - bb[0]
+        margin = 76
+        if x_align == "left":
+            tx = margin
+        elif x_align == "right":
+            tx = max(margin, VIDEO_WIDTH - tw - margin)
+        else:
+            tx = (VIDEO_WIDTH - tw) // 2
+        # Soft layered drop shadow + crisp dark outline (no background box)
+        for ox, oy, alpha in ((6, 8, 160), (4, 5, 200), (0, 0, 255)):
+            if ox == 0 and oy == 0:
+                draw.text((tx, y_pos), txt, font=fnt, fill=color, stroke_width=4, stroke_fill=(8, 12, 22, 235))
+            else:
+                draw.text((tx + ox, y_pos + oy), txt, font=fnt, fill=(0, 0, 0, alpha))
+        img.save(path, "PNG")
 
     for idx, (word_txt, start_t, end_t, is_emerald) in enumerate(selected):
         if start_t - cur_t > 0.04:
             entries.append((blank_png, start_t - cur_t))
 
-        img = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(img)
-        bb = draw.textbbox((0, 0), word_txt, font=font)
-        tw, th = bb[2] - bb[0], bb[3] - bb[1]
-        box_w = min(VIDEO_WIDTH - 96, tw + 96)
-        box_h = th + 54
-        bx0 = (VIDEO_WIDTH - box_w) // 2
-        by0 = y_slots[idx % len(y_slots)]
+        x_align, y_pos = spots[idx % len(spots)]
         accent = (16, 185, 129, 255) if is_emerald else (245, 158, 11, 255)
-        draw.rounded_rectangle([(bx0, by0), (bx0 + box_w, by0 + box_h)], radius=32, fill=(10, 15, 30, 215), outline=accent, width=4)
-        tx = (VIDEO_WIDTH - tw) // 2
-        ty = by0 + (box_h - (bb[3] + bb[1])) // 2
-        draw.text((tx, ty), word_txt, font=font, fill=accent)
+        dur = end_t - start_t
 
-        f_png = os.path.join(sub_dir, f"kw_{idx:03d}.png")
-        img.save(f_png, "PNG")
-        entries.append((f_png, end_t - start_t))
+        # 2-step pop-in animation: 74px (0.08s) -> 94px (rest of duration)
+        if dur > 0.18:
+            p_pop = os.path.join(sub_dir, f"kw_{idx:03d}_a.png")
+            p_main = os.path.join(sub_dir, f"kw_{idx:03d}_b.png")
+            _render_floating_word(word_txt, font_sm, accent, x_align, y_pos + 10, p_pop)
+            _render_floating_word(word_txt, font_lg, accent, x_align, y_pos, p_main)
+            entries.append((p_pop, 0.08))
+            entries.append((p_main, dur - 0.08))
+        else:
+            p_main = os.path.join(sub_dir, f"kw_{idx:03d}_b.png")
+            _render_floating_word(word_txt, font_lg, accent, x_align, y_pos, p_main)
+            entries.append((p_main, dur))
         cur_t = end_t
 
     if total_duration > cur_t:
