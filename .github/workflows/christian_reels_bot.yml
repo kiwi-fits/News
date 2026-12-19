@@ -2,8 +2,8 @@ name: Jesus Hears You - Christian Devotional Reels Publisher
 
 on:
   schedule:
-    # Actions cron is not a persistent daemon; run one bounded publishing cycle each tick.
-    - cron: '0,20,40 * * * *'
+    # Actions cron is not a persistent daemon; run 8 quality reels/day (~every 2 hours).
+    - cron: '0 */2 * * *'
   workflow_dispatch:
     inputs:
       respect_heartbeat:
@@ -150,8 +150,8 @@ jobs:
           ENABLE_YOUTUBE_CHRISTIAN_PUBLISH: ${{ secrets.ENABLE_YOUTUBE_CHRISTIAN_PUBLISH }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           CHRISTIAN_USE_VIDEO_BG: "true"
-          CHRISTIAN_POST_INTERVAL_MINUTES: "20"
-          CHRISTIAN_DAILY_TARGET: "72"
+          CHRISTIAN_POST_INTERVAL_MINUTES: "120"
+          CHRISTIAN_DAILY_TARGET: "8"
           VOICE_NAME: "en-US-ChristopherNeural"
           CHRISTIAN_VOICE_NAME: "en-US-ChristopherNeural"
         run: |

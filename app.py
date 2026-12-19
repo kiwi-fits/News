@@ -29,6 +29,20 @@ app.config["TEMPLATES_AUTO_RELOAD"] = True
 app.jinja_env.auto_reload = True
 
 
+@app.before_request
+def guard_local_post_origin():
+    """Block cross-origin POST requests from external websites to protect localhost dashboard."""
+    if request.method == "POST":
+        origin = (request.headers.get("Origin") or request.headers.get("Referer") or "").strip()
+        if origin and not (
+            origin.startswith("http://127.0.0.1")
+            or origin.startswith("http://localhost")
+            or origin.startswith("https://127.0.0.1")
+            or origin.startswith("https://localhost")
+        ):
+            return jsonify({"success": False, "error": "Cross-origin POST blocked."}), 403
+
+
 @app.after_request
 def disable_html_cache(response):
     """Ensure dashboard HTML reloads fresh after template updates."""

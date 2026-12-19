@@ -1,5 +1,6 @@
 import os
 import re
+import secrets
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -38,7 +39,7 @@ def redact_url_secrets(text) -> str:
 # Web Dashboard Host & Port
 HOST = os.getenv("HOST", "127.0.0.1")  # Binds to localhost by default for security; use 0.0.0.0 in .env if LAN access needed
 PORT = int(os.getenv("PORT", "5001"))
-SECRET_KEY = os.getenv("SECRET_KEY", "tamil-ai-reel-maker-secret-key-2026")
+SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 
 # Free AI Voice Settings (Microsoft Edge Neural Voice)
 VOICE_NAME = os.getenv("VOICE_NAME", "ta-SG-AnbuNeural")
@@ -110,7 +111,7 @@ CHRISTIAN_USE_VIDEO_BG = os.getenv("CHRISTIAN_USE_VIDEO_BG", "true").lower() in 
 
 # Daily Devotional Posting Cadence ("Jesus Hears You" - 20-minute interval, 72 reels/day target)
 CHRISTIAN_POST_INTERVAL_MINUTES = int(os.getenv("CHRISTIAN_POST_INTERVAL_MINUTES", "20"))
-CHRISTIAN_DAILY_TARGET = int(os.getenv("CHRISTIAN_DAILY_TARGET", "72"))
+CHRISTIAN_DAILY_TARGET = int(os.getenv("CHRISTIAN_DAILY_TARGET", "8"))
 
 # Video Settings (9:16 Vertical Facebook Reels)
 VIDEO_WIDTH = 1080
