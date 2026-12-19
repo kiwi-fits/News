@@ -459,6 +459,56 @@ def compose_ai_news_reel(visual_path, voice_audio_path, voice_duration, headline
         else:
             base_v_filter += f"[vzoomed][{overlay_idx}:v]overlay=0:0[vout];"
 
+    # Append clean closing 2.5s CTA pill + thin red watch-time progress bar
+    cta_png_path = os.path.join(OUTPUT_DIR, f"news_cta_{time.time_ns()}.png")
+    try:
+        cta_im = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
+        cta_d = ImageDraw.Draw(cta_im)
+        cta_font = None
+        for fp in (
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+            "/System/Library/Fonts/Helvetica.ttc",
+        ):
+            if os.path.exists(fp):
+                try:
+                    cta_font = ImageFont.truetype(fp, 38)
+                    break
+                except Exception:
+                    pass
+        if cta_font is None:
+            cta_font = ImageFont.load_default()
+        cta_d.rounded_rectangle(
+            [(84, VIDEO_HEIGHT - 340), (VIDEO_WIDTH - 84, VIDEO_HEIGHT - 220)],
+            radius=52,
+            fill=(18, 20, 32, 215),
+            outline=(235, 65, 75, 240),
+            width=4,
+        )
+        cta_label = "Comment YES / NO  •  Follow Live News"
+        bb = cta_d.textbbox((0, 0), cta_label, font=cta_font)
+        cta_d.text(((VIDEO_WIDTH - (bb[2] - bb[0])) // 2, VIDEO_HEIGHT - 280 - (bb[3] - bb[1]) // 2), cta_label, font=cta_font, fill=(255, 255, 255, 255))
+        cta_im.save(cta_png_path, "PNG")
+        files_to_clean.append(cta_png_path)
+    except Exception:
+        cta_png_path = None
+
+    if base_v_filter.endswith("[vout];"):
+        base_v_filter = base_v_filter[:-7] + "[vpreui];"
+        v_ui_cur = "[vpreui]"
+        if cta_png_path and os.path.exists(cta_png_path):
+            cta_idx = (sub_idx + 1) if sub_playlist else (bg_audio_idx + 1)
+            extra_inputs.extend(["-i", cta_png_path])
+            cta_start = max(0.0, total_duration - 2.5)
+            base_v_filter += f"{v_ui_cur}[{cta_idx}:v]overlay=0:0:enable='gte(t,{cta_start:.2f})'[vcta];"
+            v_ui_cur = "[vcta]"
+        dur_safe = max(1.0, float(total_duration))
+        base_v_filter += (
+            f"color=c=#EB2832:s=1080x12:r={fps}[vpbar];"
+            f"{v_ui_cur}[vpbar]overlay=x='-W+(W*t/{dur_safe:.2f})':y=H-12:shortest=1[vout];"
+        )
+
     # Audio with intelligent sidechain ducking
     audio_filter = (
         f"[{voice_idx}:a]volume=1.0,asplit=2[avoice1][avoice2];"

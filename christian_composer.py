@@ -360,8 +360,46 @@ def get_christmas_snow_overlay(width=VIDEO_WIDTH, height=VIDEO_HEIGHT):
     return out_path
 
 
-def _build_overlay_chain(v_cur, snow_idx, xmas_idx, bell_idx, sub_idx):
-    """Build FFmpeg filter steps for snow, Christmas frame, swinging bell, and CC subtitles."""
+def _create_christian_cta_png(out_png):
+    """Creates a clean 1080x1920 transparent PNG with a warm gold closing CTA pill."""
+    try:
+        img = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        font = None
+        for fp in (
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+            "/System/Library/Fonts/Helvetica.ttc",
+        ):
+            if os.path.exists(fp):
+                try:
+                    font = ImageFont.truetype(fp, 38)
+                    break
+                except Exception:
+                    pass
+        if font is None:
+            font = ImageFont.load_default()
+        draw.rounded_rectangle(
+            [(96, VIDEO_HEIGHT - 340), (VIDEO_WIDTH - 96, VIDEO_HEIGHT - 220)],
+            radius=52,
+            fill=(18, 20, 32, 210),
+            outline=(255, 215, 100, 235),
+            width=4,
+        )
+        cta_text = "Type AMEN  &  Follow for Daily Peace"
+        bbox = draw.textbbox((0, 0), cta_text, font=font)
+        tw = bbox[2] - bbox[0]
+        th = bbox[3] - bbox[1]
+        draw.text(((VIDEO_WIDTH - tw) // 2, VIDEO_HEIGHT - 280 - th // 2), cta_text, font=font, fill=(255, 230, 145, 255))
+        img.save(out_png, "PNG")
+        return out_png
+    except Exception:
+        return None
+
+
+def _build_overlay_chain(v_cur, snow_idx, xmas_idx, bell_idx, sub_idx, cta_idx=None, total_duration=15.0, fps=25):
+    """Build FFmpeg filter steps for snow, Christmas frame, swinging bell, CC subtitles, closing CTA & gold progress bar."""
     parts = []
     if snow_idx is not None:
         parts.append(f"[{snow_idx}:v]crop=1080:1920:0:'1920-mod(t*140,1920)'[vsnow_crop];{v_cur}[vsnow_crop]overlay=0:0:shortest=1[vsnow];")
@@ -373,9 +411,17 @@ def _build_overlay_chain(v_cur, snow_idx, xmas_idx, bell_idx, sub_idx):
         parts.append(f"[{bell_idx}:v]rotate='0.22*sin(2*PI*t/1.4)':c=none:ow=220:oh=220[vbell_rot];{v_cur}[vbell_rot]overlay=W-235:18:shortest=1[vbell];")
         v_cur = "[vbell]"
     if sub_idx is not None:
-        parts.append(f"{v_cur}[{sub_idx}:v]overlay=0:0[vout];")
-    else:
-        parts.append(f"{v_cur}null[vout];")
+        parts.append(f"{v_cur}[{sub_idx}:v]overlay=0:0[vsub];")
+        v_cur = "[vsub]"
+    if cta_idx is not None:
+        cta_start = max(0.0, total_duration - 2.5)
+        parts.append(f"{v_cur}[{cta_idx}:v]overlay=0:0:enable='gte(t,{cta_start:.2f})'[vcta];")
+        v_cur = "[vcta]"
+    dur_safe = max(1.0, float(total_duration))
+    parts.append(
+        f"color=c=#FFD255:s=1080x12:r={fps}[vpbar];"
+        f"{v_cur}[vpbar]overlay=x='-W+(W*t/{dur_safe:.2f})':y=H-12:shortest=1[vout];"
+    )
     return "".join(parts)
 
 
@@ -523,8 +569,19 @@ def compose_christian_reel(visual_path, voice_audio_path, voice_duration, headli
     if sub_playlist:
         extra_inputs.extend(["-f", "concat", "-safe", "0", "-i", sub_playlist])
         sub_idx = next_idx
+        next_idx += 1
 
-    base_v_filter = base_v_prefix + _build_overlay_chain(v_cur, snow_idx, xmas_idx, bell_idx, sub_idx)
+    cta_png = _create_christian_cta_png(os.path.join(OUTPUT_DIR, f"christian_cta_{time.time_ns()}.png"))
+    cta_idx = None
+    if cta_png and os.path.exists(cta_png):
+        extra_inputs.extend(["-i", cta_png])
+        cta_idx = next_idx
+        next_idx += 1
+
+    base_v_filter = base_v_prefix + _build_overlay_chain(
+        v_cur, snow_idx, xmas_idx, bell_idx, sub_idx,
+        cta_idx=cta_idx, total_duration=total_duration, fps=fps
+    )
 
     # Peaceful sidechain ducking: background piano softly dips when voiceover speaks
     audio_filter = (
