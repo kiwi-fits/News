@@ -147,6 +147,8 @@ def run_daily_news_long_form_cycle(auto_publish: bool = True) -> dict:
         script_parts.append(summary)
 
         vis = item.get("visual_file") or ""
+        if isinstance(vis, (list, tuple)):
+            vis = next((str(v) for v in vis if v), "")
         if vis and not os.path.isabs(vis):
             vis = os.path.join(OUTPUT_DIR, os.path.basename(vis))
         if not (vis and os.path.exists(vis)):
