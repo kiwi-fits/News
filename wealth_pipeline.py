@@ -81,15 +81,15 @@ PILLARS = {
 
 EVERGREEN_TOPICS = [
     ("money_habits", "The 3-Bucket Money Rule That Beats 50/30/20",
-     "Most people fail at budgeting because tracking every coffee is exhausting. Instead, use the 3-bucket rule. Bucket one is fixed bills, capped at fifty percent of your income. Bucket two is automatic wealth, twenty percent transferred the day you get paid. Bucket three is guilt-free spending, the remaining thirty percent. Automate bucket two first, and you will build wealth without ever stressing over a spreadsheet. Save this and follow WealthPulse AI for daily money habits."),
+     "Most people fail at budgeting because tracking every coffee is exhausting. Instead, use the 3-bucket rule. Bucket 1 is fixed bills, capped at 50% of your income. Bucket 2 is automatic wealth, 20% transferred the day you get paid. Bucket 3 is guilt-free spending, the remaining 30%. Automate bucket 2 first, and you will build wealth without ever stressing over a spreadsheet. Save this and follow WealthPulse AI for daily money habits."),
     ("ai_tools", "3 Free AI Prompts That Save 5 Hours Every Week",
-     "You do not need expensive subscriptions to work twice as fast. Try these three free AI prompts today. First, paste any long email thread and ask for a three-bullet summary with action items. Second, paste your rough notes and ask AI to turn them into a clean client proposal. Third, ask AI to quiz you on any new skill for ten minutes a day. Small daily automation compounds into hours of free time every week. Save this and follow WealthPulse AI."),
+     "You do not need expensive subscriptions to work 2x faster. Try these 3 free AI prompts today. First, paste any long email thread and ask for a 3-bullet summary with action items. Second, paste your rough notes and ask AI to turn them into a clean client proposal. Third, ask AI to quiz you on any new skill for 10 minutes a day. Small daily automation compounds into 5 hours of free time every week. Save this and follow WealthPulse AI."),
     ("investing", "What Happens If You Invest $5 a Day Starting Today",
-     "People think you need thousands of dollars to start investing. You do not. Investing just five dollars a day is one hundred fifty dollars a month. At an average historical ten percent annual return, that quiet daily habit grows to over thirty thousand dollars in ten years, and over one hundred thousand dollars in twenty years. The secret is not timing the market; it is starting early and staying consistent. Follow WealthPulse AI for daily wealth tips."),
+     "People think you need $10,000 to start investing. You do not. Investing just $5 a day is $150 a month. At an average historical 10% annual return, that quiet daily habit grows to over $30,000 in 10 years, and over $100,000 in 20 years. The secret is not timing the market; it is starting early and staying consistent. Follow WealthPulse AI for daily wealth tips."),
     ("side_hustle", "3 AI Skills Companies Are Paying For Right Now",
-     "Want a side income from your laptop this year? Focus on three practical AI skills businesses actually pay for. First, turning long podcasts or webinars into short viral clips. Second, building simple automated customer FAQ bots for local businesses. Third, writing clean product descriptions and ad copy using AI workflows. Pick one skill, build three sample projects, and pitch ten small businesses this week. Save this and follow WealthPulse AI."),
+     "Want a side income from your laptop this year? Focus on 3 practical AI skills businesses actually pay for. First, turning long podcasts into short viral clips. Second, building automated customer FAQ bots for local businesses. Third, writing product descriptions and ad copy using AI workflows. Pick 1 skill, build 3 sample projects, and pitch 10 small businesses this week. Save this and follow WealthPulse AI."),
     ("mindset", "Why High Earners Still Stay Broke",
-     "Making more money will never make you wealthy if your lifestyle rises at the exact same speed. When you get a raise or bonus, most people immediately upgrade their car, apartment, or subscriptions. Wealthy people do the opposite: they keep their living costs steady for two years and invest the entire raise. Wealth is not what you earn; it is what you keep and compound. Follow WealthPulse AI for daily mindset shifts."),
+     "Making more money will never make you wealthy if your lifestyle rises at the exact same speed. When you get a 20% raise or bonus, most people immediately upgrade their car, apartment, or subscriptions. Wealthy people do the opposite: they keep living costs steady for 2 years and invest 100% of the raise. Wealth is not what you earn; it is what you keep and compound. Follow WealthPulse AI for daily mindset shifts."),
 ]
 
 
@@ -158,7 +158,7 @@ def generate_wealth_script(pillar: str, title: str, context: str) -> dict:
                 f"Topic: {title}\nContext: {context}\nPillar: {pillar}\n\n"
                 f"Return ONLY valid JSON with these keys:\n"
                 f'- "headline": short punchy 5-8 word hook title\n'
-                f'- "script": 85-105 words of crisp, energetic spoken English (no emojis, no markdown, educational only, ends with "Save this and follow WealthPulse AI.")\n'
+                f'- "script": 85-105 words of crisp, energetic spoken English (write ALL numbers, percentages, and dollar amounts as digits like $5, 50%, $100,000, 3x; no emojis, no markdown, educational only, ends with "Save this and follow WealthPulse AI.")\n'
                 f'- "caption": 2-line engaging Facebook Reel caption with 6 relevant hashtags including #wealthpulseai #personalfinance #aitools\n'
                 f'- "seed_comment": 1-line debate/engagement question asking viewers to comment YES/NO or share their favorite tool/habit\n'
                 f'- "callout_label": short 2-3 word uppercase badge (e.g. "FREE AI TOOL", "KEY STAT", "MONEY RULE")\n'
@@ -263,10 +263,18 @@ def _create_wealth_word_subtitles(words: list[dict], total_duration: float, work
         clean = raw.strip(".,!?;:\"'()[]")
         low = clean.lower()
         start_t = float(w_item["start"])
-        if not clean or low in _STOP_WORDS or start_t < last_end + 0.5:
-            continue
         has_num = any(ch.isdigit() or ch in "$%" for ch in clean)
         is_power = low in _POWER_WORDS
+        # Numbers & currency figures ALWAYS pop up (never skipped by cooldown)
+        if not clean or low in _STOP_WORDS:
+            continue
+        if not has_num and start_t < last_end + 0.5:
+            continue
+        if has_num and start_t < last_end:
+            # Trim previous word slightly so the number pops immediately
+            if selected:
+                prev = selected[-1]
+                selected[-1] = (prev[0], prev[1], max(prev[1] + 0.25, start_t - 0.05), prev[3])
         if has_num or is_power or len(clean) >= 7:
             hold_end = min(total_duration - 2.6, max(float(w_item["end"]) + 0.45, start_t + 0.85))
             if hold_end > start_t + 0.25:
