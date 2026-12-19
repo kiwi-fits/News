@@ -193,7 +193,7 @@ def generate_wealth_script(pillar: str, title: str, context: str) -> dict:
 async def _tts_with_timings(text: str, voice: str, out_mp3: str) -> list[dict]:
     """Synthesizes Edge-TTS voiceover and captures exact word-boundary timestamps for subtitles."""
     import edge_tts
-    comm = edge_tts.Communicate(text=text, voice=voice, rate="+2%")
+    comm = edge_tts.Communicate(text=text, voice=voice, rate="+2%", boundary="WordBoundary")
     timings = []
     with open(out_mp3, "wb") as f:
         async for chunk in comm.stream():
