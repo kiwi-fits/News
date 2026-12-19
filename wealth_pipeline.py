@@ -1,0 +1,516 @@
+"""
+WealthPulse AI — Automated 9:16 Personal Finance & AI Tools Reels Pipeline.
+
+1. Fetches fresh AI Tools & Personal Finance stories from free RSS feeds (or rotates evergreen frameworks).
+2. Generates a punchy 35–45s global English script + caption via Gemini (with curated fallback).
+3. Synthesizes crisp neural voiceover (alternating en-US-AndrewNeural & en-US-AvaNeural).
+4. Fetches 2 unique copyright-free Pixabay fintech/AI video clips (deduped via pixabay_seen.json).
+5. Renders 9:16 vertical video with WealthPulse AI Obsidian/Emerald/Gold UI, progress bar & 2.5s CTA.
+6. Publishes directly to the WealthPulse AI Facebook Page as a Reel + posts a seed engagement comment.
+"""
+
+import argparse
+import asyncio
+import datetime
+import hashlib
+import json
+import os
+import random
+import shutil
+import subprocess
+import tempfile
+import time
+import feedparser
+import requests
+from PIL import Image, ImageDraw, ImageFont
+from urllib.parse import quote_plus
+
+from config import (
+    BASE_DIR,
+    OUTPUT_DIR,
+    GEMINI_API_KEY,
+    PIXABAY_API_KEY,
+    WEALTH_PAGE_NAME,
+    WEALTH_FB_PAGE_ID,
+    WEALTH_FB_ACCESS_TOKEN,
+    WEALTH_DAILY_TARGET,
+    VIDEO_WIDTH,
+    VIDEO_HEIGHT,
+    redact_url_secrets,
+)
+from ffmpeg_utils import get_video_encode_args
+from pixabay_fetcher import _load_seen_ids, _save_seen_id, _file_sha256
+
+WEALTH_SEEN_FILE = os.path.join(BASE_DIR, "wealth_seen_topics.json")
+WEALTH_HISTORY_FILE = os.path.join(BASE_DIR, "wealth_history.json")
+
+WEALTH_RSS_FEEDS = [
+    ("ai_tools", "https://techcrunch.com/category/artificial-intelligence/feed/"),
+    ("ai_tools", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"),
+    ("money_habits", "https://www.cnbc.com/id/21324812/device/rss/rss.html"),
+    ("investing", "https://finance.yahoo.com/news/rssindex"),
+]
+
+PILLARS = {
+    "ai_tools": {
+        "badge": "AI TOOL OF THE DAY",
+        "queries": ["artificial intelligence", "laptop coding", "futuristic tech", "modern desk"],
+        "voice": "en-US-AndrewNeural",
+    },
+    "money_habits": {
+        "badge": "SMART MONEY HABITS",
+        "queries": ["finance money", "business laptop", "city skyline", "coffee desk"],
+        "voice": "en-US-AvaNeural",
+    },
+    "investing": {
+        "badge": "INVESTING & WEALTH",
+        "queries": ["stock market", "business chart", "modern skyscraper", "gold coins"],
+        "voice": "en-US-AndrewNeural",
+    },
+    "side_hustle": {
+        "badge": "AI SIDE HUSTLE",
+        "queries": ["remote work", "freelancer laptop", "creative studio", "startup office"],
+        "voice": "en-US-AvaNeural",
+    },
+    "mindset": {
+        "badge": "WEALTH MINDSET",
+        "queries": ["luxury city night", "chess strategy", "sunrise mountain", "modern architecture"],
+        "voice": "en-US-AndrewNeural",
+    },
+}
+
+EVERGREEN_TOPICS = [
+    ("money_habits", "The 3-Bucket Money Rule That Beats 50/30/20",
+     "Most people fail at budgeting because tracking every coffee is exhausting. Instead, use the 3-bucket rule. Bucket one is fixed bills, capped at fifty percent of your income. Bucket two is automatic wealth, twenty percent transferred the day you get paid. Bucket three is guilt-free spending, the remaining thirty percent. Automate bucket two first, and you will build wealth without ever stressing over a spreadsheet. Save this and follow WealthPulse AI for daily money habits."),
+    ("ai_tools", "3 Free AI Prompts That Save 5 Hours Every Week",
+     "You do not need expensive subscriptions to work twice as fast. Try these three free AI prompts today. First, paste any long email thread and ask for a three-bullet summary with action items. Second, paste your rough notes and ask AI to turn them into a clean client proposal. Third, ask AI to quiz you on any new skill for ten minutes a day. Small daily automation compounds into hours of free time every week. Save this and follow WealthPulse AI."),
+    ("investing", "What Happens If You Invest $5 a Day Starting Today",
+     "People think you need thousands of dollars to start investing. You do not. Investing just five dollars a day is one hundred fifty dollars a month. At an average historical ten percent annual return, that quiet daily habit grows to over thirty thousand dollars in ten years, and over one hundred thousand dollars in twenty years. The secret is not timing the market; it is starting early and staying consistent. Follow WealthPulse AI for daily wealth tips."),
+    ("side_hustle", "3 AI Skills Companies Are Paying For Right Now",
+     "Want a side income from your laptop this year? Focus on three practical AI skills businesses actually pay for. First, turning long podcasts or webinars into short viral clips. Second, building simple automated customer FAQ bots for local businesses. Third, writing clean product descriptions and ad copy using AI workflows. Pick one skill, build three sample projects, and pitch ten small businesses this week. Save this and follow WealthPulse AI."),
+    ("mindset", "Why High Earners Still Stay Broke",
+     "Making more money will never make you wealthy if your lifestyle rises at the exact same speed. When you get a raise or bonus, most people immediately upgrade their car, apartment, or subscriptions. Wealthy people do the opposite: they keep their living costs steady for two years and invest the entire raise. Wealth is not what you earn; it is what you keep and compound. Follow WealthPulse AI for daily mindset shifts."),
+]
+
+
+def _load_json(path, default):
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return default
+
+
+def _save_json(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def get_today_wealth_post_count() -> int:
+    today = datetime.date.today().strftime("%Y-%m-%d")
+    hist = _load_json(WEALTH_HISTORY_FILE, [])
+    return sum(1 for h in hist if str(h.get("timestamp", "")).startswith(today) and h.get("fb_video_id"))
+
+
+def fetch_fresh_topic(pillar_override: str | None = None) -> tuple[str, str, str]:
+    """Returns (pillar, title, context_snippet) from live RSS feeds or evergreen library."""
+    seen = set(_load_json(WEALTH_SEEN_FILE, []))
+
+    # 1. Try live RSS feeds first
+    feeds = list(WEALTH_RSS_FEEDS)
+    random.shuffle(feeds)
+    for pillar, url in feeds:
+        if pillar_override and pillar_override != "auto" and pillar != pillar_override:
+            continue
+        try:
+            parsed = feedparser.parse(url)
+            for entry in parsed.entries[:8]:
+                title = (entry.get("title") or "").strip()
+                if not title or len(title) < 15:
+                    continue
+                tid = hashlib.sha256(title.lower().encode()).hexdigest()[:12]
+                if tid in seen:
+                    continue
+                summary = (entry.get("summary") or "")[:300]
+                return pillar, title, summary
+        except Exception:
+            continue
+
+    # 2. Fallback to evergreen library
+    pool = [t for t in EVERGREEN_TOPICS if not pillar_override or pillar_override == "auto" or t[0] == pillar_override]
+    if not pool:
+        pool = EVERGREEN_TOPICS
+    unseen_ev = [t for t in pool if hashlib.sha256(t[1].lower().encode()).hexdigest()[:12] not in seen]
+    chosen = random.choice(unseen_ev or pool)
+    return chosen[0], chosen[1], chosen[2]
+
+
+def generate_wealth_script(pillar: str, title: str, context: str) -> dict:
+    """Generates a punchy 35–45s script, caption, and debate seed comment using Gemini (with fallback)."""
+    if GEMINI_API_KEY:
+        try:
+            import google.genai as genai
+            client = genai.Client(api_key=GEMINI_API_KEY)
+            prompt = (
+                f"You are the writer for 'WealthPulse AI', a global Personal Finance & AI Tools short-video channel.\n"
+                f"Topic: {title}\nContext: {context}\nPillar: {pillar}\n\n"
+                f"Return ONLY valid JSON with these keys:\n"
+                f'- "headline": short punchy 5-8 word hook title\n'
+                f'- "script": 85-105 words of crisp, energetic spoken English (no emojis, no markdown, educational only, ends with "Save this and follow WealthPulse AI.")\n'
+                f'- "caption": 2-line engaging Facebook Reel caption with 6 relevant hashtags including #wealthpulseai #personalfinance #aitools\n'
+                f'- "seed_comment": 1-line debate/engagement question asking viewers to comment YES/NO or share their favorite tool/habit'
+            )
+            resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+            raw = (resp.text or "").strip()
+            if "```" in raw:
+                raw = raw.split("```")[1]
+                if raw.startswith("json"):
+                    raw = raw[4:]
+            data = json.loads(raw.strip())
+            if data.get("script") and len(data["script"].split()) >= 40:
+                return data
+        except Exception as e:
+            print(f"Notice: Gemini wealth script fallback triggered: {e}")
+
+    # Clean fallback
+    fallback_script = context if len(context.split()) >= 50 else EVERGREEN_TOPICS[0][2]
+    return {
+        "headline": title[:65],
+        "script": fallback_script,
+        "caption": f"💡 {title}\n\nSave this & follow @WealthPulseAI for daily money & AI tips! (Educational only)\n\n#wealthpulseai #personalfinance #aitools #wealthbuilding #moneyhabits #smartmoney",
+        "seed_comment": "💬 Do you already use this habit or AI tool? Comment YES or NO below! 👇",
+    }
+
+
+async def _tts_with_audio(text: str, voice: str, out_mp3: str):
+    import edge_tts
+    comm = edge_tts.Communicate(text=text, voice=voice, rate="+2%")
+    await comm.save(out_mp3)
+
+
+def _ffprobe_duration(path: str) -> float:
+    ffprobe = shutil.which("ffprobe") or "ffprobe"
+    try:
+        r = subprocess.run(
+            [ffprobe, "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=noprint_wrappers=1:nokey=1", path],
+            capture_output=True, text=True, timeout=15
+        )
+        return float(r.stdout.strip())
+    except Exception:
+        return 0.0
+
+
+def fetch_fintech_videos(pillar: str, count: int = 2) -> list[str]:
+    """Fetches 2 unique copyright-free Pixabay HD clips matching the fintech/AI pillar."""
+    api_key = PIXABAY_API_KEY.strip() if PIXABAY_API_KEY else os.getenv("PIXABAY_API_KEY", "").strip()
+    if not api_key:
+        return []
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    seen = set(_load_seen_ids())
+    queries = list(PILLARS.get(pillar, PILLARS["ai_tools"])["queries"])
+    random.shuffle(queries)
+    clips = []
+
+    for q in queries:
+        if len(clips) >= count:
+            break
+        try:
+            url = f"https://pixabay.com/api/videos/?key={api_key}&q={quote_plus(q)}&order=popular&safesearch=true&per_page=25"
+            resp = requests.get(url, timeout=12)
+            if resp.status_code != 200:
+                continue
+            hits = [h for h in resp.json().get("hits", []) if h.get("duration", 0) >= 5 and f"wv_{h.get('id')}" not in seen]
+            random.shuffle(hits)
+            for h in hits[:4]:
+                vids = h.get("videos", {})
+                tv = vids.get("medium") or vids.get("large") or vids.get("small")
+                if not tv or not tv.get("url"):
+                    continue
+                vid_id = h["id"]
+                out_p = os.path.join(OUTPUT_DIR, f"wealth_clip_{vid_id}_{int(time.time())}.mp4")
+                vr = requests.get(tv["url"], stream=True, timeout=25)
+                if vr.status_code == 200:
+                    with open(out_p, "wb") as f:
+                        for ch in vr.iter_content(1024 * 512):
+                            if ch:
+                                f.write(ch)
+                    if os.path.getsize(out_p) > 20000:
+                        chash = _file_sha256(out_p)
+                        if chash not in seen:
+                            _save_seen_id(f"wv_{vid_id}")
+                            _save_seen_id(chash)
+                            seen.add(f"wv_{vid_id}")
+                            seen.add(chash)
+                            clips.append(out_p)
+                            break
+                        os.remove(out_p)
+        except Exception as e:
+            print(f"Notice: Pixabay fintech fetch notice: {redact_url_secrets(e)}")
+    return clips
+
+
+def _build_wealth_overlay_png(badge: str, headline: str, out_png: str) -> str:
+    """Renders the WealthPulse AI Obsidian/Emerald/Gold 9:16 top header & hook card."""
+    img = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    def _font(sz):
+        for fp in (
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+            "/System/Library/Fonts/Helvetica.ttc",
+        ):
+            if os.path.exists(fp):
+                try:
+                    return ImageFont.truetype(fp, sz)
+                except Exception:
+                    pass
+        return ImageFont.load_default()
+
+    # Subtle dark top/bottom gradient bands for readability
+    draw.rectangle([(0, 0), (VIDEO_WIDTH, 320)], fill=(10, 15, 30, 145))
+    draw.rectangle([(0, VIDEO_HEIGHT - 420), (VIDEO_WIDTH, VIDEO_HEIGHT)], fill=(10, 15, 30, 165))
+
+    # Top Obsidian pill with Metallic Gold border
+    draw.rounded_rectangle([(60, 90), (VIDEO_WIDTH - 60, 185)], radius=40, fill=(10, 15, 30, 215), outline=(245, 158, 11, 235), width=4)
+    f_badge = _font(32)
+    b_txt = f"WEALTHPULSE AI  •  {badge}"
+    bb = draw.textbbox((0, 0), b_txt, font=f_badge)
+    draw.text(((VIDEO_WIDTH - (bb[2] - bb[0])) // 2, 137 - (bb[3] - bb[1]) // 2), b_txt, font=f_badge, fill=(245, 158, 11, 255))
+
+    # Headline hook card (wrapped to 2 lines)
+    f_head = _font(46)
+    words = headline.split()
+    lines, cur = [], ""
+    for w in words:
+        test = (cur + " " + w).strip()
+        if len(test) <= 28:
+            cur = test
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    y = 215
+    for ln in lines[:2]:
+        lb = draw.textbbox((0, 0), ln, font=f_head)
+        draw.text(((VIDEO_WIDTH - (lb[2] - lb[0])) // 2, y), ln, font=f_head, fill=(255, 255, 255, 255))
+        y += 58
+
+    img.save(out_png, "PNG")
+    return out_png
+
+
+def _build_wealth_cta_png(out_png: str) -> str:
+    img = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    font = None
+    for fp in (
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        "/System/Library/Fonts/Helvetica.ttc",
+    ):
+        if os.path.exists(fp):
+            try:
+                font = ImageFont.truetype(fp, 38)
+                break
+            except Exception:
+                pass
+    if font is None:
+        font = ImageFont.load_default()
+    draw.rounded_rectangle([(80, VIDEO_HEIGHT - 340), (VIDEO_WIDTH - 80, VIDEO_HEIGHT - 220)], radius=52, fill=(10, 15, 30, 225), outline=(16, 185, 129, 245), width=4)
+    txt = "Save this  &  Follow @WealthPulseAI"
+    bb = draw.textbbox((0, 0), txt, font=font)
+    draw.text(((VIDEO_WIDTH - (bb[2] - bb[0])) // 2, VIDEO_HEIGHT - 280 - (bb[3] - bb[1]) // 2), txt, font=font, fill=(255, 255, 255, 255))
+    img.save(out_png, "PNG")
+    return out_png
+
+
+def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge: str, headline: str, out_video: str) -> str:
+    ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
+    fps = 25
+    total_dur = max(8.0, duration + 0.35)
+    work_dir = os.path.dirname(out_video)
+    header_png = _build_wealth_overlay_png(badge, headline, os.path.join(work_dir, "wealth_header.png"))
+    cta_png = _build_wealth_cta_png(os.path.join(work_dir, "wealth_cta.png"))
+
+    input_args = []
+    filter_parts = []
+    if clips:
+        n = len(clips)
+        seg = total_dur / n
+        concat_in = ""
+        for i, c in enumerate(clips):
+            input_args.extend(["-stream_loop", "-1", "-t", f"{seg:.2f}", "-i", c])
+            fade = ",fade=t=in:st=0:d=0.4" if i > 0 else ""
+            filter_parts.append(
+                f"[{i}:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+                f"fps={fps},setsar=1,eq=contrast=1.06:saturation=1.08{fade}[v{i}];"
+            )
+            concat_in += f"[v{i}]"
+        filter_parts.append(f"{concat_in}concat=n={n}:v=1:a=0[vbg];")
+        base_idx = n
+    else:
+        input_args = ["-f", "lavfi", "-t", f"{total_dur:.2f}", "-i", f"color=c=#0A0F1E:s=1080x1920:r={fps}"]
+        filter_parts.append("[0:v]setsar=1[vbg];")
+        base_idx = 1
+
+    header_idx = base_idx
+    cta_idx = base_idx + 1
+    voice_idx = base_idx + 2
+    extra = ["-i", header_png, "-i", cta_png, "-i", audio_path]
+
+    cta_start = max(0.0, total_dur - 2.5)
+    v_filter = (
+        "".join(filter_parts)
+        + f"[vbg][{header_idx}:v]overlay=0:0[vhdr];"
+        + f"[vhdr][{cta_idx}:v]overlay=0:0:enable='gte(t,{cta_start:.2f})'[vcta];"
+        + f"color=c=#10B981:s=1080x12:r={fps}[vpbar];"
+        + f"[vcta][vpbar]overlay=x='-W+(W*t/{total_dur:.2f})':y=H-12:shortest=1[vout]"
+    )
+
+    cmd = [
+        ffmpeg, "-y", "-threads", "0", *input_args, *extra,
+        "-filter_complex", v_filter,
+        "-map", "[vout]", "-map", f"{voice_idx}:a",
+        *get_video_encode_args(), "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "192k",
+        "-t", f"{total_dur:.2f}", "-movflags", "+faststart", out_video
+    ]
+    subprocess.run(cmd, check=True, timeout=240, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return out_video
+
+
+def publish_wealth_reel_to_facebook(video_path: str, caption: str, seed_comment: str = "") -> dict:
+    if not WEALTH_FB_PAGE_ID or not WEALTH_FB_ACCESS_TOKEN:
+        return {"success": False, "error": "Missing WEALTH_FB_PAGE_ID or WEALTH_FB_ACCESS_TOKEN"}
+    base = f"https://graph.facebook.com/v21.0/{WEALTH_FB_PAGE_ID}/video_reels"
+    try:
+        # 1. Start upload session
+        r1 = requests.post(base, data={"upload_phase": "start", "access_token": WEALTH_FB_ACCESS_TOKEN}, timeout=20).json()
+        vid_id = r1.get("video_id")
+        upload_url = r1.get("upload_url")
+        if not vid_id or not upload_url:
+            return {"success": False, "error": redact_url_secrets(str(r1))}
+
+        # 2. Upload binary video
+        fsize = os.path.getsize(video_path)
+        with open(video_path, "rb") as vf:
+            r2 = requests.post(
+                upload_url,
+                headers={"Authorization": f"OAuth {WEALTH_FB_ACCESS_TOKEN}", "offset": "0", "file_size": str(fsize)},
+                data=vf,
+                timeout=120,
+            )
+        if r2.status_code not in (200, 201):
+            return {"success": False, "error": f"Upload failed ({r2.status_code})"}
+
+        # 3. Finish & Publish
+        r3 = requests.post(
+            base,
+            data={
+                "upload_phase": "finish",
+                "video_id": vid_id,
+                "video_state": "PUBLISHED",
+                "description": caption[:2200],
+                "access_token": WEALTH_FB_ACCESS_TOKEN,
+            },
+            timeout=30,
+        ).json()
+        if not r3.get("success"):
+            return {"success": False, "error": redact_url_secrets(str(r3))}
+
+        # 4. Post seed engagement comment
+        if seed_comment:
+            try:
+                requests.post(
+                    f"https://graph.facebook.com/v21.0/{vid_id}/comments",
+                    data={"message": seed_comment, "access_token": WEALTH_FB_ACCESS_TOKEN},
+                    timeout=15,
+                )
+            except Exception:
+                pass
+        return {"success": True, "video_id": vid_id, "url": f"https://www.facebook.com/reel/{vid_id}/"}
+    except Exception as e:
+        return {"success": False, "error": redact_url_secrets(e)}
+
+
+def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = False) -> dict:
+    if not force and not dry_run:
+        cnt = get_today_wealth_post_count()
+        if cnt >= WEALTH_DAILY_TARGET:
+            print(f"💰 WealthPulse AI daily target reached ({cnt}/{WEALTH_DAILY_TARGET}). Skipping.")
+            return {"success": True, "skipped": True}
+
+    chosen_pillar, raw_title, ctx = fetch_fresh_topic(pillar)
+    pinfo = PILLARS.get(chosen_pillar, PILLARS["ai_tools"])
+    story = generate_wealth_script(chosen_pillar, raw_title, ctx)
+    headline = story["headline"]
+    script = story["script"]
+    caption = story["caption"]
+    seed_comment = story.get("seed_comment", "")
+
+    print(f"\n💰 ========================================================")
+    print(f"💰 WealthPulse AI Pipeline: {pinfo['badge']} | {headline}")
+    print(f"💰 ========================================================\n")
+
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="wealth_reel_") as work_dir:
+        audio_mp3 = os.path.join(work_dir, "voice.mp3")
+        asyncio.run(_tts_with_audio(script, pinfo["voice"], audio_mp3))
+        dur = _ffprobe_duration(audio_mp3)
+        clips = fetch_fintech_videos(chosen_pillar, count=2)
+        out_video = os.path.join(work_dir, f"wealth_reel_{int(time.time())}.mp4")
+        render_wealth_reel(clips, audio_mp3, dur, pinfo["badge"], headline, out_video)
+
+        # Clean downloaded temp clips
+        for c in clips:
+            if os.path.exists(c):
+                try:
+                    os.remove(c)
+                except Exception:
+                    pass
+
+        if dry_run:
+            saved = os.path.join(OUTPUT_DIR, os.path.basename(out_video))
+            shutil.copyfile(out_video, saved)
+            print(f"🧪 Dry-run complete! Saved: {saved}")
+            return {"success": True, "dry_run": True, "video_path": saved}
+
+        fb = publish_wealth_reel_to_facebook(out_video, caption, seed_comment)
+        if fb.get("success"):
+            print(f"🎉 Published WealthPulse AI Reel to Facebook: {fb.get('url')}")
+            seen = _load_json(WEALTH_SEEN_FILE, [])
+            tid = hashlib.sha256(raw_title.lower().encode()).hexdigest()[:12]
+            if tid not in seen:
+                seen.append(tid)
+                _save_json(WEALTH_SEEN_FILE, seen[-500:])
+            hist = _load_json(WEALTH_HISTORY_FILE, [])
+            hist.insert(0, {
+                "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "pillar": chosen_pillar,
+                "headline": headline,
+                "fb_video_id": fb.get("video_id"),
+                "fb_reel_url": fb.get("url"),
+            })
+            _save_json(WEALTH_HISTORY_FILE, hist[:30])
+            return {"success": True, "fb": fb}
+        print(f"⚠️ WealthPulse AI Facebook publish failed: {fb.get('error')}")
+        return {"success": False, "error": fb.get("error")}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="WealthPulse AI Automated Reels Publisher")
+    parser.add_argument("--pillar", default="auto", choices=["auto", "ai_tools", "money_habits", "investing", "side_hustle", "mindset"])
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--force", action="store_true")
+    args = parser.parse_args()
+    res = run_wealth_cycle(pillar=args.pillar, dry_run=args.dry_run, force=args.force)
+    if not res.get("success"):
+        raise SystemExit(1)

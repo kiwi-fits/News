@@ -1,0 +1,102 @@
+name: WealthPulse AI - Finance & AI Tools Reels Publisher
+
+on:
+  # Triggered externally via cron-job.org (workflow_dispatch) or manually.
+  workflow_dispatch:
+    inputs:
+      pillar:
+        description: 'Content Pillar'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - ai_tools
+          - money_habits
+          - investing
+          - side_hustle
+          - mindset
+      force:
+        description: 'Force publish even if daily target (6) is reached'
+        required: false
+        default: false
+        type: boolean
+      dry_run:
+        description: 'Generate video only without publishing'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: wealth-reels-automation
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish-wealth-reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: "Asia/Kolkata"
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
+          ref: main
+          lfs: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Ensure FFmpeg & Fonts are Available
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1 || [ ! -f /usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg fonts-liberation fonts-dejavu-core ca-certificates
+          fi
+
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip --quiet
+          pip install -r requirements.txt --quiet
+
+      - name: Run WealthPulse AI Reels Pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          WEALTH_FB_PAGE_ID: ${{ secrets.WEALTH_FB_PAGE_ID }}
+          WEALTH_FB_ACCESS_TOKEN: ${{ secrets.WEALTH_FB_ACCESS_TOKEN }}
+          WEALTH_DAILY_TARGET: "6"
+          INPUT_PILLAR: ${{ github.event.inputs.pillar }}
+          INPUT_FORCE: ${{ github.event.inputs.force }}
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          PILLAR="${INPUT_PILLAR:-auto}"
+          args=(--pillar "$PILLAR")
+          if [ "$INPUT_FORCE" = "true" ]; then
+            args+=(--force)
+          fi
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          echo "💰 Running WealthPulse AI Pipeline ($PILLAR)"
+          python3 wealth_pipeline.py "${args[@]}"
+
+      - name: Save WealthPulse AI State
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add wealth_seen_topics.json wealth_history.json pixabay_seen.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "💰 Update WealthPulse AI State & Deduplication Registry [skip ci]"
+            git pull --rebase origin main || true
+            git push origin HEAD:main || true
+          fi

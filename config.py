@@ -113,6 +113,12 @@ CHRISTIAN_USE_VIDEO_BG = os.getenv("CHRISTIAN_USE_VIDEO_BG", "true").lower() in 
 CHRISTIAN_POST_INTERVAL_MINUTES = int(os.getenv("CHRISTIAN_POST_INTERVAL_MINUTES", "20"))
 CHRISTIAN_DAILY_TARGET = int(os.getenv("CHRISTIAN_DAILY_TARGET", "8"))
 
+# WealthPulse AI (Personal Finance & AI Tools) Configuration
+WEALTH_PAGE_NAME = "WealthPulse AI"
+WEALTH_FB_PAGE_ID = clean_fb_pid(os.getenv("WEALTH_FB_PAGE_ID", ""))
+WEALTH_FB_ACCESS_TOKEN = clean_fb_token(os.getenv("WEALTH_FB_ACCESS_TOKEN", ""))
+WEALTH_DAILY_TARGET = int(os.getenv("WEALTH_DAILY_TARGET", "6"))
+
 # Video Settings (9:16 Vertical Facebook Reels)
 VIDEO_WIDTH = 1080
 VIDEO_HEIGHT = 1920
