@@ -160,7 +160,10 @@ def generate_wealth_script(pillar: str, title: str, context: str) -> dict:
                 f'- "headline": short punchy 5-8 word hook title\n'
                 f'- "script": 85-105 words of crisp, energetic spoken English (no emojis, no markdown, educational only, ends with "Save this and follow WealthPulse AI.")\n'
                 f'- "caption": 2-line engaging Facebook Reel caption with 6 relevant hashtags including #wealthpulseai #personalfinance #aitools\n'
-                f'- "seed_comment": 1-line debate/engagement question asking viewers to comment YES/NO or share their favorite tool/habit'
+                f'- "seed_comment": 1-line debate/engagement question asking viewers to comment YES/NO or share their favorite tool/habit\n'
+                f'- "callout_label": short 2-3 word uppercase badge (e.g. "FREE AI TOOL", "KEY STAT", "MONEY RULE")\n'
+                f'- "callout_value": crisp 2-5 word headline stat or tool name (e.g. "$5/day -> $100,000" or "NotebookLM")\n'
+                f'- "callout_sub": short 4-8 word explanation line under the stat'
             )
             resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
             raw = (resp.text or "").strip()
@@ -181,6 +184,9 @@ def generate_wealth_script(pillar: str, title: str, context: str) -> dict:
         "script": fallback_script,
         "caption": f"💡 {title}\n\nSave this & follow @WealthPulseAI for daily money & AI tips! (Educational only)\n\n#wealthpulseai #personalfinance #aitools #wealthbuilding #moneyhabits #smartmoney",
         "seed_comment": "💬 Do you already use this habit or AI tool? Comment YES or NO below! 👇",
+        "callout_label": PILLARS.get(pillar, PILLARS["ai_tools"])["badge"],
+        "callout_value": title[:26],
+        "callout_sub": "Save this takeaway for later",
     }
 
 
@@ -426,13 +432,67 @@ def _build_wealth_cta_png(out_png: str) -> str:
     return out_png
 
 
-def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge: str, headline: str, out_video: str, word_timings: list[dict] | None = None) -> str:
+def _build_wealth_callout_png(label: str, value: str, sub_txt: str, out_png: str) -> str | None:
+    """Renders the Mid-Reel Stat / Tool Callout Card with generous dynamic badge padding."""
+    if not value:
+        return None
+    img = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    def _font(sz):
+        for fp in (
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+            "/System/Library/Fonts/Helvetica.ttc",
+        ):
+            if os.path.exists(fp):
+                try:
+                    return ImageFont.truetype(fp, sz)
+                except Exception:
+                    pass
+        return ImageFont.load_default()
+
+    f_lbl = _font(30)
+    f_val = _font(62 if len(value) <= 20 else 48)
+    f_sub = _font(30)
+
+    cx0, cy0, cx1, cy1 = 100, 685, VIDEO_WIDTH - 100, 965
+    draw.rounded_rectangle([(cx0, cy0), (cx1, cy1)], radius=36, fill=(10, 15, 30, 228), outline=(16, 185, 129, 245), width=4)
+
+    # Dynamic-width gold badge pill with generous horizontal padding
+    lbl_clean = (label or "KEY TAKEAWAY").upper()[:24]
+    lb = draw.textbbox((0, 0), lbl_clean, font=f_lbl)
+    lbl_w = lb[2] - lb[0]
+    pill_half_w = min(380, (lbl_w // 2) + 42)
+    draw.rounded_rectangle(
+        [(VIDEO_WIDTH // 2 - pill_half_w, cy0 + 28), (VIDEO_WIDTH // 2 + pill_half_w, cy0 + 82)],
+        radius=26, fill=(245, 158, 11, 45), outline=(245, 158, 11, 215), width=2
+    )
+    draw.text(((VIDEO_WIDTH - lbl_w) // 2, cy0 + 55 - (lb[3] + lb[1]) // 2), lbl_clean, font=f_lbl, fill=(245, 158, 11, 255))
+
+    val_clean = value.strip()[:30]
+    vb = draw.textbbox((0, 0), val_clean, font=f_val)
+    draw.text(((VIDEO_WIDTH - (vb[2] - vb[0])) // 2, cy0 + 150 - (vb[3] + vb[1]) // 2), val_clean, font=f_val, fill=(16, 185, 129, 255))
+
+    if sub_txt:
+        sub_clean = sub_txt.strip()[:44]
+        sb = draw.textbbox((0, 0), sub_clean, font=f_sub)
+        draw.text(((VIDEO_WIDTH - (sb[2] - sb[0])) // 2, cy0 + 226 - (sb[3] + sb[1]) // 2), sub_clean, font=f_sub, fill=(203, 213, 225, 245))
+
+    img.save(out_png, "PNG")
+    return out_png
+
+
+def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge: str, headline: str, out_video: str,
+                       word_timings: list[dict] | None = None, callout: tuple[str, str, str] | None = None) -> str:
     ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
     fps = 25
     total_dur = max(8.0, duration + 0.35)
     work_dir = os.path.dirname(out_video)
     header_png = _build_wealth_overlay_png(badge, headline, os.path.join(work_dir, "wealth_header.png"))
     cta_png = _build_wealth_cta_png(os.path.join(work_dir, "wealth_cta.png"))
+    callout_png = _build_wealth_callout_png(*callout, os.path.join(work_dir, "wealth_callout.png")) if callout else None
     sub_playlist = _create_wealth_word_subtitles(word_timings or [], total_dur, work_dir)
 
     input_args = []
@@ -468,6 +528,12 @@ def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge
         sub_idx = next_idx
         next_idx += 1
 
+    callout_idx = None
+    if callout_png and os.path.exists(callout_png):
+        extra.extend(["-i", callout_png])
+        callout_idx = next_idx
+        next_idx += 1
+
     bg_music = os.path.join(BASE_DIR, "assets", "audio", "news_bg.mp3")
     bg_idx = None
     if os.path.exists(bg_music) and os.path.getsize(bg_music) > 50000:
@@ -479,6 +545,12 @@ def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge
     v_cur = "[vbg]"
     v_filter = "".join(filter_parts) + f"{v_cur}[{header_idx}:v]overlay=0:0[vhdr];"
     v_cur = "[vhdr]"
+    if callout_idx is not None:
+        c_start = max(3.0, total_dur * 0.36)
+        c_end = min(cta_start - 0.5, c_start + 6.0)
+        if c_end > c_start + 1.0:
+            v_filter += f"{v_cur}[{callout_idx}:v]overlay=0:0:enable='between(t,{c_start:.2f},{c_end:.2f})'[vcall];"
+            v_cur = "[vcall]"
     if sub_idx is not None:
         v_filter += f"{v_cur}[{sub_idx}:v]overlay=0:0[vsub];"
         v_cur = "[vsub]"
@@ -592,7 +664,12 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
         dur = _ffprobe_duration(audio_mp3)
         clips = fetch_fintech_videos(chosen_pillar, count=2)
         out_video = os.path.join(work_dir, f"wealth_reel_{int(time.time())}.mp4")
-        render_wealth_reel(clips, audio_mp3, dur, pinfo["badge"], headline, out_video, word_timings=word_timings)
+        callout = (
+            story.get("callout_label", pinfo["badge"]),
+            story.get("callout_value", ""),
+            story.get("callout_sub", ""),
+        )
+        render_wealth_reel(clips, audio_mp3, dur, pinfo["badge"], headline, out_video, word_timings=word_timings, callout=callout)
 
         # Clean downloaded temp clips
         for c in clips:
