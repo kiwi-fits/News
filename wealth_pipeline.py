@@ -441,9 +441,9 @@ def _build_wealth_overlay_png(badge: str, headline: str, out_png: str) -> str:
     draw.rectangle([(0, 0), (VIDEO_WIDTH, 375)], fill=(10, 15, 30, 155))
     draw.rectangle([(0, VIDEO_HEIGHT - 410), (VIDEO_WIDTH, VIDEO_HEIGHT)], fill=(10, 15, 30, 165))
 
-    # Top Obsidian pill with Metallic Gold border (exact vertical centering)
+    # Top Obsidian pill with Metallic Gold border (solid opaque)
     pill_y0, pill_y1 = 84, 168
-    draw.rounded_rectangle([(64, pill_y0), (VIDEO_WIDTH - 64, pill_y1)], radius=42, fill=(10, 15, 30, 220), outline=(245, 158, 11, 235), width=3)
+    draw.rounded_rectangle([(64, pill_y0), (VIDEO_WIDTH - 64, pill_y1)], radius=42, fill=(10, 15, 30, 255), outline=(245, 158, 11, 255), width=3)
     f_badge = _font(30)
     b_txt = f"WEALTHPULSE AI • {badge}"
     bb = draw.textbbox((0, 0), b_txt, font=f_badge)
@@ -493,7 +493,7 @@ def _build_wealth_cta_png(out_png: str) -> str:
     if font is None:
         font = ImageFont.load_default()
     cta_y0, cta_y1 = VIDEO_HEIGHT - 332, VIDEO_HEIGHT - 224
-    draw.rounded_rectangle([(84, cta_y0), (VIDEO_WIDTH - 84, cta_y1)], radius=54, fill=(10, 15, 30, 225), outline=(16, 185, 129, 245), width=3)
+    draw.rounded_rectangle([(84, cta_y0), (VIDEO_WIDTH - 84, cta_y1)], radius=54, fill=(10, 15, 30, 255), outline=(16, 185, 129, 255), width=3)
     txt = "Save this & Follow @WealthPulseAI"
     bb = draw.textbbox((0, 0), txt, font=font)
     cta_cy = (cta_y0 + cta_y1) // 2
@@ -528,18 +528,18 @@ def _build_wealth_callout_png(label: str, value: str, sub_txt: str, out_png: str
     f_sub = _font(30)
 
     cx0, cy0, cx1, cy1 = 100, 685, VIDEO_WIDTH - 100, 965
-    draw.rounded_rectangle([(cx0, cy0), (cx1, cy1)], radius=36, fill=(10, 15, 30, 228), outline=(16, 185, 129, 245), width=4)
+    draw.rounded_rectangle([(cx0, cy0), (cx1, cy1)], radius=36, fill=(10, 15, 30, 255), outline=(16, 185, 129, 255), width=4)
 
-    # Dynamic-width gold badge pill with generous horizontal padding
+    # Dynamic-width solid gold badge pill with crisp dark navy text
     lbl_clean = (label or "KEY TAKEAWAY").upper()[:24]
     lb = draw.textbbox((0, 0), lbl_clean, font=f_lbl)
     lbl_w = lb[2] - lb[0]
     pill_half_w = min(380, (lbl_w // 2) + 42)
     draw.rounded_rectangle(
         [(VIDEO_WIDTH // 2 - pill_half_w, cy0 + 28), (VIDEO_WIDTH // 2 + pill_half_w, cy0 + 82)],
-        radius=26, fill=(245, 158, 11, 45), outline=(245, 158, 11, 215), width=2
+        radius=26, fill=(245, 158, 11, 255), outline=(245, 158, 11, 255), width=2
     )
-    draw.text(((VIDEO_WIDTH - lbl_w) // 2, cy0 + 55 - (lb[3] + lb[1]) // 2), lbl_clean, font=f_lbl, fill=(245, 158, 11, 255))
+    draw.text(((VIDEO_WIDTH - lbl_w) // 2, cy0 + 55 - (lb[3] + lb[1]) // 2), lbl_clean, font=f_lbl, fill=(10, 15, 30, 255))
 
     val_clean = value.strip()[:30]
     vb = draw.textbbox((0, 0), val_clean, font=f_val)
