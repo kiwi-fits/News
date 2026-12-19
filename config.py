@@ -118,6 +118,11 @@ WEALTH_PAGE_NAME = "WealthPulse AI"
 WEALTH_FB_PAGE_ID = clean_fb_pid(os.getenv("WEALTH_FB_PAGE_ID", ""))
 WEALTH_FB_ACCESS_TOKEN = clean_fb_token(os.getenv("WEALTH_FB_ACCESS_TOKEN", ""))
 WEALTH_DAILY_TARGET = int(os.getenv("WEALTH_DAILY_TARGET", "6"))
+ENABLE_YOUTUBE_WEALTH_PUBLISH = os.getenv("ENABLE_YOUTUBE_WEALTH_PUBLISH", "false").lower() in ("true", "1", "yes")
+WEALTH_YOUTUBE_CLIENT_ID = os.getenv("WEALTH_YOUTUBE_CLIENT_ID", "").strip()
+WEALTH_YOUTUBE_CLIENT_SECRET = os.getenv("WEALTH_YOUTUBE_CLIENT_SECRET", "").strip()
+WEALTH_YOUTUBE_REFRESH_TOKEN = os.getenv("WEALTH_YOUTUBE_REFRESH_TOKEN", "").strip()
+WEALTH_YOUTUBE_PRIVACY_STATUS = os.getenv("WEALTH_YOUTUBE_PRIVACY_STATUS", "public").strip()
 
 # Video Settings (9:16 Vertical Facebook Reels)
 VIDEO_WIDTH = 1080

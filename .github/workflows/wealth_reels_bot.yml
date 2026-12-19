@@ -73,6 +73,11 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           WEALTH_FB_PAGE_ID: ${{ secrets.WEALTH_FB_PAGE_ID }}
           WEALTH_FB_ACCESS_TOKEN: ${{ secrets.WEALTH_FB_ACCESS_TOKEN }}
+          ENABLE_YOUTUBE_WEALTH_PUBLISH: ${{ secrets.ENABLE_YOUTUBE_WEALTH_PUBLISH }}
+          WEALTH_YOUTUBE_CLIENT_ID: ${{ secrets.WEALTH_YOUTUBE_CLIENT_ID }}
+          WEALTH_YOUTUBE_CLIENT_SECRET: ${{ secrets.WEALTH_YOUTUBE_CLIENT_SECRET }}
+          WEALTH_YOUTUBE_REFRESH_TOKEN: ${{ secrets.WEALTH_YOUTUBE_REFRESH_TOKEN }}
+          WEALTH_YOUTUBE_PRIVACY_STATUS: ${{ secrets.WEALTH_YOUTUBE_PRIVACY_STATUS }}
           WEALTH_DAILY_TARGET: "6"
           INPUT_PILLAR: ${{ github.event.inputs.pillar }}
           INPUT_FORCE: ${{ github.event.inputs.force }}

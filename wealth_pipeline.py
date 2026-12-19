@@ -34,6 +34,11 @@ from config import (
     WEALTH_FB_PAGE_ID,
     WEALTH_FB_ACCESS_TOKEN,
     WEALTH_DAILY_TARGET,
+    ENABLE_YOUTUBE_WEALTH_PUBLISH,
+    WEALTH_YOUTUBE_CLIENT_ID,
+    WEALTH_YOUTUBE_CLIENT_SECRET,
+    WEALTH_YOUTUBE_REFRESH_TOKEN,
+    WEALTH_YOUTUBE_PRIVACY_STATUS,
     VIDEO_WIDTH,
     VIDEO_HEIGHT,
     redact_url_secrets,
@@ -653,6 +658,70 @@ def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge
     return out_video
 
 
+def publish_wealth_reel_to_youtube(video_path: str, headline: str, caption: str) -> dict:
+    """Uploads the 9:16 WealthPulse AI Reel to YouTube Shorts via YouTube Data API v3."""
+    if not (WEALTH_YOUTUBE_CLIENT_ID and WEALTH_YOUTUBE_CLIENT_SECRET and WEALTH_YOUTUBE_REFRESH_TOKEN):
+        return {"success": False, "error": "WealthPulse AI YouTube credentials not configured."}
+    try:
+        tok_resp = requests.post(
+            "https://oauth2.googleapis.com/token",
+            data={
+                "client_id": WEALTH_YOUTUBE_CLIENT_ID,
+                "client_secret": WEALTH_YOUTUBE_CLIENT_SECRET,
+                "refresh_token": WEALTH_YOUTUBE_REFRESH_TOKEN,
+                "grant_type": "refresh_token",
+            },
+            timeout=15,
+        )
+        if tok_resp.status_code != 200:
+            return {"success": False, "error": f"OAuth refresh failed: {tok_resp.status_code}"}
+        access_token = tok_resp.json().get("access_token")
+        if not access_token:
+            return {"success": False, "error": "No access_token returned."}
+
+        title = f"{headline[:85]} #Shorts"
+        metadata = {
+            "snippet": {
+                "title": title[:100],
+                "description": caption[:4500],
+                "tags": ["personalfinance", "aitools", "wealthpulseai", "shorts", "moneyhabits", "investing"],
+                "categoryId": "27",  # Education
+            },
+            "status": {
+                "privacyStatus": WEALTH_YOUTUBE_PRIVACY_STATUS or "public",
+                "selfDeclaredMadeForKids": False,
+            },
+        }
+        init_resp = requests.post(
+            "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": "application/json; charset=UTF-8",
+                "X-Upload-Content-Length": str(os.path.getsize(video_path)),
+                "X-Upload-Content-Type": "video/mp4",
+            },
+            json=metadata,
+            timeout=20,
+        )
+        upload_url = init_resp.headers.get("Location")
+        if init_resp.status_code not in (200, 201) or not upload_url:
+            return {"success": False, "error": f"YouTube init failed ({init_resp.status_code}): {init_resp.text[:200]}"}
+
+        with open(video_path, "rb") as vf:
+            up_resp = requests.put(
+                upload_url,
+                headers={"Authorization": f"Bearer {access_token}", "Content-Type": "video/mp4"},
+                data=vf,
+                timeout=180,
+            )
+        if up_resp.status_code in (200, 201):
+            vid_id = up_resp.json().get("id")
+            return {"success": True, "video_id": vid_id, "url": f"https://youtube.com/shorts/{vid_id}"}
+        return {"success": False, "error": f"YouTube upload failed ({up_resp.status_code}): {up_resp.text[:200]}"}
+    except Exception as e:
+        return {"success": False, "error": redact_url_secrets(e)}
+
+
 def publish_wealth_reel_to_facebook(video_path: str, caption: str, seed_comment: str = "") -> dict:
     if not WEALTH_FB_PAGE_ID or not WEALTH_FB_ACCESS_TOKEN:
         return {"success": False, "error": "Missing WEALTH_FB_PAGE_ID or WEALTH_FB_ACCESS_TOKEN"}
@@ -755,8 +824,17 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
             return {"success": True, "dry_run": True, "video_path": saved}
 
         fb = publish_wealth_reel_to_facebook(out_video, caption, seed_comment)
-        if fb.get("success"):
-            print(f"🎉 Published WealthPulse AI Reel to Facebook: {fb.get('url')}")
+        yt = None
+        if ENABLE_YOUTUBE_WEALTH_PUBLISH:
+            yt = publish_wealth_reel_to_youtube(out_video, headline, caption)
+            if yt.get("success"):
+                print(f"📺 Published WealthPulse AI Short to YouTube: {yt.get('url')}")
+            else:
+                print(f"⚠️ WealthPulse AI YouTube Shorts notice: {yt.get('error')}")
+
+        if fb.get("success") or (yt and yt.get("success")):
+            if fb.get("success"):
+                print(f"🎉 Published WealthPulse AI Reel to Facebook: {fb.get('url')}")
             seen = _load_json(WEALTH_SEEN_FILE, [])
             tid = hashlib.sha256(raw_title.lower().encode()).hexdigest()[:12]
             if tid not in seen:
@@ -769,9 +847,11 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
                 "headline": headline,
                 "fb_video_id": fb.get("video_id"),
                 "fb_reel_url": fb.get("url"),
+                "youtube_video_id": yt.get("video_id") if yt else None,
+                "youtube_url": yt.get("url") if yt else None,
             })
             _save_json(WEALTH_HISTORY_FILE, hist[:30])
-            return {"success": True, "fb": fb}
+            return {"success": True, "fb": fb, "yt": yt}
         print(f"⚠️ WealthPulse AI Facebook publish failed: {fb.get('error')}")
         return {"success": False, "error": fb.get("error")}
 

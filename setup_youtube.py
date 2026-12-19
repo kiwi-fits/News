@@ -88,12 +88,22 @@ def main():
     print("Select Channel to Connect:")
     print("1. Jesus Hears You (Christian Devotional)")
     print("2. செய்தி மையம் / Seithi Maiyam (Tamil News)")
-    choice = input("Enter 1 or 2 [Default: 1]: ").strip() or "1"
+    print("3. WealthPulse AI (Personal Finance & AI Tools)")
+    choice = input("Enter 1, 2 or 3 [Default: 1]: ").strip() or "1"
     is_news = (choice == "2")
-    channel_name = "செய்தி மையம் (Tamil News)" if is_news else "Jesus Hears You (Christian Devotional)"
+    is_wealth = (choice == "3")
+    if is_wealth:
+        channel_name = "WealthPulse AI (Personal Finance & AI Tools)"
+    elif is_news:
+        channel_name = "செய்தி மையம் (Tamil News)"
+    else:
+        channel_name = "Jesus Hears You (Christian Devotional)"
     print(f"\n👉 Setting up channel: {channel_name}\n")
 
-    if is_news:
+    if is_wealth:
+        client_id = os.getenv("WEALTH_YOUTUBE_CLIENT_ID", "").strip() or os.getenv("YOUTUBE_CLIENT_ID", "").strip()
+        client_secret = os.getenv("WEALTH_YOUTUBE_CLIENT_SECRET", "").strip() or os.getenv("YOUTUBE_CLIENT_SECRET", "").strip()
+    elif is_news:
         client_id = os.getenv("NEWS_YOUTUBE_CLIENT_ID", "").strip() or os.getenv("YOUTUBE_CLIENT_ID", "").strip()
         client_secret = os.getenv("NEWS_YOUTUBE_CLIENT_SECRET", "").strip() or os.getenv("YOUTUBE_CLIENT_SECRET", "").strip()
     else:
@@ -163,7 +173,16 @@ def main():
                 print(f"\n🎉 SUCCESS! Permanent YouTube Refresh Token received for {channel_name}!")
                 print(f"Refresh Token: {refresh_token[:15]}...{refresh_token[-10:]}")
 
-                if is_news:
+                if is_wealth:
+                    update_env_file({
+                        "ENABLE_YOUTUBE_WEALTH_PUBLISH": "true",
+                        "WEALTH_YOUTUBE_CLIENT_ID": client_id,
+                        "WEALTH_YOUTUBE_CLIENT_SECRET": client_secret,
+                        "WEALTH_YOUTUBE_REFRESH_TOKEN": refresh_token,
+                        "WEALTH_YOUTUBE_PRIVACY_STATUS": "public"
+                    })
+                    print(f"✅ Automatically updated your local {ENV_FILE} file for WealthPulse AI Channel!\n")
+                elif is_news:
                     update_env_file({
                         "ENABLE_YOUTUBE_NEWS_PUBLISH": "true",
                         "NEWS_YOUTUBE_CLIENT_ID": client_id,
