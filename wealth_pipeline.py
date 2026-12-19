@@ -184,10 +184,97 @@ def generate_wealth_script(pillar: str, title: str, context: str) -> dict:
     }
 
 
-async def _tts_with_audio(text: str, voice: str, out_mp3: str):
+async def _tts_with_timings(text: str, voice: str, out_mp3: str) -> list[dict]:
+    """Synthesizes Edge-TTS voiceover and captures exact word-boundary timestamps for subtitles."""
     import edge_tts
     comm = edge_tts.Communicate(text=text, voice=voice, rate="+2%")
-    await comm.save(out_mp3)
+    timings = []
+    with open(out_mp3, "wb") as f:
+        async for chunk in comm.stream():
+            if chunk["type"] == "audio":
+                f.write(chunk["data"])
+            elif chunk["type"] == "WordBoundary":
+                timings.append({
+                    "word": chunk["text"],
+                    "start": chunk["offset"] / 10_000_000.0,
+                    "end": (chunk["offset"] + chunk["duration"]) / 10_000_000.0,
+                })
+    return timings
+
+
+def _create_wealth_word_subtitles(words: list[dict], total_duration: float, work_dir: str) -> str | None:
+    """Renders crisp 3-word-per-line karaoke subtitles (white + Emerald Green active word) as FFmpeg concat PNGs."""
+    if not words:
+        return None
+    sub_dir = os.path.join(work_dir, "subs")
+    os.makedirs(sub_dir, exist_ok=True)
+
+    font = None
+    for fp in (
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        "/System/Library/Fonts/Helvetica.ttc",
+    ):
+        if os.path.exists(fp):
+            try:
+                font = ImageFont.truetype(fp, 54)
+                break
+            except Exception:
+                pass
+    if font is None:
+        font = ImageFont.load_default()
+
+    # Group into chunks of 3 words
+    chunks = [words[i:i + 3] for i in range(0, len(words), 3)]
+    playlist_path = os.path.join(sub_dir, "subs.txt")
+    entries = []
+    cur_t = 0.0
+
+    blank_png = os.path.join(sub_dir, "blank.png")
+    Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0)).save(blank_png, "PNG")
+
+    frame_idx = 0
+    for ch in chunks:
+        for active_i, w_item in enumerate(ch):
+            start_t = max(cur_t, float(w_item["start"]))
+            end_t = max(start_t + 0.08, float(w_item["end"]))
+            if start_t - cur_t > 0.04:
+                entries.append((blank_png, start_t - cur_t))
+
+            img = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(img)
+            line_words = [x["word"] for x in ch]
+            widths = [draw.textbbox((0, 0), lw, font=font)[2] - draw.textbbox((0, 0), lw, font=font)[0] for lw in line_words]
+            space_w = 20
+            total_w = sum(widths) + space_w * max(0, len(line_words) - 1)
+            box_w = min(VIDEO_WIDTH - 96, total_w + 68)
+            bx0 = (VIDEO_WIDTH - box_w) // 2
+            by0 = 1140
+            draw.rounded_rectangle([(bx0, by0), (bx0 + box_w, by0 + 116)], radius=28, fill=(10, 15, 30, 195), outline=(16, 185, 129, 170), width=2)
+
+            x = (VIDEO_WIDTH - total_w) // 2
+            for idx_w, lw in enumerate(line_words):
+                color = (16, 185, 129, 255) if idx_w == active_i else (255, 255, 255, 255)
+                draw.text((x, by0 + 26), lw, font=font, fill=color)
+                x += widths[idx_w] + space_w
+
+            f_png = os.path.join(sub_dir, f"sub_{frame_idx:04d}.png")
+            img.save(f_png, "PNG")
+            entries.append((f_png, end_t - start_t))
+            cur_t = end_t
+            frame_idx += 1
+
+    if total_duration > cur_t:
+        entries.append((blank_png, total_duration - cur_t))
+
+    with open(playlist_path, "w", encoding="utf-8") as f:
+        for p, d in entries:
+            f.write(f"file '{p}'\n")
+            f.write(f"duration {max(0.04, d):.3f}\n")
+        if entries:
+            f.write(f"file '{entries[-1][0]}'\n")
+    return playlist_path
 
 
 def _ffprobe_duration(path: str) -> float:
@@ -332,13 +419,14 @@ def _build_wealth_cta_png(out_png: str) -> str:
     return out_png
 
 
-def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge: str, headline: str, out_video: str) -> str:
+def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge: str, headline: str, out_video: str, word_timings: list[dict] | None = None) -> str:
     ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
     fps = 25
     total_dur = max(8.0, duration + 0.35)
     work_dir = os.path.dirname(out_video)
     header_png = _build_wealth_overlay_png(badge, headline, os.path.join(work_dir, "wealth_header.png"))
     cta_png = _build_wealth_cta_png(os.path.join(work_dir, "wealth_cta.png"))
+    sub_playlist = _create_wealth_word_subtitles(word_timings or [], total_dur, work_dir)
 
     input_args = []
     filter_parts = []
@@ -364,21 +452,51 @@ def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge
     header_idx = base_idx
     cta_idx = base_idx + 1
     voice_idx = base_idx + 2
+    next_idx = base_idx + 3
     extra = ["-i", header_png, "-i", cta_png, "-i", audio_path]
 
+    sub_idx = None
+    if sub_playlist and os.path.exists(sub_playlist):
+        extra.extend(["-f", "concat", "-safe", "0", "-i", sub_playlist])
+        sub_idx = next_idx
+        next_idx += 1
+
+    bg_music = os.path.join(BASE_DIR, "assets", "audio", "news_bg.mp3")
+    bg_idx = None
+    if os.path.exists(bg_music) and os.path.getsize(bg_music) > 50000:
+        extra.extend(["-stream_loop", "-1", "-i", bg_music])
+        bg_idx = next_idx
+        next_idx += 1
+
     cta_start = max(0.0, total_dur - 2.5)
-    v_filter = (
-        "".join(filter_parts)
-        + f"[vbg][{header_idx}:v]overlay=0:0[vhdr];"
-        + f"[vhdr][{cta_idx}:v]overlay=0:0:enable='gte(t,{cta_start:.2f})'[vcta];"
-        + f"color=c=#10B981:s=1080x12:r={fps}[vpbar];"
-        + f"[vcta][vpbar]overlay=x='-W+(W*t/{total_dur:.2f})':y=H-12:shortest=1[vout]"
+    v_cur = "[vbg]"
+    v_filter = "".join(filter_parts) + f"{v_cur}[{header_idx}:v]overlay=0:0[vhdr];"
+    v_cur = "[vhdr]"
+    if sub_idx is not None:
+        v_filter += f"{v_cur}[{sub_idx}:v]overlay=0:0[vsub];"
+        v_cur = "[vsub]"
+    v_filter += (
+        f"{v_cur}[{cta_idx}:v]overlay=0:0:enable='gte(t,{cta_start:.2f})'[vcta];"
+        f"color=c=#10B981:s=1080x12:r={fps}[vpbar];"
+        f"[vcta][vpbar]overlay=x='-W+(W*t/{total_dur:.2f})':y=H-12:shortest=1[vout]"
     )
+
+    if bg_idx is not None:
+        a_filter = (
+            f";[{voice_idx}:a]volume=1.0,asplit=2[av1][av2];"
+            f"[{bg_idx}:a]volume=0.08,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
+            f"[abg][av1]sidechaincompress=threshold=0.035:ratio=4.0:attack=60:release=350[ducked];"
+            f"[av2][ducked]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
+        )
+        audio_map = "[aout]"
+    else:
+        a_filter = ""
+        audio_map = f"{voice_idx}:a"
 
     cmd = [
         ffmpeg, "-y", "-threads", "0", *input_args, *extra,
-        "-filter_complex", v_filter,
-        "-map", "[vout]", "-map", f"{voice_idx}:a",
+        "-filter_complex", v_filter + a_filter,
+        "-map", "[vout]", "-map", audio_map,
         *get_video_encode_args(), "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k",
         "-t", f"{total_dur:.2f}", "-movflags", "+faststart", out_video
@@ -463,11 +581,11 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="wealth_reel_") as work_dir:
         audio_mp3 = os.path.join(work_dir, "voice.mp3")
-        asyncio.run(_tts_with_audio(script, pinfo["voice"], audio_mp3))
+        word_timings = asyncio.run(_tts_with_timings(script, pinfo["voice"], audio_mp3))
         dur = _ffprobe_duration(audio_mp3)
         clips = fetch_fintech_videos(chosen_pillar, count=2)
         out_video = os.path.join(work_dir, f"wealth_reel_{int(time.time())}.mp4")
-        render_wealth_reel(clips, audio_mp3, dur, pinfo["badge"], headline, out_video)
+        render_wealth_reel(clips, audio_mp3, dur, pinfo["badge"], headline, out_video, word_timings=word_timings)
 
         # Clean downloaded temp clips
         for c in clips:
