@@ -1,9 +1,7 @@
 name: Jesus Hears You - Christian Devotional Reels Publisher
 
 on:
-  schedule:
-    # Actions cron is not a persistent daemon; run 8 quality reels/day (~every 2 hours).
-    - cron: '0 */2 * * *'
+  # Triggered externally via cron-job.org (workflow_dispatch) to avoid duplicate runs.
   workflow_dispatch:
     inputs:
       respect_heartbeat:

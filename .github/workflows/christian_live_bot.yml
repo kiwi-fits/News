@@ -1,9 +1,7 @@
 name: Jesus Hears You - Automated 10-Min Live Stream
 
 on:
-  schedule:
-    # Daily at 8:00 PM IST (14:30 UTC). Can also be triggered via cron-job.org using workflow_dispatch.
-    - cron: '30 14 * * *'
+  # Triggered externally via cron-job.org (workflow_dispatch) to avoid duplicate runs.
   workflow_dispatch:
     inputs:
       duration_minutes:

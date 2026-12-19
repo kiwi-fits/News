@@ -1,9 +1,7 @@
 name: 24/7 AI Tamil News Reels Publisher
 
 on:
-  schedule:
-    # Runs every 35 minutes (:15 and :50 of every hour = ~25 runs/day, safely within Facebook broadcast limits)
-    - cron: '15,50 * * * *'
+  # Triggered externally via cron-job.org (workflow_dispatch) to avoid duplicate runs.
   workflow_dispatch: # Allows manual trigger from GitHub web / mobile app or external cron (cron-job.org)
     inputs:
       respect_heartbeat:
