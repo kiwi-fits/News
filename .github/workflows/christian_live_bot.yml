@@ -71,22 +71,20 @@ jobs:
           FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
           YOUTUBE_LIVE_STREAM_KEY: ${{ secrets.YOUTUBE_LIVE_STREAM_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          INPUT_DURATION: ${{ github.event.inputs.duration_minutes }}
+          INPUT_TOPIC: ${{ github.event.inputs.topic }}
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |
-          DUR="${{ github.event.inputs.duration_minutes }}"
-          TOPIC="${{ github.event.inputs.topic }}"
-          DRY="${{ github.event.inputs.dry_run }}"
-          if [ -z "$DUR" ]; then
-            DUR="10"
+          DUR="${INPUT_DURATION:-10}"
+          args=(--duration-minutes "$DUR")
+          if [ -n "$INPUT_TOPIC" ]; then
+            args+=(--topic "$INPUT_TOPIC")
           fi
-          ARGS="--duration-minutes $DUR"
-          if [ -n "$TOPIC" ]; then
-            ARGS="$ARGS --topic \"$TOPIC\""
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
           fi
-          if [ "$DRY" = "true" ]; then
-            ARGS="$ARGS --dry-run"
-          fi
-          echo "🔴 Starting Jesus Hears You Live Pipeline: $ARGS"
-          eval python3 christian_live_pipeline.py $ARGS
+          echo "🔴 Starting Jesus Hears You Live Pipeline (${DUR}m)"
+          python3 christian_live_pipeline.py "${args[@]}"
 
       - name: Save Updated Pixabay Seen Registry
         if: always()

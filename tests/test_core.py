@@ -10,12 +10,19 @@ from unittest.mock import patch
 class TestCoreGuards(unittest.TestCase):
     def test_redact_url_secrets_masks_pixabay_and_fb_tokens(self):
         from config import redact_url_secrets
-        raw = "Error fetching https://pixabay.com/api/?key=58754336-secret123&q=jesus with EAAbCdEfGhIjKlMnOpQrStUv"
+        raw = (
+            "Error fetching https://pixabay.com/api/?key=58754336-secret123&q=jesus with EAAbCdEfGhIjKlMnOpQrStUv "
+            "rtmps://a.rtmps.youtube.com/live2/abcd-1234-efgh-5678 and 1//0gFakeRefreshTokenValue1234567890"
+        )
         cleaned = redact_url_secrets(raw)
         self.assertNotIn("58754336-secret123", cleaned)
         self.assertNotIn("EAAbCdEfGhIjKlMnOpQrStUv", cleaned)
+        self.assertNotIn("abcd-1234-efgh-5678", cleaned)
+        self.assertNotIn("1//0gFakeRefreshTokenValue1234567890", cleaned)
         self.assertIn("key=[REDACTED]", cleaned)
         self.assertIn("[REDACTED_FB_TOKEN]", cleaned)
+        self.assertIn("[REDACTED_STREAM_KEY]", cleaned)
+        self.assertIn("[REDACTED_GOOGLE_TOKEN]", cleaned)
 
     def test_is_genuine_jesus_clip_christmas_gating(self):
         from pixabay_fetcher import is_genuine_jesus_clip

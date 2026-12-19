@@ -132,10 +132,13 @@ def main():
     except Exception:
         pass
 
-    # Start local temporary server to listen for callback
+    # Start local temporary server to listen for callback (ignore favicon / preflight requests)
     print(f"⏳ Waiting for authorization on {REDIRECT_URI}...")
     server = HTTPServer(("localhost", REDIRECT_PORT), OAuthHandler)
-    server.handle_request()
+    for _ in range(10):
+        server.handle_request()
+        if AUTH_CODE:
+            break
 
     if not AUTH_CODE:
         print("❌ Did not receive authorization code.")

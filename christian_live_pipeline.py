@@ -212,7 +212,7 @@ def build_dual_voice_audio(dialogue: list[tuple[str, str]], work_dir: str, min_s
     if not turn_files:
         raise RuntimeError("Failed to synthesize any voiceover turns for live stream.")
 
-    # If still slightly under min_seconds, loop from the beginning to guarantee >= 10 mins
+    # If still slightly under min_seconds, append turns until crossing min_seconds (without doubling length)
     with open(concat_list, "w", encoding="utf-8") as f:
         cur_dur = 0.0
         pass_num = 0
@@ -221,13 +221,15 @@ def build_dual_voice_audio(dialogue: list[tuple[str, str]], work_dir: str, min_s
                 f.write(f"file '{tp}'\n")
                 f.write(f"file '{silence_mp3}'\n")
                 cur_dur += _ffprobe_duration(tp) + 0.45
+                if pass_num > 0 and cur_dur >= min_seconds:
+                    break
             pass_num += 1
 
     voice_merged = os.path.join(work_dir, "voice_merged.mp3")
     subprocess.run(
         [ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", concat_list,
          "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "44100", "-ac", "2", voice_merged],
-        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        check=True, timeout=180, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     )
 
     final_dur = _ffprobe_duration(voice_merged)
@@ -357,7 +359,7 @@ def render_vertical_live_video(clips: list[str], audio_path: str, duration: floa
                 "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                 "-g", "60", "-keyint_min", "60", "-pix_fmt", "yuv420p", norm_p
             ]
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(cmd, check=True, timeout=240, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         norm_clips.append(norm_p)
 
     # Concatenate normalized clips repeatedly to cover full audio duration (stream copy = instant!)
@@ -372,7 +374,7 @@ def render_vertical_live_video(clips: list[str], audio_path: str, duration: floa
          "-map", "0:v:0", "-map", "1:a:0",
          "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
          "-t", f"{duration:.2f}", "-movflags", "+faststart", out_video],
-        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        check=True, timeout=240, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     )
     print(f"🎬 Rendered 9:16 Live Video ({duration/60:.1f} min): {out_video}")
     return out_video
@@ -419,21 +421,22 @@ def stream_video_live(video_path: str, fb_rtmps: str | None = None, yt_stream_ke
         return False
 
     print(f"📡 Going LIVE to {len(targets)} platform(s) in real time...")
+    # -hide_banner -loglevel warning prevents FFmpeg from printing secret RTMPS stream keys to logs
     if len(targets) == 1:
         dest = fb_rtmps if fb_rtmps else f"rtmps://a.rtmps.youtube.com/live2/{yt_stream_key}"
         cmd = [
-            ffmpeg, "-re", "-i", video_path,
+            ffmpeg, "-hide_banner", "-loglevel", "warning", "-re", "-i", video_path,
             "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
             "-f", "flv", dest
         ]
     else:
         cmd = [
-            ffmpeg, "-re", "-i", video_path,
+            ffmpeg, "-hide_banner", "-loglevel", "warning", "-re", "-i", video_path,
             "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
             "-f", "tee", "-map", "0:v", "-map", "0:a", "|".join(targets)
         ]
 
-    res = subprocess.run(cmd)
+    res = subprocess.run(cmd, timeout=2100)
     if res.returncode == 0:
         print("✅ Live stream completed cleanly!")
         return True

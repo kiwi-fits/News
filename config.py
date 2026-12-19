@@ -27,10 +27,12 @@ def clean_fb_pid(raw):
 
 
 def redact_url_secrets(text) -> str:
-    """Strip API keys and OAuth tokens from URLs/exceptions before logging."""
+    """Strip API keys, OAuth tokens, and RTMP live stream keys from URLs/exceptions before logging."""
     s = str(text or "")
     s = re.sub(r'([?&](?:key|access_token|api_key)=)[^&\s\'"]+', r'\1[REDACTED]', s, flags=re.IGNORECASE)
     s = re.sub(r'EAA[a-zA-Z0-9_\-\.]{12,}', '[REDACTED_FB_TOKEN]', s)
+    s = re.sub(r'(rtmps?://[^\s\'"]+?/(?:live2|rtmp)/)[^\s\'"|]+', r'\1[REDACTED_STREAM_KEY]', s, flags=re.IGNORECASE)
+    s = re.sub(r'1//[a-zA-Z0-9_\-]{20,}', '[REDACTED_GOOGLE_TOKEN]', s)
     return s
 
 # Web Dashboard Host & Port
