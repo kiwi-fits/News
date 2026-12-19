@@ -246,17 +246,20 @@ def _create_wealth_word_subtitles(words: list[dict], total_duration: float, work
             draw = ImageDraw.Draw(img)
             line_words = [x["word"] for x in ch]
             widths = [draw.textbbox((0, 0), lw, font=font)[2] - draw.textbbox((0, 0), lw, font=font)[0] for lw in line_words]
-            space_w = 20
+            space_w = 14
             total_w = sum(widths) + space_w * max(0, len(line_words) - 1)
-            box_w = min(VIDEO_WIDTH - 96, total_w + 68)
+            box_w = min(VIDEO_WIDTH - 96, total_w + 76)
             bx0 = (VIDEO_WIDTH - box_w) // 2
             by0 = 1140
-            draw.rounded_rectangle([(bx0, by0), (bx0 + box_w, by0 + 116)], radius=28, fill=(10, 15, 30, 195), outline=(16, 185, 129, 170), width=2)
+            box_h = 112
+            draw.rounded_rectangle([(bx0, by0), (bx0 + box_w, by0 + box_h)], radius=28, fill=(10, 15, 30, 200), outline=(16, 185, 129, 180), width=2)
 
+            ref_bb = draw.textbbox((0, 0), "Ag", font=font)
+            text_y = by0 + (box_h - (ref_bb[3] + ref_bb[1])) // 2
             x = (VIDEO_WIDTH - total_w) // 2
             for idx_w, lw in enumerate(line_words):
                 color = (16, 185, 129, 255) if idx_w == active_i else (255, 255, 255, 255)
-                draw.text((x, by0 + 26), lw, font=font, fill=color)
+                draw.text((x, text_y), lw, font=font, fill=color)
                 x += widths[idx_w] + space_w
 
             f_png = os.path.join(sub_dir, f"sub_{frame_idx:04d}.png")
@@ -358,18 +361,20 @@ def _build_wealth_overlay_png(badge: str, headline: str, out_png: str) -> str:
                     pass
         return ImageFont.load_default()
 
-    # Subtle dark top/bottom gradient bands for readability
-    draw.rectangle([(0, 0), (VIDEO_WIDTH, 320)], fill=(10, 15, 30, 145))
-    draw.rectangle([(0, VIDEO_HEIGHT - 420), (VIDEO_WIDTH, VIDEO_HEIGHT)], fill=(10, 15, 30, 165))
+    # Subtle dark top/bottom gradient bands with generous padding
+    draw.rectangle([(0, 0), (VIDEO_WIDTH, 375)], fill=(10, 15, 30, 155))
+    draw.rectangle([(0, VIDEO_HEIGHT - 410), (VIDEO_WIDTH, VIDEO_HEIGHT)], fill=(10, 15, 30, 165))
 
-    # Top Obsidian pill with Metallic Gold border
-    draw.rounded_rectangle([(60, 90), (VIDEO_WIDTH - 60, 185)], radius=40, fill=(10, 15, 30, 215), outline=(245, 158, 11, 235), width=4)
-    f_badge = _font(32)
-    b_txt = f"WEALTHPULSE AI  •  {badge}"
+    # Top Obsidian pill with Metallic Gold border (exact vertical centering)
+    pill_y0, pill_y1 = 84, 168
+    draw.rounded_rectangle([(64, pill_y0), (VIDEO_WIDTH - 64, pill_y1)], radius=42, fill=(10, 15, 30, 220), outline=(245, 158, 11, 235), width=3)
+    f_badge = _font(30)
+    b_txt = f"WEALTHPULSE AI • {badge}"
     bb = draw.textbbox((0, 0), b_txt, font=f_badge)
-    draw.text(((VIDEO_WIDTH - (bb[2] - bb[0])) // 2, 137 - (bb[3] - bb[1]) // 2), b_txt, font=f_badge, fill=(245, 158, 11, 255))
+    pill_cy = (pill_y0 + pill_y1) // 2
+    draw.text(((VIDEO_WIDTH - (bb[2] - bb[0])) // 2, pill_cy - (bb[3] + bb[1]) // 2), b_txt, font=f_badge, fill=(245, 158, 11, 255))
 
-    # Headline hook card (wrapped to 2 lines)
+    # Headline hook card (wrapped to 2 lines with clean breathing room)
     f_head = _font(46)
     words = headline.split()
     lines, cur = [], ""
@@ -383,11 +388,11 @@ def _build_wealth_overlay_png(badge: str, headline: str, out_png: str) -> str:
             cur = w
     if cur:
         lines.append(cur)
-    y = 215
+    y = 205
     for ln in lines[:2]:
         lb = draw.textbbox((0, 0), ln, font=f_head)
         draw.text(((VIDEO_WIDTH - (lb[2] - lb[0])) // 2, y), ln, font=f_head, fill=(255, 255, 255, 255))
-        y += 58
+        y += 66
 
     img.save(out_png, "PNG")
     return out_png
@@ -411,10 +416,12 @@ def _build_wealth_cta_png(out_png: str) -> str:
                 pass
     if font is None:
         font = ImageFont.load_default()
-    draw.rounded_rectangle([(80, VIDEO_HEIGHT - 340), (VIDEO_WIDTH - 80, VIDEO_HEIGHT - 220)], radius=52, fill=(10, 15, 30, 225), outline=(16, 185, 129, 245), width=4)
-    txt = "Save this  &  Follow @WealthPulseAI"
+    cta_y0, cta_y1 = VIDEO_HEIGHT - 332, VIDEO_HEIGHT - 224
+    draw.rounded_rectangle([(84, cta_y0), (VIDEO_WIDTH - 84, cta_y1)], radius=54, fill=(10, 15, 30, 225), outline=(16, 185, 129, 245), width=3)
+    txt = "Save this & Follow @WealthPulseAI"
     bb = draw.textbbox((0, 0), txt, font=font)
-    draw.text(((VIDEO_WIDTH - (bb[2] - bb[0])) // 2, VIDEO_HEIGHT - 280 - (bb[3] - bb[1]) // 2), txt, font=font, fill=(255, 255, 255, 255))
+    cta_cy = (cta_y0 + cta_y1) // 2
+    draw.text(((VIDEO_WIDTH - (bb[2] - bb[0])) // 2, cta_cy - (bb[3] + bb[1]) // 2), txt, font=font, fill=(255, 255, 255, 255))
     img.save(out_png, "PNG")
     return out_png
 
