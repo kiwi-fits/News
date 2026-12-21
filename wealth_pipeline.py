@@ -584,24 +584,33 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
         end_t = min(total_dur - 0.4, cur_t + seg_dur)
         low = sent.lower()
 
-        # Pick best animated SVG graphic for this sentence
-        if any(k in low for k in ("bucket", "50%", "20%", "30%", "budget", "rule", "split")):
+        # Pick the exact animated SVG graphic matching what this sentence talks about
+        if any(k in low for k in ("time", "hour", "minute", "day", "daily", "week", "year", "early", "wait", "fast", "morning")):
+            graphic = "clock"
+        elif any(k in low for k in ("phone", "mobile", "app", "ring", "call", "notification", "scroll", "screen")):
+            graphic = "mobile"
+        elif any(k in low for k in ("laptop", "remote", "freelance", "email", "client", "side", "hustle", "work", "code")):
+            graphic = "laptop"
+        elif any(k in low for k in ("bucket", "50%", "20%", "30%", "budget", "rule", "split")):
             graphic = "buckets"
         elif any(k in low for k in ("ai", "prompt", "tool", "automate", "bot", "chatgpt", "workflow")):
             graphic = "ai"
-        elif any(k in low for k in ("invest", "return", "compound", "grow", "year", "stock", "market")):
+        elif any(k in low for k in ("invest", "return", "compound", "grow", "stock", "market")):
             graphic = "chart"
-        elif any(k in low for k in ("$", "dollar", "money", "income", "earn", "broke", "raise", "save")):
+        elif any(k in low for k in ("spend", "coffee", "car", "upgrade", "broke", "subscription", "bill", "lifestyle", "pay")):
+            graphic = "wallet"
+        elif any(k in low for k in ("mindset", "stress", "habit", "secret", "focus", "learn", "skill", "quiz", "think")):
+            graphic = "brain"
+        elif any(k in low for k in ("$", "dollar", "money", "income", "earn", "raise", "save")):
             graphic = "shield"
         else:
-            graphic = ("chart", "ai", "shield", "rocket")[idx % 4]
+            graphic = ("rocket", "chart", "ai", "shield")[idx % 4]
 
         # Extract any prominent number/stat in the sentence for the top-right stat chip
         m_stat = _re.search(r'(\$[0-9,]+(?:\.[0-9]+)?|\b\d+(?:\.\d+)?[%xX]\b)', sent)
         stat_val = m_stat.group(1).upper() if m_stat else ""
 
         scenes.append({
-            "badge": f"POINT {idx + 1:02d}",
             "stat": stat_val,
             "graphic": graphic,
             "text": sent,

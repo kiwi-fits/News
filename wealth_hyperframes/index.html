@@ -143,6 +143,60 @@
       document.getElementById("headlineText").textContent = D.headline || "Build Wealth Smarter with AI";
 
       function svgForType(type, idx) {
+        if (type === "clock") {
+          return `<svg class="anim-svg" width="360" height="360" viewBox="0 0 360 360" fill="none">
+            <circle class="ring-el" cx="180" cy="180" r="148" stroke="#10b981" stroke-width="5" stroke-dasharray="16 14" opacity="0.6"/>
+            <circle cx="180" cy="180" r="118" fill="#0d1b38" stroke="#f59e0b" stroke-width="7"/>
+            <line x1="180" y1="80" x2="180" y2="96" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+            <line x1="180" y1="264" x2="180" y2="280" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+            <line x1="80" y1="180" x2="96" y2="180" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+            <line x1="264" y1="180" x2="280" y2="180" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+            <line class="hour-hand" x1="180" y1="180" x2="180" y2="122" stroke="#f59e0b" stroke-width="9" stroke-linecap="round"/>
+            <line class="min-hand" x1="180" y1="180" x2="242" y2="180" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="180" cy="180" r="11" fill="#ffffff"/>
+          </svg>`;
+        }
+        if (type === "mobile") {
+          return `<svg class="anim-svg" width="380" height="380" viewBox="0 0 380 380" fill="none">
+            <path class="wave-el" d="M68 125 Q40 190 68 255" stroke="#10b981" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
+            <path class="wave-el" d="M312 125 Q340 190 312 255" stroke="#10b981" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
+            <g class="shake-el">
+              <rect x="115" y="45" width="150" height="290" rx="28" fill="#0d1b38" stroke="#f59e0b" stroke-width="7"/>
+              <rect x="132" y="82" width="116" height="205" rx="12" fill="#081022"/>
+              <circle cx="190" cy="310" r="10" fill="#cbd5e1"/>
+              <circle cx="190" cy="165" r="34" fill="#10b981" opacity="0.22"/>
+              <path d="M190 142 c-12 0-20 9-20 20v12l-6 8h52l-6-8v-12c0-11-8-20-20-20z" fill="#fbbf24"/>
+              <circle cx="190" cy="190" r="6" fill="#fbbf24"/>
+            </g>
+          </svg>`;
+        }
+        if (type === "laptop") {
+          return `<svg class="anim-svg" width="480" height="340" viewBox="0 0 480 340" fill="none">
+            <rect x="80" y="45" width="320" height="205" rx="20" fill="#0d1b38" stroke="#10b981" stroke-width="7"/>
+            <rect x="102" y="68" width="276" height="160" rx="10" fill="#070d1c"/>
+            <rect class="bar-el" x="128" y="102" width="130" height="18" rx="9" fill="#10b981"/>
+            <rect class="bar-el" x="128" y="138" width="210" height="18" rx="9" fill="#f59e0b"/>
+            <rect class="bar-el" x="128" y="174" width="165" height="18" rx="9" fill="#38bdf8"/>
+            <path d="M40 264 H440 L416 296 H64 Z" fill="#1e293b" stroke="#10b981" stroke-width="4"/>
+          </svg>`;
+        }
+        if (type === "wallet") {
+          return `<svg class="anim-svg" width="420" height="340" viewBox="0 0 420 340" fill="none">
+            <circle class="float-el" cx="210" cy="78" r="34" fill="#fbbf24" stroke="#0a0f1e" stroke-width="4"/>
+            <text class="float-el" x="210" y="92" text-anchor="middle" fill="#0a0f1e" font-size="40" font-weight="900">$</text>
+            <rect x="65" y="122" width="290" height="175" rx="28" fill="#0d1b38" stroke="#f59e0b" stroke-width="7"/>
+            <rect x="260" y="178" width="102" height="64" rx="18" fill="#10b981"/>
+            <circle cx="292" cy="210" r="11" fill="#0a0f1e"/>
+          </svg>`;
+        }
+        if (type === "brain") {
+          return `<svg class="anim-svg" width="360" height="360" viewBox="0 0 360 360" fill="none">
+            <circle class="ring-el" cx="180" cy="155" r="118" stroke="#fbbf24" stroke-width="5" stroke-dasharray="14 16" opacity="0.7"/>
+            <path d="M180 65 C132 65 98 100 98 146 C98 178 118 202 138 220 L144 252 H216 L222 220 C242 202 262 178 262 146 C262 100 228 65 180 65 Z" fill="#1b1a0c" stroke="#fbbf24" stroke-width="7"/>
+            <rect x="148" y="264" width="64" height="18" rx="9" fill="#10b981"/>
+            <rect x="158" y="292" width="44" height="16" rx="8" fill="#10b981"/>
+          </svg>`;
+        }
         if (type === "chart") {
           return `<svg class="anim-svg" width="700" height="380" viewBox="0 0 700 380" fill="none">
             <defs>
@@ -210,7 +264,6 @@
         const statHtml = sc.stat ? `<div class="stat-chip">${sc.stat}</div>` : "";
         card.innerHTML = `
           <div class="visual-box ${isGold ? "gold-theme" : ""}">
-            <div class="step-pill ${isGold ? "" : "emerald"}">${sc.badge || ("POINT " + (idx + 1))}</div>
             ${statHtml}
             <div class="graphic-wrap">${svgForType(sc.graphic, idx)}</div>
           </div>
@@ -223,7 +276,7 @@
         const sd = Math.max(0.6, en - st);
 
         tl.fromTo(card, { opacity: 0, y: 46, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)" }, st);
-        // Animate internal bars / rings / lines inside this scene
+        // Animate internal bars / rings / lines / clock hands / ringing phone / floating coins
         const bars = card.querySelectorAll(".bar-el");
         if (bars.length) {
           tl.fromTo(bars, { scaleY: 0, transformOrigin: "bottom center" }, { scaleY: 1, duration: 0.5, stagger: 0.1, ease: "back.out(1.4)" }, st + 0.15);
@@ -232,6 +285,16 @@
         if (rings.length) {
           tl.to(rings, { rotation: 180, transformOrigin: "center center", duration: sd, ease: "none" }, st);
         }
+        const minHand = card.querySelector(".min-hand");
+        const hrHand = card.querySelector(".hour-hand");
+        if (minHand) tl.to(minHand, { rotation: 360, svgOrigin: "180 180", duration: sd, ease: "none" }, st);
+        if (hrHand) tl.to(hrHand, { rotation: 90, svgOrigin: "180 180", duration: sd, ease: "none" }, st);
+        const shakeEl = card.querySelector(".shake-el");
+        if (shakeEl) tl.to(shakeEl, { rotation: 7, svgOrigin: "190 190", duration: 0.12, repeat: Math.max(4, Math.floor(sd / 0.15)), yoyo: true, ease: "sine.inOut" }, st + 0.1);
+        const waves = card.querySelectorAll(".wave-el");
+        if (waves.length) tl.fromTo(waves, { opacity: 0.2, scale: 0.85, transformOrigin: "center" }, { opacity: 1, scale: 1.15, duration: 0.35, repeat: Math.max(2, Math.floor(sd / 0.4)), yoyo: true }, st + 0.1);
+        const floatEls = card.querySelectorAll(".float-el");
+        if (floatEls.length) tl.to(floatEls, { y: -16, duration: 0.7, repeat: Math.max(2, Math.floor(sd / 0.8)), yoyo: true, ease: "sine.inOut" }, st + 0.1);
         const line = card.querySelector(".line-el");
         if (line) {
           const l = line.getTotalLength();
