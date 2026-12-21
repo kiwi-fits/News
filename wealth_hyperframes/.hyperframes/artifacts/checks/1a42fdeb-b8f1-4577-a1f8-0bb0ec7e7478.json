@@ -1,0 +1,1170 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 11,
+    "infoCount": 3,
+    "findings": [
+      {
+        "code": "text_over_line",
+        "severity": "warning",
+        "time": 21.233,
+        "selector": "#scenes-layer > div:nth-of-type(6) > div:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) > text:nth-of-type(1)",
+        "message": "Visible SVG stroke crosses through readable text.",
+        "rect": {
+          "left": 510,
+          "top": 789,
+          "right": 570,
+          "bottom": 856,
+          "width": 60,
+          "height": 67
+        },
+        "containerSelector": "#scenes-layer > div:nth-of-type(6) > div:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) > path:nth-of-type(1)",
+        "text": "AI",
+        "fixHint": "Offset the label clear of the stroke, place the label on an opaque pill above the SVG, or mark intentional overlays with data-layout-allow-occlusion.",
+        "containerRect": {
+          "left": 447.2,
+          "top": 729,
+          "right": 638,
+          "bottom": 925,
+          "width": 190.8,
+          "height": 196
+        },
+        "lifetime": {
+          "start": 0,
+          "end": 25.48
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 510,
+          "y": 789,
+          "width": 60,
+          "height": 67
+        },
+        "firstSeen": 21.233,
+        "lastSeen": 25.447,
+        "occurrences": 3,
+        "heldMs": 0,
+        "times": [
+          21.233,
+          24.064,
+          25.447
+        ]
+      },
+      {
+        "selector": "#brandPill",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 260.06,
+          "y": 93,
+          "width": 559.88,
+          "height": 35
+        },
+        "time": 1.416,
+        "rect": {
+          "left": 260.06,
+          "top": 93,
+          "right": 819.94,
+          "bottom": 128,
+          "width": 559.88,
+          "height": 35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "WEALTHPULSE AI • MONEY HABITS",
+        "message": "<div> \"WEALTHPULSE AI • MONEY HABITS\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.416,
+        "lastSeen": 25.447,
+        "occurrences": 10,
+        "heldMs": 0,
+        "times": [
+          1.416,
+          4.247,
+          7.078,
+          9.909,
+          12.74,
+          15.571,
+          18.402,
+          21.233,
+          24.064,
+          25.447
+        ]
+      },
+      {
+        "selector": "#headlineText",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 127.84,
+          "y": 167,
+          "width": 824.32,
+          "height": 113.03
+        },
+        "time": 1.416,
+        "rect": {
+          "left": 127.84,
+          "top": 167,
+          "right": 952.16,
+          "bottom": 280.03,
+          "width": 824.32,
+          "height": 113.03
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "A Simple Money System That Works Every Payday",
+        "message": "<div> \"A Simple Money System That Works Every Payday\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.416,
+        "lastSeen": 25.447,
+        "occurrences": 10,
+        "heldMs": 0,
+        "times": [
+          1.416,
+          4.247,
+          7.078,
+          9.909,
+          12.74,
+          15.571,
+          18.402,
+          21.233,
+          24.064,
+          25.447
+        ]
+      },
+      {
+        "selector": "#scenes-layer > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 157.77,
+          "y": 1212,
+          "width": 764.46,
+          "height": 111.55
+        },
+        "time": 1.416,
+        "rect": {
+          "left": 157.77,
+          "top": 1212,
+          "right": 922.23,
+          "bottom": 1323.55,
+          "width": 764.46,
+          "height": 111.55
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Want to save more? Stop waiting to see what is",
+        "message": "<div> \"Want to save more? Stop waiting to see what is\" is outside the safe area: TikTok (right and bottom edges), Instagram Reels (bottom edge), YouTube Shorts (right and bottom edges).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.416,
+        "lastSeen": 1.416,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.416
+        ]
+      },
+      {
+        "selector": "#scenes-layer > div:nth-of-type(3) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 133.16,
+          "y": 1213.14,
+          "width": 62.88,
+          "height": 48.78
+        },
+        "time": 4.247,
+        "rect": {
+          "left": 133.16,
+          "top": 1213.14,
+          "right": 196.04,
+          "bottom": 1261.92,
+          "width": 62.88,
+          "height": 48.78
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "For",
+        "message": "<div> \"For\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 4.247,
+        "lastSeen": 7.078,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          4.247,
+          7.078
+        ]
+      },
+      {
+        "selector": "#scenes-layer > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) > g:nth-of-type(3) > text:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 688.98,
+          "y": 799,
+          "width": 126.04,
+          "height": 63
+        },
+        "time": 9.909,
+        "rect": {
+          "left": 688.98,
+          "top": 799,
+          "right": 815.02,
+          "bottom": 862,
+          "width": 126.04,
+          "height": 63
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "30%",
+        "message": "<text> \"30%\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 9.909,
+        "lastSeen": 15.571,
+        "occurrences": 3,
+        "heldMs": 0,
+        "times": [
+          9.909,
+          12.74,
+          15.571
+        ]
+      },
+      {
+        "selector": "#scenes-layer > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) > g:nth-of-type(3) > text:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 688.78,
+          "y": 881,
+          "width": 126.44,
+          "height": 29
+        },
+        "time": 9.909,
+        "rect": {
+          "left": 688.78,
+          "top": 881,
+          "right": 815.22,
+          "bottom": 910,
+          "width": 126.44,
+          "height": 29
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "LIFESTYLE",
+        "message": "<text> \"LIFESTYLE\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 9.909,
+        "lastSeen": 15.571,
+        "occurrences": 3,
+        "heldMs": 0,
+        "times": [
+          9.909,
+          12.74,
+          15.571
+        ]
+      },
+      {
+        "selector": "#scenes-layer > div:nth-of-type(4) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 165.31,
+          "y": 1212,
+          "width": 749.36,
+          "height": 103
+        },
+        "time": 9.909,
+        "rect": {
+          "left": 165.31,
+          "top": 1212,
+          "right": 914.67,
+          "bottom": 1315,
+          "width": 749.36,
+          "height": 103
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Try a simple 50/30/20 split: needs, wants, and s",
+        "message": "<div> \"Try a simple 50/30/20 split: needs, wants, and s\" is outside the safe area: TikTok (right and bottom edges), Instagram Reels (bottom edge), YouTube Shorts (right and bottom edges).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 9.909,
+        "lastSeen": 15.571,
+        "occurrences": 3,
+        "heldMs": 0,
+        "times": [
+          9.909,
+          12.74,
+          15.571
+        ]
+      },
+      {
+        "selector": "#scenes-layer > div:nth-of-type(5) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 168.17,
+          "y": 1212,
+          "width": 743.66,
+          "height": 103
+        },
+        "time": 18.402,
+        "rect": {
+          "left": 168.17,
+          "top": 1212,
+          "right": 911.83,
+          "bottom": 1315,
+          "width": 743.66,
+          "height": 103
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Build an emergency fund toward three months of e",
+        "message": "<div> \"Build an emergency fund toward three months of e\" is outside the safe area: TikTok (right and bottom edges), Instagram Reels (bottom edge), YouTube Shorts (right and bottom edges).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 18.402,
+        "lastSeen": 18.402,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          18.402
+        ]
+      },
+      {
+        "selector": "#scenes-layer > div:nth-of-type(6) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 123.09,
+          "y": 1185,
+          "width": 657.72,
+          "height": 53.36
+        },
+        "time": 21.233,
+        "rect": {
+          "left": 123.09,
+          "top": 1185,
+          "right": 780.81,
+          "bottom": 1238.36,
+          "width": 657.72,
+          "height": 53.36
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Make the system automatic, then",
+        "message": "<div> \"Make the system automatic, then\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 21.233,
+        "lastSeen": 25.447,
+        "occurrences": 3,
+        "heldMs": 0,
+        "times": [
+          21.233,
+          24.064,
+          25.447
+        ]
+      },
+      {
+        "selector": "#ctaPill",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 209.17,
+          "y": 1658,
+          "width": 661.64,
+          "height": 46
+        },
+        "time": 24.064,
+        "rect": {
+          "left": 209.17,
+          "top": 1658,
+          "right": 870.81,
+          "bottom": 1704,
+          "width": 661.64,
+          "height": 46
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Save this & Follow @WealthPulseAI",
+        "message": "<div> \"Save this & Follow @WealthPulseAI\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 24.064,
+        "lastSeen": 25.447,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          24.064,
+          25.447
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 1.416,
+        "selector": "#orb1",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": -158.66,
+          "top": 359.11,
+          "right": 481.34,
+          "bottom": 999.11,
+          "width": 640,
+          "height": 640
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 158.66
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -158.66,
+          "y": 359.11,
+          "width": 640,
+          "height": 640
+        },
+        "firstSeen": 1.416,
+        "lastSeen": 15.571,
+        "occurrences": 6,
+        "heldMs": 0,
+        "times": [
+          1.416,
+          4.247,
+          7.078,
+          9.909,
+          12.74,
+          15.571
+        ]
+      },
+      {
+        "code": "panel_out_of_canvas",
+        "severity": "info",
+        "time": 1.416,
+        "selector": "#orb2",
+        "message": "Painted panel extends outside the composition canvas.",
+        "rect": {
+          "left": 658.81,
+          "top": 1040.89,
+          "right": 1218.81,
+          "bottom": 1600.89,
+          "width": 560,
+          "height": 560
+        },
+        "containerSelector": "#root",
+        "text": "",
+        "fixHint": "Move the panel inward, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "right": 138.81
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 658.81,
+          "y": 1040.89,
+          "width": 560,
+          "height": 560
+        },
+        "firstSeen": 1.416,
+        "lastSeen": 15.571,
+        "occurrences": 6,
+        "heldMs": 0,
+        "times": [
+          1.416,
+          4.247,
+          7.078,
+          9.909,
+          12.74,
+          15.571
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 21.233,
+        "selector": "#scenes-layer > div:nth-of-type(6) > div:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) > circle:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 330.91,
+          "top": 617.91,
+          "right": 749.09,
+          "bottom": 1036.09,
+          "width": 418.19,
+          "height": 418.19
+        },
+        "containerSelector": "#scenes-layer > div:nth-of-type(6) > div:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1)",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 350,
+          "top": 637,
+          "right": 730,
+          "bottom": 1017,
+          "width": 380,
+          "height": 380
+        },
+        "overflow": {
+          "left": 19.09,
+          "right": 19.09,
+          "top": 19.09,
+          "bottom": 19.09
+        },
+        "dataAttributes": {
+          "data-svg-origin": "190 190"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 330.91,
+          "y": 617.91,
+          "width": 418.19,
+          "height": 418.19
+        },
+        "firstSeen": 21.233,
+        "lastSeen": 21.233,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          21.233
+        ]
+      }
+    ],
+    "duration": 25.48,
+    "samples": [
+      1.416,
+      4.247,
+      7.078,
+      9.909,
+      12.74,
+      15.571,
+      18.402,
+      21.233,
+      24.064,
+      25.447
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 14,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.416,
+      7.078,
+      12.74,
+      18.402,
+      24.064
+    ],
+    "checked": 81,
+    "passed": 81
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 8,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "film_silent",
+        "severity": "warning",
+        "message": "This 25 s film has no sound source (no <audio>, no <video> with sound): add a music bed and sounds on the visible actions unless the person asked for silence; see references/sound.md.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Want to save more? Stop waiting to see what is left at th...\" (17 words) is on screen 2.60 s (±0.01 s), under its 4.20 s floor: hold it about 0.5 s + 0.3 s a word (5.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Want to save more? Stop waiting to see what is left at the end of the month.",
+        "selector": "#scenes-layer > div:nth-of-type(1) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 158.33,
+          "y": 1212.56,
+          "width": 101.78,
+          "height": 48.90000000000009
+        },
+        "time": 0.367,
+        "words": 17,
+        "seconds": 2.6,
+        "floorSeconds": 4.2,
+        "measured": [
+          {
+            "time": 0,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 0.375,
+            "opacity": 0.97,
+            "heightPx": 49
+          },
+          {
+            "time": 0.5,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 0.625,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 0.749,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 2.498,
+            "opacity": 1,
+            "heightPx": 103
+          },
+          {
+            "time": 2.623,
+            "opacity": 1,
+            "heightPx": 103
+          },
+          {
+            "time": 2.748,
+            "opacity": 1,
+            "heightPx": 103
+          },
+          {
+            "time": 2.873,
+            "opacity": 0.91,
+            "heightPx": 103
+          },
+          {
+            "time": 2.998,
+            "opacity": 0.47,
+            "heightPx": 100
+          },
+          {
+            "time": 3.123,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.247,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"On payday, set an automatic transfer to savings before yo...\" (11 words) is on screen 0.87 s (±0.01 s), under its 2.85 s floor: hold it about 0.5 s + 0.3 s a word (3.80 s here) before it leaves or changes; see references/motion.md.",
+        "text": "On payday, set an automatic transfer to savings before you spend.",
+        "selector": "#scenes-layer > div:nth-of-type(2) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 151.2,
+          "y": 1210.07,
+          "width": 228.09999999999997,
+          "height": 50.070000000000164
+        },
+        "time": 3.17,
+        "words": 11,
+        "seconds": 0.867,
+        "floorSeconds": 2.85,
+        "measured": [
+          {
+            "time": 2.873,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.998,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.123,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.247,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 3.372,
+            "opacity": 1,
+            "heightPx": 52
+          },
+          {
+            "time": 3.497,
+            "opacity": 1,
+            "heightPx": 51
+          },
+          {
+            "time": 3.622,
+            "opacity": 1,
+            "heightPx": 106
+          },
+          {
+            "time": 3.747,
+            "opacity": 1,
+            "heightPx": 103
+          },
+          {
+            "time": 3.872,
+            "opacity": 0.98,
+            "heightPx": 103
+          },
+          {
+            "time": 3.997,
+            "opacity": 0.75,
+            "heightPx": 102
+          },
+          {
+            "time": 4.122,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.247,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.372,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"For unplanned buys, wait 24 hours. If you still want it, ...\" (13 words) is on screen 2.97 s (±0.01 s), under its 3.30 s floor: hold it about 0.5 s + 0.3 s a word (4.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "For unplanned buys, wait 24 hours. If you still want it, decide then.",
+        "selector": "#scenes-layer > div:nth-of-type(3) > div:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 133.16,
+          "y": 1213.14,
+          "width": 62.879999999999995,
+          "height": 48.77999999999997
+        },
+        "time": 4.239,
+        "words": 13,
+        "seconds": 2.966,
+        "floorSeconds": 3.3,
+        "measured": [
+          {
+            "time": 3.872,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.997,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.122,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.247,
+            "opacity": 0.94,
+            "heightPx": 49
+          },
+          {
+            "time": 4.372,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 4.496,
+            "opacity": 1,
+            "heightPx": 50
+          },
+          {
+            "time": 4.621,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 6.745,
+            "opacity": 1,
+            "heightPx": 103
+          },
+          {
+            "time": 6.87,
+            "opacity": 1,
+            "heightPx": 103
+          },
+          {
+            "time": 6.995,
+            "opacity": 1,
+            "heightPx": 103
+          },
+          {
+            "time": 7.119,
+            "opacity": 0.88,
+            "heightPx": 102
+          },
+          {
+            "time": 7.244,
+            "opacity": 0.07,
+            "heightPx": 98
+          },
+          {
+            "time": 7.369,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.494,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 3 text elements stay under it for 0.5 s or more, the smallest \"LIFESTYLE\" at 7 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "LIFESTYLE",
+        "selector": "#scenes-layer > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) > g:nth-of-type(3) > text:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 689.03,
+          "y": 965.08,
+          "width": 126.66,
+          "height": 2.49
+        },
+        "time": 7.619,
+        "times": [
+          7.494,
+          7.619,
+          7.619
+        ],
+        "fontPx": 7.04,
+        "floorPx": 28,
+        "seconds": 8.119,
+        "elements": [
+          {
+            "selector": "#scenes-layer > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) > g:nth-of-type(3) > text:nth-of-type(2)",
+            "text": "LIFESTYLE",
+            "fontPx": 7.04,
+            "time": 7.619,
+            "seconds": 8.119
+          },
+          {
+            "selector": "#scenes-layer > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) > g:nth-of-type(1) > text:nth-of-type(2)",
+            "text": "NEEDS",
+            "fontPx": 17.84,
+            "time": 7.494,
+            "seconds": 8.244
+          },
+          {
+            "selector": "#scenes-layer > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) > g:nth-of-type(2) > text:nth-of-type(2)",
+            "text": "WEALTH",
+            "fontPx": 20.3,
+            "time": 7.619,
+            "seconds": 8.119
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"NEEDS\" (1 word) is on screen 0.17 s (±0.01 s), under its 0.40 s floor: hold it about 0.5 s + 0.3 s a word (0.80 s here) before it leaves or changes; see references/motion.md.",
+        "text": "NEEDS",
+        "selector": "#scenes-layer > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) > g:nth-of-type(1) > text:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 286.75,
+          "y": 875.09,
+          "width": 80.5,
+          "height": 30.840000000000032
+        },
+        "time": 7.635,
+        "words": 1,
+        "seconds": 0.172,
+        "floorSeconds": 0.4,
+        "measured": [
+          {
+            "time": 7.369,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.494,
+            "opacity": 1,
+            "heightPx": 16
+          },
+          {
+            "time": 7.619,
+            "opacity": 1,
+            "heightPx": 29
+          },
+          {
+            "time": 7.744,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 7.869,
+            "opacity": 1,
+            "heightPx": 29
+          },
+          {
+            "time": 7.994,
+            "opacity": 1,
+            "heightPx": 29
+          },
+          {
+            "time": 8.119,
+            "opacity": 1,
+            "heightPx": 29
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"WEALTH\" (1 word) is on screen 0.16 s (±0.01 s), under its 0.40 s floor: hold it about 0.5 s + 0.3 s a word (0.80 s here) before it leaves or changes; see references/motion.md.",
+        "text": "WEALTH",
+        "selector": "#scenes-layer > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) > g:nth-of-type(2) > text:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 487.91,
+          "y": 871.66,
+          "width": 104.18,
+          "height": 30.279999999999973
+        },
+        "time": 7.736,
+        "words": 1,
+        "seconds": 0.164,
+        "floorSeconds": 0.4,
+        "measured": [
+          {
+            "time": 7.369,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.494,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.619,
+            "opacity": 1,
+            "heightPx": 21
+          },
+          {
+            "time": 7.744,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 7.869,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 7.994,
+            "opacity": 1,
+            "heightPx": 29
+          },
+          {
+            "time": 8.119,
+            "opacity": 1,
+            "heightPx": 29
+          },
+          {
+            "time": 8.244,
+            "opacity": 1,
+            "heightPx": 29
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"LIFESTYLE\" (1 word) is on screen 0.16 s (±0.01 s), under its 0.40 s floor: hold it about 0.5 s + 0.3 s a word (0.80 s here) before it leaves or changes; see references/motion.md.",
+        "text": "LIFESTYLE",
+        "selector": "#scenes-layer > div:nth-of-type(4) > div:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) > g:nth-of-type(3) > text:nth-of-type(2)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 688.78,
+          "y": 874.92,
+          "width": 126.44000000000005,
+          "height": 30.889999999999986
+        },
+        "time": 7.838,
+        "words": 1,
+        "seconds": 0.164,
+        "floorSeconds": 0.4,
+        "measured": [
+          {
+            "time": 7.494,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.619,
+            "opacity": 1,
+            "heightPx": 2
+          },
+          {
+            "time": 7.744,
+            "opacity": 1,
+            "heightPx": 24
+          },
+          {
+            "time": 7.869,
+            "opacity": 1,
+            "heightPx": 31
+          },
+          {
+            "time": 7.994,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 8.119,
+            "opacity": 1,
+            "heightPx": 29
+          },
+          {
+            "time": 8.244,
+            "opacity": 1,
+            "heightPx": 29
+          },
+          {
+            "time": 8.368,
+            "opacity": 1,
+            "heightPx": 29
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 204
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "audio_none",
+        "severity": "info",
+        "message": "The film has no sound: no clip in it plays audio.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0
+      }
+    ]
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}
