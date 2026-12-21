@@ -565,6 +565,121 @@ def _build_wealth_callout_png(label: str, value: str, sub_txt: str, out_png: str
     return out_png
 
 
+def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str, headline: str, out_video: str,
+                                   word_timings: list[dict] | None = None, callout: tuple[str, str, str] | None = None) -> str | None:
+    """
+    Renders a studio-grade animated 9:16 WealthPulse AI motion-graphics reel using Hyperframes
+    (HTML/CSS/SVG/GSAP -> deterministic MP4) and muxes Edge-TTS voiceover + sidechain-ducked BGM.
+    Returns out_video on success, or None to fall back to the FFmpeg+Pixabay renderer.
+    """
+    hf_dir = os.path.join(BASE_DIR, "wealth_hyperframes")
+    if not (os.path.isdir(hf_dir) and shutil.which("npx")):
+        return None
+
+    total_dur = max(8.0, round(duration + 0.35, 2))
+    spots = [
+        ("left", 500), ("right", 620), ("center", 1060), ("left", 1180),
+        ("right", 1280), ("center", 560), ("left", 1040), ("right", 1140),
+    ]
+    random.shuffle(spots)
+
+    # Extract timed floating keywords (numbers/currency ALWAYS pop up)
+    keywords = []
+    last_end = -2.0
+    for w_item in (word_timings or []):
+        raw = str(w_item.get("word", "")).strip()
+        clean = raw.strip(".,!?;:\"'()[]")
+        low = clean.lower()
+        start_t = float(w_item["start"])
+        has_num = any(ch.isdigit() or ch in "$%" for ch in clean)
+        is_power = low in _POWER_WORDS
+        if not clean or low in _STOP_WORDS:
+            continue
+        if not has_num and start_t < last_end + 0.5:
+            continue
+        if has_num and start_t < last_end and keywords:
+            keywords[-1]["end"] = max(keywords[-1]["start"] + 0.25, round(start_t - 0.05, 2))
+        if has_num or is_power or len(clean) >= 7:
+            hold_end = min(total_dur - 2.6, max(float(w_item["end"]) + 0.45, start_t + 0.85))
+            if hold_end > start_t + 0.25:
+                x_pos, y_pos = spots[len(keywords) % len(spots)]
+                keywords.append({
+                    "text": clean.upper(),
+                    "start": round(start_t, 2),
+                    "end": round(hold_end, 2),
+                    "color": "emerald" if (has_num or is_power) else "gold",
+                    "x": x_pos,
+                    "y": y_pos,
+                })
+                last_end = hold_end
+
+    reel_payload = {
+        "duration": total_dur,
+        "badge": badge,
+        "headline": headline,
+        "callout": {
+            "label": callout[0] if callout else "",
+            "value": callout[1] if callout else "",
+            "sub": callout[2] if callout else "",
+        },
+        "keywords": keywords,
+    }
+    data_js_path = os.path.join(hf_dir, "reel_data.js")
+    with open(data_js_path, "w", encoding="utf-8") as f:
+        f.write("window.REEL_DATA = " + json.dumps(reel_payload, ensure_ascii=False, indent=2) + ";\n")
+
+    # Sync static data-duration in index.html so Hyperframes compiles the exact audio duration
+    index_html_path = os.path.join(hf_dir, "index.html")
+    if os.path.exists(index_html_path):
+        import re as _re
+        with open(index_html_path, "r", encoding="utf-8") as f:
+            html_src = f.read()
+        html_src = _re.sub(r'data-duration="[^"]+"', f'data-duration="{total_dur:.2f}"', html_src, count=1)
+        with open(index_html_path, "w", encoding="utf-8") as f:
+            f.write(html_src)
+
+    raw_hf_mp4 = os.path.join(os.path.dirname(out_video), "hf_visual.mp4")
+    try:
+        print(f"✨ Rendering WealthPulse AI with Hyperframes ({total_dur:.1f}s, {len(keywords)} animated keywords)...")
+        subprocess.run(
+            ["npx", "--yes", "hyperframes@0.10.58", "render", "--output", raw_hf_mp4],
+            cwd=hf_dir,
+            check=True,
+            timeout=300,
+        )
+        if not (os.path.exists(raw_hf_mp4) and os.path.getsize(raw_hf_mp4) > 50000):
+            return None
+
+        # Mux Hyperframes animated video with Edge-TTS voiceover + soft sidechain-ducked BGM
+        ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
+        bg_music = os.path.join(BASE_DIR, "assets", "audio", "news_bg.mp3")
+        if os.path.exists(bg_music) and os.path.getsize(bg_music) > 50000:
+            a_filter = (
+                f"[1:a]volume=1.0,asplit=2[av1][av2];"
+                f"[2:a]volume=0.08,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
+                f"[abg][av1]sidechaincompress=threshold=0.035:ratio=4.0:attack=60:release=350[ducked];"
+                f"[av2][ducked]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
+            )
+            cmd = [
+                ffmpeg, "-y", "-i", raw_hf_mp4, "-i", audio_path, "-stream_loop", "-1", "-i", bg_music,
+                "-filter_complex", a_filter, "-map", "0:v:0", "-map", "[aout]",
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-t", f"{total_dur:.2f}", "-movflags", "+faststart", out_video
+            ]
+        else:
+            cmd = [
+                ffmpeg, "-y", "-i", raw_hf_mp4, "-i", audio_path,
+                "-map", "0:v:0", "-map", "1:a:0",
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-t", f"{total_dur:.2f}", "-movflags", "+faststart", out_video
+            ]
+        subprocess.run(cmd, check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return out_video
+    except Exception as e:
+        print(f"Notice: Hyperframes render fallback triggered ({e}); using FFmpeg+Pixabay renderer.")
+        return None
+
+
 def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge: str, headline: str, out_video: str,
                        word_timings: list[dict] | None = None, callout: tuple[str, str, str] | None = None) -> str:
     ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
@@ -807,22 +922,22 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
         audio_mp3 = os.path.join(work_dir, "voice.mp3")
         word_timings = asyncio.run(_tts_with_timings(script, pinfo["voice"], audio_mp3))
         dur = _ffprobe_duration(audio_mp3)
-        clips = fetch_fintech_videos(chosen_pillar, count=2)
         out_video = os.path.join(work_dir, f"wealth_reel_{int(time.time())}.mp4")
         callout = (
             story.get("callout_label", pinfo["badge"]),
             story.get("callout_value", ""),
             story.get("callout_sub", ""),
         )
-        render_wealth_reel(clips, audio_mp3, dur, pinfo["badge"], headline, out_video, word_timings=word_timings, callout=callout)
-
-        # Clean downloaded temp clips
-        for c in clips:
-            if os.path.exists(c):
-                try:
-                    os.remove(c)
-                except Exception:
-                    pass
+        hf_out = render_wealth_reel_hyperframes(audio_mp3, dur, pinfo["badge"], headline, out_video, word_timings=word_timings, callout=callout)
+        if not hf_out:
+            clips = fetch_fintech_videos(chosen_pillar, count=2)
+            render_wealth_reel(clips, audio_mp3, dur, pinfo["badge"], headline, out_video, word_timings=word_timings, callout=callout)
+            for c in clips:
+                if os.path.exists(c):
+                    try:
+                        os.remove(c)
+                    except Exception:
+                        pass
 
         if dry_run:
             saved = os.path.join(OUTPUT_DIR, os.path.basename(out_video))
