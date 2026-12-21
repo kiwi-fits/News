@@ -565,64 +565,72 @@ def _build_wealth_callout_png(label: str, value: str, sub_txt: str, out_png: str
     return out_png
 
 
+def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_dur: float) -> list[dict]:
+    """Splits the script into sentences and maps each sentence to a timed animated graphical scene."""
+    import re as _re
+    raw_sents = [s.strip() for s in _re.split(r'(?<=[.!?])\s+', (script or "").strip()) if s.strip()]
+    if not raw_sents:
+        return []
+
+    # Estimate sentence timestamps proportionally from word counts (or exact Edge-TTS word timings)
+    total_words = max(1, sum(len(s.split()) for s in raw_sents))
+    scenes = []
+    cur_t = 0.2
+    usable_dur = max(4.0, total_dur - 2.6)
+
+    for idx, sent in enumerate(raw_sents):
+        w_cnt = max(1, len(sent.split()))
+        seg_dur = usable_dur * (w_cnt / total_words)
+        end_t = min(total_dur - 0.4, cur_t + seg_dur)
+        low = sent.lower()
+
+        # Pick best animated SVG graphic for this sentence
+        if any(k in low for k in ("bucket", "50%", "20%", "30%", "budget", "rule", "split")):
+            graphic = "buckets"
+        elif any(k in low for k in ("ai", "prompt", "tool", "automate", "bot", "chatgpt", "workflow")):
+            graphic = "ai"
+        elif any(k in low for k in ("invest", "return", "compound", "grow", "year", "stock", "market")):
+            graphic = "chart"
+        elif any(k in low for k in ("$", "dollar", "money", "income", "earn", "broke", "raise", "save")):
+            graphic = "shield"
+        else:
+            graphic = ("chart", "ai", "shield", "rocket")[idx % 4]
+
+        # Extract any prominent number/stat in the sentence for the top-right stat chip
+        m_stat = _re.search(r'(\$[0-9,]+(?:\.[0-9]+)?|\b\d+(?:\.\d+)?[%xX]\b)', sent)
+        stat_val = m_stat.group(1).upper() if m_stat else ""
+
+        scenes.append({
+            "badge": f"POINT {idx + 1:02d}",
+            "stat": stat_val,
+            "graphic": graphic,
+            "text": sent,
+            "start": round(cur_t, 2),
+            "end": round(end_t, 2),
+        })
+        cur_t = end_t
+    return scenes
+
+
 def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str, headline: str, out_video: str,
-                                   word_timings: list[dict] | None = None, callout: tuple[str, str, str] | None = None) -> str | None:
+                                   word_timings: list[dict] | None = None, callout: tuple[str, str, str] | None = None,
+                                   script: str = "") -> str | None:
     """
     Renders a studio-grade animated 9:16 WealthPulse AI motion-graphics reel using Hyperframes
-    (HTML/CSS/SVG/GSAP -> deterministic MP4) and muxes Edge-TTS voiceover + sidechain-ducked BGM.
-    Returns out_video on success, or None to fall back to the FFmpeg+Pixabay renderer.
+    with a dedicated animated SVG graphical scene for every sentence, then muxes voiceover + BGM.
     """
     hf_dir = os.path.join(BASE_DIR, "wealth_hyperframes")
     if not (os.path.isdir(hf_dir) and shutil.which("npx")):
         return None
 
     total_dur = max(8.0, round(duration + 0.35, 2))
-    spots = [
-        ("left", 500), ("right", 620), ("center", 1060), ("left", 1180),
-        ("right", 1280), ("center", 560), ("left", 1040), ("right", 1140),
-    ]
-    random.shuffle(spots)
-
-    # Extract timed floating keywords (numbers/currency ALWAYS pop up)
-    keywords = []
-    last_end = -2.0
-    for w_item in (word_timings or []):
-        raw = str(w_item.get("word", "")).strip()
-        clean = raw.strip(".,!?;:\"'()[]")
-        low = clean.lower()
-        start_t = float(w_item["start"])
-        has_num = any(ch.isdigit() or ch in "$%" for ch in clean)
-        is_power = low in _POWER_WORDS
-        if not clean or low in _STOP_WORDS:
-            continue
-        if not has_num and start_t < last_end + 0.5:
-            continue
-        if has_num and start_t < last_end and keywords:
-            keywords[-1]["end"] = max(keywords[-1]["start"] + 0.25, round(start_t - 0.05, 2))
-        if has_num or is_power or len(clean) >= 7:
-            hold_end = min(total_dur - 2.6, max(float(w_item["end"]) + 0.45, start_t + 0.85))
-            if hold_end > start_t + 0.25:
-                x_pos, y_pos = spots[len(keywords) % len(spots)]
-                keywords.append({
-                    "text": clean.upper(),
-                    "start": round(start_t, 2),
-                    "end": round(hold_end, 2),
-                    "color": "emerald" if (has_num or is_power) else "gold",
-                    "x": x_pos,
-                    "y": y_pos,
-                })
-                last_end = hold_end
+    scenes = _build_sentence_scenes(script, word_timings, total_dur)
 
     reel_payload = {
         "duration": total_dur,
         "badge": badge,
         "headline": headline,
-        "callout": {
-            "label": callout[0] if callout else "",
-            "value": callout[1] if callout else "",
-            "sub": callout[2] if callout else "",
-        },
-        "keywords": keywords,
+        "scenes": scenes,
     }
     data_js_path = os.path.join(hf_dir, "reel_data.js")
     with open(data_js_path, "w", encoding="utf-8") as f:
@@ -640,7 +648,7 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
 
     raw_hf_mp4 = os.path.join(os.path.dirname(out_video), "hf_visual.mp4")
     try:
-        print(f"✨ Rendering WealthPulse AI with Hyperframes ({total_dur:.1f}s, {len(keywords)} animated keywords)...")
+        print(f"✨ Rendering WealthPulse AI with Hyperframes ({total_dur:.1f}s, {len(scenes)} animated sentence scenes)...")
         subprocess.run(
             ["npx", "--yes", "hyperframes@0.10.58", "render", "--output", raw_hf_mp4],
             cwd=hf_dir,
@@ -928,7 +936,7 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
             story.get("callout_value", ""),
             story.get("callout_sub", ""),
         )
-        hf_out = render_wealth_reel_hyperframes(audio_mp3, dur, pinfo["badge"], headline, out_video, word_timings=word_timings, callout=callout)
+        hf_out = render_wealth_reel_hyperframes(audio_mp3, dur, pinfo["badge"], headline, out_video, word_timings=word_timings, callout=callout, script=script)
         if not hf_out:
             clips = fetch_fintech_videos(chosen_pillar, count=2)
             render_wealth_reel(clips, audio_mp3, dur, pinfo["badge"], headline, out_video, word_timings=word_timings, callout=callout)

@@ -7,8 +7,8 @@
     <script src="./reel_data.js"></script>
     <style>
       :root {
-        --bg: #070b16;
-        --card: #0d1428;
+        --bg: #060a14;
+        --card: #0c1326;
         --emerald: #10b981;
         --gold: #f59e0b;
         --cyan: #38bdf8;
@@ -18,205 +18,99 @@
       }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body {
-        width: 1080px;
-        height: 1920px;
-        overflow: hidden;
-        background: var(--bg);
-        font-family: var(--font);
+        width: 1080px; height: 1920px; overflow: hidden;
+        background: var(--bg); font-family: var(--font);
       }
       #root {
-        position: relative;
-        width: 1080px;
-        height: 1920px;
-        overflow: hidden;
-        background: radial-gradient(circle at 50% 28%, #16284f 0%, #0a1020 55%, #050811 100%);
+        position: relative; width: 1080px; height: 1920px; overflow: hidden;
+        background: radial-gradient(circle at 50% 25%, #162a52 0%, #090f1f 55%, #050811 100%);
       }
       .grid-bg {
-        position: absolute;
-        inset: -140px;
+        position: absolute; inset: -140px;
         background-image:
           linear-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px),
           linear-gradient(90deg, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
         background-size: 68px 68px;
       }
       .orb { position: absolute; border-radius: 50%; filter: blur(110px); }
-      .orb-1 { width: 640px; height: 640px; background: var(--emerald); opacity: 0.28; top: 380px; left: -160px; }
+      .orb-1 { width: 640px; height: 640px; background: var(--emerald); opacity: 0.28; top: 360px; left: -160px; }
       .orb-2 { width: 560px; height: 560px; background: var(--gold); opacity: 0.22; bottom: 320px; right: -140px; }
-      .orb-3 { width: 420px; height: 420px; background: var(--cyan); opacity: 0.16; top: 900px; left: 320px; }
-
-      /* Center Motion Stage: Animated Fintech Dashboard + Icons + Bars */
-      .stage {
-        position: absolute;
-        top: 430px;
-        left: 60px;
-        right: 60px;
-        height: 920px;
-        z-index: 5;
-      }
-      .glass-panel {
-        position: absolute;
-        inset: 0;
-        border-radius: 44px;
-        background: linear-gradient(145deg, rgba(16, 26, 50, 0.72), rgba(7, 11, 22, 0.85));
-        border: 2px solid rgba(16, 185, 129, 0.35);
-        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), inset 0 0 60px rgba(16, 185, 129, 0.08);
-      }
-      .stage-svg {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-      }
-      /* Floating Icon Badges */
-      .icon-badge {
-        position: absolute;
-        width: 132px;
-        height: 132px;
-        border-radius: 34px;
-        background: #0d162c;
-        border: 3px solid var(--emerald);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), 0 0 30px rgba(16, 185, 129, 0.28);
-      }
-      .icon-badge.gold {
-        border-color: var(--gold);
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), 0 0 30px rgba(245, 158, 11, 0.28);
-      }
-      #iconChip { top: 44px; left: 48px; }
-      #iconTrend { top: 44px; right: 48px; }
-      #iconShield { bottom: 48px; left: 48px; }
-
-      /* Live Animated Stat Pill inside Stage */
-      .metric-box {
-        position: absolute;
-        bottom: 48px;
-        right: 48px;
-        background: #0a1020;
-        border: 3px solid var(--gold);
-        border-radius: 28px;
-        padding: 20px 34px;
-        text-align: right;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-      }
-      .metric-lbl { color: var(--slate); font-size: 22px; font-weight: 700; letter-spacing: 0.08em; }
-      .metric-num { color: var(--gold); font-size: 56px; font-weight: 900; margin-top: 4px; }
 
       /* Top Header */
       .header-wrap {
-        position: absolute;
-        top: 78px;
-        left: 60px;
-        right: 60px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        z-index: 10;
+        position: absolute; top: 76px; left: 60px; right: 60px;
+        display: flex; flex-direction: column; align-items: center; z-index: 10;
       }
       .brand-pill {
-        background: #0a0f1e;
-        border: 3px solid var(--gold);
-        border-radius: 999px;
-        padding: 15px 42px;
-        color: var(--gold);
-        font-size: 30px;
-        font-weight: 800;
-        letter-spacing: 0.06em;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        background: #0a0f1e; border: 3px solid var(--gold); border-radius: 999px;
+        padding: 14px 40px; color: var(--gold); font-size: 29px; font-weight: 800;
+        letter-spacing: 0.06em; box-shadow: 0 12px 32px rgba(0,0,0,0.55);
       }
       .headline {
-        margin-top: 24px;
-        text-align: center;
-        color: var(--white);
-        font-size: 48px;
-        font-weight: 800;
-        line-height: 1.24;
-        text-shadow: 0 6px 24px rgba(0, 0, 0, 0.75);
-        max-width: 940px;
+        margin-top: 22px; text-align: center; color: var(--white);
+        font-size: 46px; font-weight: 800; line-height: 1.24;
+        text-shadow: 0 6px 24px rgba(0,0,0,0.75); max-width: 940px;
       }
 
-      /* Mid-Reel Solid Callout Card */
-      .callout-card {
-        position: absolute;
-        top: 720px;
-        left: 96px;
-        right: 96px;
-        background: #0a0f1e;
-        border: 4px solid var(--emerald);
-        border-radius: 36px;
-        padding: 34px 40px 38px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.82), 0 0 48px rgba(16, 185, 129, 0.3);
-        z-index: 18;
-        opacity: 0;
+      /* Sentence-by-Sentence Animated Graphical Scenes */
+      #scenes-layer {
+        position: absolute; top: 410px; left: 64px; right: 64px; height: 1060px; z-index: 15;
       }
-      .callout-badge {
-        background: var(--gold);
-        color: #0a0f1e;
-        font-size: 28px;
-        font-weight: 900;
-        letter-spacing: 0.06em;
-        padding: 10px 36px;
-        border-radius: 999px;
+      .scene-card {
+        position: absolute; inset: 0; opacity: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
       }
-      .callout-value {
-        margin-top: 22px;
-        color: var(--emerald);
-        font-size: 60px;
-        font-weight: 900;
-        text-align: center;
-        line-height: 1.15;
+      .visual-box {
+        width: 920px; height: 610px; border-radius: 44px;
+        background: linear-gradient(155deg, rgba(16, 26, 52, 0.94), rgba(8, 12, 24, 0.98));
+        border: 3px solid rgba(16, 185, 129, 0.55);
+        box-shadow: 0 30px 90px rgba(0,0,0,0.72), inset 0 0 50px rgba(16, 185, 129, 0.12);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        position: relative; overflow: hidden;
       }
-      .callout-sub {
-        margin-top: 14px;
-        color: var(--slate);
-        font-size: 29px;
-        font-weight: 600;
-        text-align: center;
+      .visual-box.gold-theme {
+        border-color: rgba(245, 158, 11, 0.6);
+        box-shadow: 0 30px 90px rgba(0,0,0,0.72), inset 0 0 50px rgba(245, 158, 11, 0.12);
       }
-
-      /* Floating Shadowed Keyword Pop-Ups (No Background Box) */
-      #keywords-layer { position: absolute; inset: 0; z-index: 22; pointer-events: none; }
-      .kw-word {
-        position: absolute;
-        font-size: 92px;
-        font-weight: 900;
-        letter-spacing: 0.02em;
-        white-space: nowrap;
-        opacity: 0;
-        -webkit-text-stroke: 4px #060913;
-        paint-order: stroke fill;
-        text-shadow: 0 12px 30px rgba(0, 0, 0, 0.9), 0 4px 10px rgba(0, 0, 0, 0.95);
+      .step-pill {
+        position: absolute; top: 34px; left: 40px;
+        background: var(--gold); color: #0a0f1e;
+        font-size: 26px; font-weight: 900; letter-spacing: 0.06em;
+        padding: 10px 28px; border-radius: 999px;
       }
-      .kw-emerald { color: var(--emerald); }
-      .kw-gold { color: var(--gold); }
+      .step-pill.emerald { background: var(--emerald); color: #06120e; }
+      .stat-chip {
+        position: absolute; top: 34px; right: 40px;
+        background: #0a0f1e; border: 2px solid var(--emerald);
+        color: var(--emerald); font-size: 32px; font-weight: 900;
+        padding: 8px 26px; border-radius: 999px;
+      }
+      .graphic-wrap {
+        width: 780px; height: 420px; display: flex; align-items: center; justify-content: center;
+        margin-top: 38px;
+      }
+      .sentence-caption {
+        margin-top: 38px; width: 920px; padding: 30px 40px;
+        border-radius: 30px; background: #0a0f1e;
+        border: 2px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 18px 46px rgba(0,0,0,0.65);
+        color: var(--white); font-size: 40px; font-weight: 700;
+        line-height: 1.35; text-align: center;
+      }
+      .hl-em { color: var(--emerald); font-weight: 900; }
+      .hl-gd { color: var(--gold); font-weight: 900; }
 
       /* Closing 2.5s Solid CTA Pill */
       .cta-pill {
-        position: absolute;
-        bottom: 224px;
-        left: 84px;
-        right: 84px;
-        height: 108px;
-        background: #0a0f1e;
-        border: 3px solid var(--emerald);
-        border-radius: 54px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--white);
-        font-size: 38px;
-        font-weight: 800;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-        z-index: 25;
-        opacity: 0;
+        position: absolute; bottom: 185px; left: 84px; right: 84px; height: 108px;
+        background: #0a0f1e; border: 3px solid var(--emerald); border-radius: 54px;
+        display: flex; align-items: center; justify-content: center;
+        color: var(--white); font-size: 38px; font-weight: 800;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.75); z-index: 25; opacity: 0;
       }
       .progress-track {
         position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
-        background: rgba(255, 255, 255, 0.16); z-index: 30;
+        background: rgba(255,255,255,0.16); z-index: 30;
       }
       .progress-fill {
         width: 100%; height: 100%; background: var(--emerald);
@@ -229,196 +123,130 @@
       <div class="grid-bg" id="gridBg"></div>
       <div class="orb orb-1" id="orb1"></div>
       <div class="orb orb-2" id="orb2"></div>
-      <div class="orb orb-3" id="orb3"></div>
 
       <div class="header-wrap">
         <div class="brand-pill" id="brandPill">WEALTHPULSE AI • SMART MONEY</div>
         <div class="headline" id="headlineText">What Happens If You Invest $5 a Day?</div>
       </div>
 
-      <!-- Animated Fintech Motion-Graphics Stage -->
-      <div class="stage" id="stage">
-        <div class="glass-panel"></div>
-
-        <!-- Animated SVG Bar Chart + Glowing Growth Curve + Pulse Dot -->
-        <svg class="stage-svg" viewBox="0 0 960 920" fill="none">
-          <defs>
-            <linearGradient id="barEm" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#34d399" />
-              <stop offset="100%" stop-color="#065f46" stop-opacity="0.35" />
-            </linearGradient>
-            <linearGradient id="barGd" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fbbf24" />
-              <stop offset="100%" stop-color="#92400e" stop-opacity="0.35" />
-            </linearGradient>
-            <linearGradient id="curveGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#10b981" />
-              <stop offset="100%" stop-color="#f59e0b" />
-            </linearGradient>
-          </defs>
-
-          <!-- Horizontal chart guide lines -->
-          <line x1="70" y1="680" x2="890" y2="680" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
-          <line x1="70" y1="530" x2="890" y2="530" stroke="rgba(255,255,255,0.08)" stroke-width="2" stroke-dasharray="8 8" />
-          <line x1="70" y1="380" x2="890" y2="380" stroke="rgba(255,255,255,0.08)" stroke-width="2" stroke-dasharray="8 8" />
-
-          <!-- 5 Animated Rising Bars -->
-          <rect id="bar1" x="115" y="540" width="96" height="140" rx="18" fill="url(#barEm)" />
-          <rect id="bar2" x="265" y="450" width="96" height="230" rx="18" fill="url(#barEm)" />
-          <rect id="bar3" x="415" y="360" width="96" height="320" rx="18" fill="url(#barEm)" />
-          <rect id="bar4" x="565" y="275" width="96" height="405" rx="18" fill="url(#barGd)" />
-          <rect id="bar5" x="715" y="195" width="96" height="485" rx="18" fill="url(#barGd)" />
-
-          <!-- Glowing Growth Trend Curve -->
-          <path id="chartLine" d="M 110 560 C 240 530, 320 430, 460 350 C 590 275, 670 230, 810 155" stroke="url(#curveGrad)" stroke-width="10" stroke-linecap="round" />
-          <circle id="pulseDot" cx="810" cy="155" r="18" fill="#fbbf24" opacity="0" />
-          <circle id="pulseRing" cx="810" cy="155" r="36" stroke="#fbbf24" stroke-width="4" opacity="0" />
-        </svg>
-
-        <!-- Animated AI Spark / Chip Icon -->
-        <div class="icon-badge" id="iconChip">
-          <svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="6" y="6" width="12" height="12" rx="3" />
-            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" />
-            <circle cx="12" cy="12" r="2.2" fill="#10b981" />
-          </svg>
-        </div>
-
-        <!-- Animated Rising Wealth Arrow Icon -->
-        <div class="icon-badge gold" id="iconTrend">
-          <svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
-            <polyline points="16 7 22 7 22 13" />
-          </svg>
-        </div>
-
-        <!-- Animated Shield / Dollar Icon -->
-        <div class="icon-badge" id="iconShield">
-          <svg width="66" height="66" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2L4 5v6c0 5.5 3.4 10.5 8 12 4.6-1.5 8-6.5 8-12V5l-8-3z" />
-            <path d="M12 7v10M9.5 10c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 2-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2" />
-          </svg>
-        </div>
-
-        <!-- Live Ticking Growth Counter -->
-        <div class="metric-box" id="metricBox">
-          <div class="metric-lbl">COMPOUND GROWTH</div>
-          <div class="metric-num" id="metricNum">+0%</div>
-        </div>
-      </div>
-
-      <div class="callout-card" id="calloutCard">
-        <div class="callout-badge" id="calloutBadge">COMPOUNDING STAT</div>
-        <div class="callout-value" id="calloutValue">$5/day -> $100,000</div>
-        <div class="callout-sub" id="calloutSub">At 10% avg annual return over 20 years</div>
-      </div>
-
-      <div id="keywords-layer"></div>
+      <div id="scenes-layer"></div>
 
       <div class="cta-pill" id="ctaPill">Save this &amp; Follow @WealthPulseAI</div>
-
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     </div>
 
     <script>
       const D = window.REEL_DATA || {};
       const dur = Math.max(8, Number(D.duration) || 25);
-      const root = document.getElementById("root");
-      root.setAttribute("data-duration", String(dur));
-
+      document.getElementById("root").setAttribute("data-duration", String(dur));
       document.getElementById("brandPill").textContent = "WEALTHPULSE AI • " + (D.badge || "SMART MONEY");
       document.getElementById("headlineText").textContent = D.headline || "Build Wealth Smarter with AI";
 
-      const callout = D.callout || {};
-      const hasCallout = Boolean(callout.value);
-      if (hasCallout) {
-        document.getElementById("calloutBadge").textContent = (callout.label || "KEY TAKEAWAY").toUpperCase();
-        document.getElementById("calloutValue").textContent = callout.value;
-        document.getElementById("calloutSub").textContent = callout.sub || "";
+      function svgForType(type, idx) {
+        if (type === "chart") {
+          return `<svg class="anim-svg" width="700" height="380" viewBox="0 0 700 380" fill="none">
+            <defs>
+              <linearGradient id="gEm${idx}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#064e3b" stop-opacity="0.3"/></linearGradient>
+              <linearGradient id="gGd${idx}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#78350f" stop-opacity="0.3"/></linearGradient>
+            </defs>
+            <line x1="40" y1="330" x2="660" y2="330" stroke="rgba(255,255,255,0.16)" stroke-width="3"/>
+            <rect class="bar-el" x="75" y="230" width="84" height="100" rx="14" fill="url(#gEm${idx})"/>
+            <rect class="bar-el" x="195" y="180" width="84" height="150" rx="14" fill="url(#gEm${idx})"/>
+            <rect class="bar-el" x="315" y="130" width="84" height="200" rx="14" fill="url(#gEm${idx})"/>
+            <rect class="bar-el" x="435" y="85" width="84" height="245" rx="14" fill="url(#gGd${idx})"/>
+            <rect class="bar-el" x="555" y="40" width="84" height="290" rx="14" fill="url(#gGd${idx})"/>
+            <path class="line-el" d="M 85 245 C 210 210, 320 140, 600 45" stroke="#fbbf24" stroke-width="9" stroke-linecap="round"/>
+            <circle class="dot-el" cx="600" cy="45" r="15" fill="#fbbf24"/>
+          </svg>`;
+        }
+        if (type === "ai") {
+          return `<svg class="anim-svg" width="380" height="380" viewBox="0 0 380 380" fill="none">
+            <circle class="ring-el" cx="190" cy="190" r="148" stroke="#10b981" stroke-width="4" stroke-dasharray="18 14" opacity="0.6"/>
+            <circle class="ring-el2" cx="190" cy="190" r="112" stroke="#f59e0b" stroke-width="4" stroke-dasharray="10 10" opacity="0.8"/>
+            <rect x="118" y="118" width="144" height="144" rx="28" fill="#0d1b38" stroke="#10b981" stroke-width="6"/>
+            <path d="M150 92v26M190 92v26M230 92v26M150 262v26M190 262v26M230 262v26M92 150h26M92 190h26M92 230h26M262 150h26M262 190h26M262 230h26" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
+            <text x="190" y="206" text-anchor="middle" fill="#fbbf24" font-size="60" font-weight="900" font-family="sans-serif">AI</text>
+          </svg>`;
+        }
+        if (type === "buckets") {
+          return `<svg class="anim-svg" width="680" height="340" viewBox="0 0 680 340" fill="none">
+            <g class="bar-el"><rect x="40" y="70" width="175" height="220" rx="26" fill="#0d1b38" stroke="#38bdf8" stroke-width="5"/><text x="127" y="165" text-anchor="middle" fill="#38bdf8" font-size="52" font-weight="900">50%</text><text x="127" y="220" text-anchor="middle" fill="#cbd5e1" font-size="24" font-weight="700">NEEDS</text></g>
+            <g class="bar-el"><rect x="252" y="40" width="175" height="250" rx="26" fill="#0d2620" stroke="#10b981" stroke-width="5"/><text x="340" y="155" text-anchor="middle" fill="#10b981" font-size="54" font-weight="900">20%</text><text x="340" y="215" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800">WEALTH</text></g>
+            <g class="bar-el"><rect x="464" y="70" width="175" height="220" rx="26" fill="#1f180c" stroke="#f59e0b" stroke-width="5"/><text x="552" y="165" text-anchor="middle" fill="#f59e0b" font-size="52" font-weight="900">30%</text><text x="552" y="220" text-anchor="middle" fill="#cbd5e1" font-size="24" font-weight="700">LIFESTYLE</text></g>
+          </svg>`;
+        }
+        if (type === "shield") {
+          return `<svg class="anim-svg" width="360" height="360" viewBox="0 0 360 360" fill="none">
+            <circle class="ring-el" cx="180" cy="180" r="145" stroke="#f59e0b" stroke-width="4" stroke-dasharray="14 14" opacity="0.55"/>
+            <path d="M180 45 L290 92 V182 C290 252 242 298 180 322 C118 298 70 252 70 182 V92 Z" fill="#0d2320" stroke="#10b981" stroke-width="7"/>
+            <text x="180" y="212" text-anchor="middle" fill="#fbbf24" font-size="112" font-weight="900" font-family="sans-serif">$</text>
+          </svg>`;
+        }
+        return `<svg class="anim-svg" width="360" height="360" viewBox="0 0 360 360" fill="none">
+          <circle class="ring-el" cx="180" cy="180" r="142" stroke="#10b981" stroke-width="5" stroke-dasharray="20 12" opacity="0.65"/>
+          <circle cx="180" cy="180" r="96" fill="#0d1b38" stroke="#f59e0b" stroke-width="6"/>
+          <path d="M135 215 L180 125 L225 215 M180 125 V240" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      }
+
+      function highlightNumbers(text) {
+        return text.replace(/(\$[0-9,]+(?:\.[0-9]+)?|\b\d+(?:\.\d+)?[%xX]?\b)/g, '<span class="hl-em">$1</span>');
       }
 
       const tl = gsap.timeline({ paused: true });
-
-      // Background ambient motion
       tl.to("#gridBg", { x: 68, y: 68, duration: dur, ease: "none" }, 0);
       tl.to("#orb1", { x: 180, y: -120, duration: dur, ease: "sine.inOut" }, 0);
       tl.to("#orb2", { x: -160, y: 120, duration: dur, ease: "sine.inOut" }, 0);
-      tl.to("#orb3", { y: -140, scale: 1.2, duration: dur, ease: "sine.inOut" }, 0);
 
-      // Header entrance
       tl.fromTo("#brandPill", { opacity: 0, y: -30, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.08);
-      tl.fromTo("#headlineText", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.22);
+      tl.fromTo("#headlineText", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.2);
 
-      // Stage & Icons entrance + continuous floating
-      tl.fromTo("#stage", { opacity: 0, scale: 0.94, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "power3.out" }, 0.25);
-      tl.fromTo("#iconChip", { opacity: 0, scale: 0.5, rotation: -15 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.5, ease: "back.out(1.8)" }, 0.45);
-      tl.fromTo("#iconTrend", { opacity: 0, scale: 0.5, rotation: 15 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.5, ease: "back.out(1.8)" }, 0.6);
-      tl.fromTo("#iconShield", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 0.75);
-      tl.to("#iconChip", { y: -14, duration: 2.2, repeat: Math.floor(dur / 2.2), yoyo: true, ease: "sine.inOut" }, 1.0);
-      tl.to("#iconTrend", { y: 14, duration: 2.4, repeat: Math.floor(dur / 2.4), yoyo: true, ease: "sine.inOut" }, 1.1);
-      tl.to("#iconShield", { y: -12, duration: 2.6, repeat: Math.floor(dur / 2.6), yoyo: true, ease: "sine.inOut" }, 1.2);
+      const layer = document.getElementById("scenes-layer");
+      const scenes = D.scenes || [];
+      scenes.forEach((sc, idx) => {
+        const card = document.createElement("div");
+        card.className = "scene-card";
+        const isGold = idx % 2 === 1;
+        const statHtml = sc.stat ? `<div class="stat-chip">${sc.stat}</div>` : "";
+        card.innerHTML = `
+          <div class="visual-box ${isGold ? "gold-theme" : ""}">
+            <div class="step-pill ${isGold ? "" : "emerald"}">${sc.badge || ("POINT " + (idx + 1))}</div>
+            ${statHtml}
+            <div class="graphic-wrap">${svgForType(sc.graphic, idx)}</div>
+          </div>
+          <div class="sentence-caption">${highlightNumbers(sc.text || "")}</div>
+        `;
+        layer.appendChild(card);
 
-      // 5 Rising Animated Bars
-      ["#bar1", "#bar2", "#bar3", "#bar4", "#bar5"].forEach((id, idx) => {
-        tl.fromTo(id, { scaleY: 0, transformOrigin: "bottom center" }, { scaleY: 1, duration: 0.65, ease: "back.out(1.4)" }, 0.6 + idx * 0.22);
-      });
+        const st = Math.max(0.2, Number(sc.start) || 0);
+        const en = Math.min(dur - 0.3, Number(sc.end) || (st + 3.0));
+        const sd = Math.max(0.6, en - st);
 
-      // Glowing Growth Curve + Pulsing Tip Dot
-      const path = document.getElementById("chartLine");
-      const len = path.getTotalLength();
-      path.style.strokeDasharray = len;
-      path.style.strokeDashoffset = len;
-      tl.to(path, { strokeDashoffset: 0, duration: Math.min(4.5, dur * 0.35), ease: "power2.inOut" }, 0.9);
-      tl.to("#pulseDot", { opacity: 1, scale: 1.2, transformOrigin: "center", duration: 0.35 }, 2.6);
-      tl.fromTo("#pulseRing", { opacity: 0.9, scale: 0.6, transformOrigin: "center" }, { opacity: 0, scale: 1.9, duration: 1.4, repeat: Math.floor(dur / 1.5), ease: "power1.out" }, 2.7);
-
-      // Live Ticking Counter (+0% -> +240%)
-      const counter = { val: 0 };
-      const metricEl = document.getElementById("metricNum");
-      tl.fromTo("#metricBox", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.5)" }, 0.85);
-      tl.to(counter, {
-        val: 240,
-        duration: dur * 0.72,
-        ease: "power1.out",
-        onUpdate: () => { metricEl.textContent = "+" + Math.round(counter.val) + "%"; }
-      }, 1.0);
-
-      // Mid-reel Solid Callout Card
-      if (hasCallout) {
-        const cStart = Math.max(3.2, dur * 0.38);
-        const cEnd = Math.min(dur - 3.0, cStart + 5.5);
-        if (cEnd > cStart + 1.2) {
-          tl.fromTo("#calloutCard", { opacity: 0, scale: 0.8, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.5)" }, cStart);
-          tl.to("#calloutCard", { opacity: 0, scale: 0.9, y: -24, duration: 0.35, ease: "power2.in" }, cEnd);
+        tl.fromTo(card, { opacity: 0, y: 46, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)" }, st);
+        // Animate internal bars / rings / lines inside this scene
+        const bars = card.querySelectorAll(".bar-el");
+        if (bars.length) {
+          tl.fromTo(bars, { scaleY: 0, transformOrigin: "bottom center" }, { scaleY: 1, duration: 0.5, stagger: 0.1, ease: "back.out(1.4)" }, st + 0.15);
         }
-      }
-
-      // Floating Shadowed Keyword Pop-Ups
-      const kwLayer = document.getElementById("keywords-layer");
-      (D.keywords || []).forEach((kw) => {
-        const el = document.createElement("div");
-        el.className = "kw-word " + (kw.color === "gold" ? "kw-gold" : "kw-emerald");
-        el.textContent = kw.text;
-        el.style.top = (kw.y || 1120) + "px";
-        if (kw.x === "left") el.style.left = "76px";
-        else if (kw.x === "right") el.style.right = "76px";
-        else { el.style.left = "50%"; el.style.transform = "translateX(-50%)"; }
-        kwLayer.appendChild(el);
-        const st = Math.max(0.4, Number(kw.start) || 0);
-        const en = Math.min(dur - 2.6, Number(kw.end) || (st + 0.9));
-        if (en > st + 0.2) {
-          tl.fromTo(el, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.16, ease: "back.out(2.0)" }, st);
-          tl.to(el, { opacity: 0, scale: 0.9, duration: 0.14, ease: "power1.in" }, en - 0.14);
+        const rings = card.querySelectorAll(".ring-el, .ring-el2");
+        if (rings.length) {
+          tl.to(rings, { rotation: 180, transformOrigin: "center center", duration: sd, ease: "none" }, st);
+        }
+        const line = card.querySelector(".line-el");
+        if (line) {
+          const l = line.getTotalLength();
+          line.style.strokeDasharray = l;
+          line.style.strokeDashoffset = l;
+          tl.to(line, { strokeDashoffset: 0, duration: Math.min(1.6, sd * 0.6), ease: "power2.out" }, st + 0.2);
+        }
+        // Exit cleanly before next sentence
+        if (idx < scenes.length - 1) {
+          tl.to(card, { opacity: 0, y: -36, scale: 0.95, duration: 0.28, ease: "power2.in" }, Math.max(st + 0.3, en - 0.28));
         }
       });
 
-      // Closing 2.5s CTA Pill
       const ctaStart = Math.max(0, dur - 2.5);
       tl.fromTo("#ctaPill", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, ctaStart);
-
-      // Emerald Progress Bar
       tl.to("#progressFill", { scaleX: 1, duration: dur, ease: "none" }, 0);
 
       window.__timelines = window.__timelines || {};
