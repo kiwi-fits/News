@@ -130,7 +130,7 @@ def generate_live_dialogue(topic: str, verse_ref: str, target_minutes: int = 10)
                 f'[{{"speaker": "male", "text": "..."}}, {{"speaker": "female", "text": "..."}}]'
             )
             resp = client.models.generate_content(
-                model="gemini-2.5-flash",
+                model="gemini-3.5-flash-lite",
                 contents=prompt,
             )
             raw = (resp.text or "").strip()

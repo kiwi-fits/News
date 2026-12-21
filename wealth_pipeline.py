@@ -170,27 +170,34 @@ def generate_wealth_script(pillar: str, title: str, context: str) -> dict:
                 f'- "callout_value": crisp 2-5 word headline stat or tool name (e.g. "$5/day -> $100,000" or "NotebookLM")\n'
                 f'- "callout_sub": short 4-8 word explanation line under the stat'
             )
-            resp = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
-            raw = (resp.text or "").strip()
-            if "```" in raw:
-                raw = raw.split("```")[1]
-                if raw.startswith("json"):
-                    raw = raw[4:]
-            data = json.loads(raw.strip())
-            if data.get("script") and len(data["script"].split()) >= 40:
-                return data
+            for model_name in ("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash"):
+                try:
+                    resp = client.models.generate_content(model=model_name, contents=prompt)
+                    raw = (resp.text or "").strip()
+                    if "```" in raw:
+                        raw = raw.split("```")[1]
+                        if raw.startswith("json"):
+                            raw = raw[4:]
+                    data = json.loads(raw.strip())
+                    if data.get("script") and len(data["script"].split()) >= 40:
+                        return data
+                except Exception as me:
+                    print(f"Notice: Gemini model {model_name} notice: {me}")
         except Exception as e:
             print(f"Notice: Gemini wealth script fallback triggered: {e}")
 
-    # Clean fallback
-    fallback_script = context if len(context.split()) >= 50 else EVERGREEN_TOPICS[0][2]
+    # Clean rotating fallback (never repeat EVERGREEN_TOPICS[0] every time)
+    pillar_ev = [t for t in EVERGREEN_TOPICS if t[0] == pillar] or EVERGREEN_TOPICS
+    ev_choice = random.choice(pillar_ev)
+    fallback_script = context if len(context.split()) >= 50 else ev_choice[2]
+    fallback_title = title if len(context.split()) >= 50 else ev_choice[1]
     return {
-        "headline": title[:65],
+        "headline": fallback_title[:65],
         "script": fallback_script,
-        "caption": f"💡 {title}\n\nSave this & follow @WealthPulseAI for daily money & AI tips! (Educational only)\n\n#wealthpulseai #personalfinance #aitools #wealthbuilding #moneyhabits #smartmoney",
+        "caption": f"💡 {fallback_title}\n\nSave this & follow @WealthPulseAI for daily money & AI tips! (Educational only)\n\n#wealthpulseai #personalfinance #aitools #wealthbuilding #moneyhabits #smartmoney",
         "seed_comment": "💬 Do you already use this habit or AI tool? Comment YES or NO below! 👇",
         "callout_label": PILLARS.get(pillar, PILLARS["ai_tools"])["badge"],
-        "callout_value": title[:26],
+        "callout_value": fallback_title[:26],
         "callout_sub": "Save this takeaway for later",
     }
 
