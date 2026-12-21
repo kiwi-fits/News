@@ -578,33 +578,44 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
     cur_t = 0.2
     usable_dur = max(4.0, total_dur - 2.6)
 
+    prev_graphic = None
     for idx, sent in enumerate(raw_sents):
         w_cnt = max(1, len(sent.split()))
         seg_dur = usable_dur * (w_cnt / total_words)
         end_t = min(total_dur - 0.4, cur_t + seg_dur)
         low = sent.lower()
 
-        # Pick the exact animated SVG graphic matching what this sentence talks about
-        if any(k in low for k in ("time", "hour", "minute", "day", "daily", "week", "year", "early", "wait", "fast", "morning")):
-            graphic = "clock"
-        elif any(k in low for k in ("phone", "mobile", "app", "ring", "call", "notification", "scroll", "screen")):
-            graphic = "mobile"
-        elif any(k in low for k in ("laptop", "remote", "freelance", "email", "client", "side", "hustle", "work", "code")):
-            graphic = "laptop"
-        elif any(k in low for k in ("bucket", "50%", "20%", "30%", "budget", "rule", "split")):
-            graphic = "buckets"
-        elif any(k in low for k in ("ai", "prompt", "tool", "automate", "bot", "chatgpt", "workflow")):
-            graphic = "ai"
-        elif any(k in low for k in ("invest", "return", "compound", "grow", "stock", "market")):
-            graphic = "chart"
-        elif any(k in low for k in ("spend", "coffee", "car", "upgrade", "broke", "subscription", "bill", "lifestyle", "pay")):
-            graphic = "wallet"
-        elif any(k in low for k in ("mindset", "stress", "habit", "secret", "focus", "learn", "skill", "quiz", "think")):
-            graphic = "brain"
-        elif any(k in low for k in ("$", "dollar", "money", "income", "earn", "raise", "save")):
-            graphic = "shield"
-        else:
-            graphic = ("rocket", "chart", "ai", "shield")[idx % 4]
+        # Score specific concepts first so words like "day" or "year" don't hijack investing/AI sentences
+        rules = [
+            ("buckets", ("bucket", "50%", "20%", "30%", "budget", "rule", "split")),
+            ("mobile", ("phone", "mobile", "app", "ring", "call", "notification", "scroll", "screen")),
+            ("ai", ("ai", "prompt", "tool", "automate", "bot", "chatgpt", "workflow")),
+            ("laptop", ("laptop", "remote", "freelance", "email", "client", "side", "hustle", "work", "code")),
+            ("chart", ("compound", "return", "grow", "grows", "stock", "market", "invest", "investing", "$30,000", "$100,000", "million", "thousand")),
+            ("wallet", ("spend", "coffee", "car", "upgrade", "broke", "subscription", "bill", "lifestyle", "pay", "$5", "$150", "$10,000")),
+            ("brain", ("secret", "mindset", "stress", "habit", "focus", "learn", "skill", "quiz", "think", "consistent")),
+            ("clock", ("time", "timing", "hour", "hours", "minute", "early", "wait", "waiting", "fast", "morning")),
+            ("shield", ("save", "saving", "safe", "protect", "keep", "guard", "wealth", "money", "income", "earn", "raise")),
+            ("rocket", ("follow", "start", "starting", "launch", "boost", "freedom", "today")),
+        ]
+
+        # Pick highest-scoring graphic (avoiding repeating the exact same graphic back-to-back)
+        scored = []
+        for g_name, kws in rules:
+            hits = sum(1 for k in kws if k in low)
+            if hits > 0:
+                scored.append((hits, g_name))
+        scored.sort(key=lambda x: x[0], reverse=True)
+
+        graphic = None
+        for _, g_name in scored:
+            if g_name != prev_graphic:
+                graphic = g_name
+                break
+        if not graphic:
+            fallback_cycle = [g for g in ("chart", "ai", "shield", "clock", "wallet", "rocket") if g != prev_graphic]
+            graphic = fallback_cycle[idx % len(fallback_cycle)]
+        prev_graphic = graphic
 
         # Extract any prominent number/stat in the sentence for the top-right stat chip
         m_stat = _re.search(r'(\$[0-9,]+(?:\.[0-9]+)?|\b\d+(?:\.\d+)?[%xX]\b)', sent)
