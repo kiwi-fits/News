@@ -1040,7 +1040,7 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         if has_bgm and has_sfx:
             a_filter = (
                 f"[1:a]volume=1.0,asplit=2[av1][av2];"
-                f"[2:a]volume=0.14,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
+                f"[2:a]volume=0.06,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
                 f"[abg][av1]sidechaincompress=threshold=0.035:ratio=4.0:attack=60:release=350[ducked];"
                 f"[av2][ducked][3:a]amix=inputs=3:duration=first:dropout_transition=2:normalize=0[aout]"
             )
@@ -1053,7 +1053,7 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         elif has_bgm:
             a_filter = (
                 f"[1:a]volume=1.0,asplit=2[av1][av2];"
-                f"[2:a]volume=0.14,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
+                f"[2:a]volume=0.06,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
                 f"[abg][av1]sidechaincompress=threshold=0.035:ratio=4.0:attack=60:release=350[ducked];"
                 f"[av2][ducked]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
             )
@@ -1165,7 +1165,7 @@ def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge
     if bg_idx is not None:
         a_filter = (
             f";[{voice_idx}:a]volume=1.0,asplit=2[av1][av2];"
-            f"[{bg_idx}:a]volume=0.14,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
+            f"[{bg_idx}:a]volume=0.06,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
             f"[abg][av1]sidechaincompress=threshold=0.035:ratio=4.0:attack=60:release=350[ducked];"
             f"[av2][ducked]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
         )
