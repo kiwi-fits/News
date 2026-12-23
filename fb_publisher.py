@@ -236,3 +236,56 @@ def publish_christian_reel_to_facebook(video_path, headline, caption):
         page_id=CHRISTIAN_FB_PAGE_ID,
         access_token=CHRISTIAN_FB_ACCESS_TOKEN
     )
+
+
+def publish_christian_photo_to_facebook(image_path: str, caption: str, seed_comment: str = "") -> dict:
+    """Publishes a 1:1 Jesus Thought photo post directly to the 'Jesus Hears You' Facebook Page."""
+    if not CHRISTIAN_FB_PAGE_ID or not CHRISTIAN_FB_ACCESS_TOKEN:
+        return {"success": False, "error": "Missing CHRISTIAN_FB_PAGE_ID or CHRISTIAN_FB_ACCESS_TOKEN"}
+    if is_page_blocked(CHRISTIAN_FB_PAGE_ID):
+        return {"success": False, "error": "Christian Facebook Page is currently in block cooldown."}
+    if not image_path or not os.path.exists(image_path):
+        return {"success": False, "error": f"Image file not found: {image_path}"}
+
+    url = f"https://graph.facebook.com/v21.0/{CHRISTIAN_FB_PAGE_ID}/photos"
+    try:
+        with open(image_path, "rb") as img_f:
+            resp = requests.post(
+                url,
+                data={
+                    "caption": (caption or "")[:2200],
+                    "published": "true",
+                    "access_token": CHRISTIAN_FB_ACCESS_TOKEN,
+                },
+                files={"source": (os.path.basename(image_path), img_f, "image/png")},
+                timeout=60,
+            )
+        try:
+            rj = resp.json()
+        except Exception:
+            rj = {}
+        if is_error_368(resp.status_code, resp.text, rj):
+            record_page_block(CHRISTIAN_FB_PAGE_ID, code=368, message=str(rj)[:200])
+            return {"success": False, "error": "Facebook temporary block (error 368) recorded."}
+        if resp.status_code not in (200, 201) or not rj.get("id"):
+            return {"success": False, "error": f"Photo upload failed ({resp.status_code}): {str(rj)[:200]}"}
+
+        photo_id = str(rj.get("id"))
+        post_id = str(rj.get("post_id") or photo_id)
+        if seed_comment:
+            try:
+                requests.post(
+                    f"https://graph.facebook.com/v21.0/{post_id}/comments",
+                    data={"message": seed_comment[:1000], "access_token": CHRISTIAN_FB_ACCESS_TOKEN},
+                    timeout=15,
+                )
+            except Exception:
+                pass
+        return {
+            "success": True,
+            "photo_id": photo_id,
+            "post_id": post_id,
+            "url": f"https://www.facebook.com/{post_id}",
+        }
+    except Exception as e:
+        return {"success": False, "error": str(e)}
