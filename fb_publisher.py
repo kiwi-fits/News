@@ -242,8 +242,9 @@ def publish_christian_photo_to_facebook(image_path: str, caption: str, seed_comm
     """Publishes a 1:1 Jesus Thought photo post directly to the 'Jesus Hears You' Facebook Page."""
     if not CHRISTIAN_FB_PAGE_ID or not CHRISTIAN_FB_ACCESS_TOKEN:
         return {"success": False, "error": "Missing CHRISTIAN_FB_PAGE_ID or CHRISTIAN_FB_ACCESS_TOKEN"}
-    if is_page_blocked(CHRISTIAN_FB_PAGE_ID):
-        return {"success": False, "error": "Christian Facebook Page is currently in block cooldown."}
+    blocked, remaining, _ = is_page_blocked(CHRISTIAN_FB_PAGE_ID)
+    if blocked:
+        return {"success": False, "error": f"Christian Facebook Page is currently in block cooldown ({remaining}s remaining)."}
     if not image_path or not os.path.exists(image_path):
         return {"success": False, "error": f"Image file not found: {image_path}"}
 
