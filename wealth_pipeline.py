@@ -735,17 +735,153 @@ def _build_wealth_callout_png(label: str, value: str, sub_txt: str, out_png: str
     return out_png
 
 
+def _align_sentence_word_timings(raw_sents: list[str], word_timings: list[dict] | None, total_dur: float) -> list[tuple[float, float, list[dict]]]:
+    """Aligns edge-tts WordBoundary timings to each sentence and its display words."""
+    import re as _re
+    total_words = max(1, sum(len(s.split()) for s in raw_sents))
+    usable_dur = max(4.0, total_dur - 2.6)
+    wt = word_timings or []
+
+    def _norm(tok: str) -> str:
+        return _re.sub(r"[^a-z0-9]", "", (tok or "").lower())
+
+    aligned = []
+    wt_idx = 0
+    prop_t = 0.2
+
+    for sent in raw_sents:
+        disp_words = sent.split()
+        w_cnt = max(1, len(disp_words))
+        seg_dur = usable_dur * (w_cnt / total_words)
+        fallback_start = prop_t
+        fallback_end = min(total_dur - 0.35, prop_t + seg_dur)
+        prop_t = fallback_end
+
+        timed_words = []
+        for w in disp_words:
+            nw = _norm(w)
+            matched = None
+            if wt and wt_idx < len(wt):
+                for look in range(min(4, len(wt) - wt_idx)):
+                    cand = wt[wt_idx + look]
+                    nc = _norm(cand.get("word", ""))
+                    if nc and nw and (nc == nw or nw.startswith(nc) or nc.startswith(nw)):
+                        matched = cand
+                        wt_idx = wt_idx + look + 1
+                        break
+                if matched is None and not nw:
+                    matched = None
+            if matched is not None:
+                timed_words.append({
+                    "text": w,
+                    "start": round(float(matched["start"]), 3),
+                    "end": round(max(float(matched["end"]), float(matched["start"]) + 0.12), 3),
+                })
+            else:
+                timed_words.append({"text": w, "start": None, "end": None})
+
+        # Interpolate any unmatched words smoothly
+        known = [i for i, tw in enumerate(timed_words) if tw["start"] is not None]
+        if known:
+            s_start = timed_words[known[0]]["start"]
+            s_end = timed_words[known[-1]]["end"]
+            for i, tw in enumerate(timed_words):
+                if tw["start"] is None:
+                    prev_k = next((k for k in reversed(known) if k < i), None)
+                    next_k = next((k for k in known if k > i), None)
+                    if prev_k is not None and next_k is not None:
+                        frac = (i - prev_k) / max(1, next_k - prev_k)
+                        t0 = timed_words[prev_k]["end"]
+                        t1 = timed_words[next_k]["start"]
+                        est = t0 + frac * max(0.05, t1 - t0)
+                    elif prev_k is not None:
+                        est = timed_words[prev_k]["end"] + 0.04
+                    else:
+                        est = max(0.12, timed_words[next_k]["start"] - 0.14 * (next_k - i))
+                    tw["start"] = round(est, 3)
+                    tw["end"] = round(est + 0.18, 3)
+            aligned.append((s_start, s_end, timed_words))
+        else:
+            step = max(0.08, (fallback_end - fallback_start) / w_cnt)
+            for i, tw in enumerate(timed_words):
+                tw["start"] = round(fallback_start + i * step, 3)
+                tw["end"] = round(fallback_start + (i + 1) * step, 3)
+            aligned.append((fallback_start, fallback_end, timed_words))
+
+    # Enforce monotonic, non-overlapping scene boundaries
+    result = []
+    prev_end = 0.12
+    for idx, (s_start, s_end, tws) in enumerate(aligned):
+        st = max(0.12, s_start) if idx == 0 else max(prev_end, s_start)
+        if idx + 1 < len(aligned):
+            next_st = aligned[idx + 1][0]
+            en = max(st + 0.6, min(total_dur - 0.35, next_st))
+        else:
+            en = max(st + 0.6, min(total_dur - 0.35, s_end + 0.35))
+        prev_end = en
+        result.append((round(st, 2), round(en, 2), tws))
+    return result
+
+
+def _build_scene_sfx_track(timestamps: list[float], total_dur: float, work_dir: str) -> str | None:
+    """Synthesizes a clean subtle pop/whoosh SFX WAV at each scene transition."""
+    if not timestamps or total_dur <= 1.0:
+        return None
+    try:
+        import math
+        import struct
+        import wave
+
+        sr = 44100
+        n_samples = int(sr * total_dur)
+        buf = [0.0] * n_samples
+        sfx_dur = 0.14
+        sfx_len = int(sr * sfx_dur)
+        rng = random.Random(42)
+
+        for ts in timestamps:
+            if ts < 0.25 or ts > total_dur - 0.3:
+                continue
+            start_i = int(ts * sr)
+            for k in range(sfx_len):
+                pos = start_i + k
+                if pos >= n_samples:
+                    break
+                u = k / float(sfx_len)
+                # Smooth attack + exponential decay envelope
+                env = min(1.0, u / 0.12) * math.exp(-5.5 * u)
+                # Subtle rising chime 440Hz -> 820Hz
+                freq = 440.0 + 380.0 * u
+                tone = math.sin(2.0 * math.pi * freq * (k / float(sr))) * 0.14
+                # Soft air whoosh texture
+                whoosh = (rng.uniform(-1.0, 1.0)) * 0.03 * math.sin(math.pi * u)
+                buf[pos] += (tone + whoosh) * env
+
+        out_wav = os.path.join(work_dir, "sfx_track.wav")
+        with wave.open(out_wav, "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(sr)
+            frames = bytearray()
+            for s in buf:
+                v = max(-32767, min(32767, int(s * 32767.0)))
+                frames.extend(struct.pack("<h", v))
+            wf.writeframes(bytes(frames))
+        return out_wav
+    except Exception as e:
+        print(f"Notice: SFX track generation skipped ({e})")
+        return None
+
+
 def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_dur: float, assets_dir: str = "") -> list[dict]:
-    """Splits the script into sentences and maps each sentence to studio-modeled Microsoft Fluent 3D assets."""
+    """Splits the script into sentences and maps each sentence to Noto Animated Lottie + Fluent 3D assets."""
     import re as _re
     raw_sents = [s.strip() for s in _re.split(r'(?<=[.!?])\s+', (script or "").strip()) if s.strip()]
     if not raw_sents:
         return []
 
-    total_words = max(1, sum(len(s.split()) for s in raw_sents))
+    aligned_timings = _align_sentence_word_timings(raw_sents, word_timings, total_dur)
     scenes = []
-    cur_t = 0.2
-    usable_dur = max(4.0, total_dur - 2.6)
 
     fluent_picks = _pick_fluent_3d_for_sentences(raw_sents)
     fallback_map = {
@@ -763,9 +899,7 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
         "Calendar", "Books",
     )
     for idx, sent in enumerate(raw_sents):
-        w_cnt = max(1, len(sent.split()))
-        seg_dur = usable_dur * (w_cnt / total_words)
-        end_t = min(total_dur - 0.4, cur_t + seg_dur)
+        cur_t, end_t, timed_words = aligned_timings[idx]
         low = sent.lower()
 
         # Score specific concepts first so words like "day" or "year" don't hijack investing/AI sentences
@@ -832,19 +966,19 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
             "accent1Img": acc1_img,
             "accent2Img": acc2_img,
             "text": sent,
-            "start": round(cur_t, 2),
-            "end": round(end_t, 2),
+            "words": timed_words,
+            "start": cur_t,
+            "end": end_t,
         })
-        cur_t = end_t
     return scenes
 
 
 def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str, headline: str, out_video: str,
                                    word_timings: list[dict] | None = None, callout: tuple[str, str, str] | None = None,
-                                   script: str = "") -> str | None:
+                                   script: str = "", pillar: str = "ai_tools") -> str | None:
     """
     Renders a studio-grade animated 9:16 WealthPulse AI motion-graphics reel using Hyperframes
-    with a dedicated animated SVG graphical scene for every sentence, then muxes voiceover + BGM.
+    with a dedicated animated Lottie/3D scene for every sentence, then muxes voiceover + BGM + SFX.
     """
     hf_dir = os.path.join(BASE_DIR, "wealth_hyperframes")
     if not (os.path.isdir(hf_dir) and shutil.which("npx")):
@@ -854,10 +988,20 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
     assets_dir = os.path.join(hf_dir, "assets")
     scenes = _build_sentence_scenes(script, word_timings, total_dur, assets_dir=assets_dir)
 
+    callout_obj = None
+    if callout and len(callout) >= 2 and str(callout[1] or "").strip():
+        callout_obj = {
+            "label": str(callout[0] or "KEY TAKEAWAY").strip(),
+            "value": str(callout[1]).strip(),
+            "sub": str(callout[2] or "").strip() if len(callout) > 2 else "",
+        }
+
     reel_payload = {
         "duration": total_dur,
+        "pillar": pillar,
         "badge": badge,
         "headline": headline,
+        "callout": callout_obj,
         "scenes": scenes,
     }
     data_js_path = os.path.join(hf_dir, "reel_data.js")
@@ -886,10 +1030,27 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         if not (os.path.exists(raw_hf_mp4) and os.path.getsize(raw_hf_mp4) > 50000):
             return None
 
-        # Mux Hyperframes animated video with Edge-TTS voiceover + soft sidechain-ducked BGM
+        # Mux Hyperframes animated video with Edge-TTS voiceover + soft sidechain-ducked BGM + transition SFX
         ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
         bg_music = os.path.join(BASE_DIR, "assets", "audio", "news_bg.mp3")
-        if os.path.exists(bg_music) and os.path.getsize(bg_music) > 50000:
+        sfx_wav = _build_scene_sfx_track([s["start"] for s in scenes[1:]], total_dur, os.path.dirname(out_video))
+        has_bgm = os.path.exists(bg_music) and os.path.getsize(bg_music) > 50000
+        has_sfx = bool(sfx_wav and os.path.exists(sfx_wav) and os.path.getsize(sfx_wav) > 1000)
+
+        if has_bgm and has_sfx:
+            a_filter = (
+                f"[1:a]volume=1.0,asplit=2[av1][av2];"
+                f"[2:a]volume=0.08,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
+                f"[abg][av1]sidechaincompress=threshold=0.035:ratio=4.0:attack=60:release=350[ducked];"
+                f"[av2][ducked][3:a]amix=inputs=3:duration=first:dropout_transition=2:normalize=0[aout]"
+            )
+            cmd = [
+                ffmpeg, "-y", "-i", raw_hf_mp4, "-i", audio_path, "-stream_loop", "-1", "-i", bg_music, "-i", sfx_wav,
+                "-filter_complex", a_filter, "-map", "0:v:0", "-map", "[aout]",
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-t", f"{total_dur:.2f}", "-movflags", "+faststart", out_video
+            ]
+        elif has_bgm:
             a_filter = (
                 f"[1:a]volume=1.0,asplit=2[av1][av2];"
                 f"[2:a]volume=0.08,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
@@ -898,6 +1059,14 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
             )
             cmd = [
                 ffmpeg, "-y", "-i", raw_hf_mp4, "-i", audio_path, "-stream_loop", "-1", "-i", bg_music,
+                "-filter_complex", a_filter, "-map", "0:v:0", "-map", "[aout]",
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-t", f"{total_dur:.2f}", "-movflags", "+faststart", out_video
+            ]
+        elif has_sfx:
+            a_filter = "[1:a][2:a]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
+            cmd = [
+                ffmpeg, "-y", "-i", raw_hf_mp4, "-i", audio_path, "-i", sfx_wav,
                 "-filter_complex", a_filter, "-map", "0:v:0", "-map", "[aout]",
                 "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                 "-t", f"{total_dur:.2f}", "-movflags", "+faststart", out_video
@@ -1164,7 +1333,10 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
             story.get("callout_value", ""),
             story.get("callout_sub", ""),
         )
-        hf_out = render_wealth_reel_hyperframes(audio_mp3, dur, pinfo["badge"], headline, out_video, word_timings=word_timings, callout=callout, script=script)
+        hf_out = render_wealth_reel_hyperframes(
+            audio_mp3, dur, pinfo["badge"], headline, out_video,
+            word_timings=word_timings, callout=callout, script=script, pillar=chosen_pillar
+        )
         if not hf_out:
             clips = fetch_fintech_videos(chosen_pillar, count=2)
             render_wealth_reel(clips, audio_mp3, dur, pinfo["badge"], headline, out_video, word_timings=word_timings, callout=callout)

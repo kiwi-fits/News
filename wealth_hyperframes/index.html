@@ -10,6 +10,8 @@
       :root {
         --bg: #060a14;
         --card: #0c1326;
+        --accent: #6366f1;
+        --active-bg: rgba(99, 102, 241, 0.16);
         --emerald: #10b981;
         --gold: #f59e0b;
         --cyan: #38bdf8;
@@ -43,7 +45,7 @@
         display: flex; flex-direction: column; align-items: center; z-index: 10;
       }
       .brand-pill {
-        background: rgba(255, 255, 255, 0.92); border: 3px solid #6366f1; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92); border: 3px solid var(--accent); border-radius: 999px;
         padding: 14px 40px; color: #312e81; font-size: 29px; font-weight: 800;
         letter-spacing: 0.06em; box-shadow: 0 12px 30px rgba(49, 46, 129, 0.18);
       }
@@ -51,6 +53,29 @@
         margin-top: 22px; text-align: center; color: #1e1b4b;
         font-size: 46px; font-weight: 800; line-height: 1.24;
         text-shadow: 0 4px 16px rgba(255, 255, 255, 0.85); max-width: 940px;
+      }
+
+      /* Mid-Reel Frosted Stat / Tool Callout Card */
+      .callout-banner {
+        position: absolute; top: 286px; left: 84px; right: 84px;
+        background: rgba(255, 255, 255, 0.95);
+        border: 3px solid var(--accent);
+        border-radius: 28px;
+        padding: 18px 30px;
+        display: flex; flex-direction: column; align-items: center; gap: 6px;
+        box-shadow: 0 18px 42px rgba(30, 27, 75, 0.22);
+        z-index: 22; opacity: 0; pointer-events: none;
+      }
+      .callout-badge {
+        background: var(--accent); color: #ffffff;
+        font-size: 22px; font-weight: 800; letter-spacing: 0.08em;
+        padding: 6px 20px; border-radius: 999px; text-transform: uppercase;
+      }
+      .callout-value {
+        color: #1e1b4b; font-size: 42px; font-weight: 900; text-align: center; line-height: 1.15;
+      }
+      .callout-sub {
+        color: #475569; font-size: 26px; font-weight: 700; text-align: center;
       }
 
       /* Full-Screen 3D Vector Animated Scenes (No Boxed Card) */
@@ -61,7 +86,7 @@
         position: absolute; inset: 0; opacity: 0;
       }
       .graphic-wrap {
-        position: absolute; top: 340px; left: 40px; right: 40px; height: 1020px;
+        position: absolute; top: 375px; left: 40px; right: 40px; height: 980px;
         display: flex; align-items: center; justify-content: center;
         perspective: 1200px;
       }
@@ -129,6 +154,8 @@
       .caption-word {
         display: inline-block;
         opacity: 0;
+        padding: 2px 6px;
+        border-radius: 10px;
         transform: translateY(12px) scale(0.94);
       }
       .caption-word.is-number { color: #e11d48; font-weight: 900; }
@@ -154,7 +181,7 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="26.53" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="29.94" data-width="1080" data-height="1920">
       <div class="grid-bg" id="gridBg"></div>
       <div class="orb orb-1" id="orb1"></div>
       <div class="orb orb-2" id="orb2"></div>
@@ -162,6 +189,12 @@
       <div class="header-wrap">
         <div class="brand-pill" id="brandPill">WEALTHPULSE AI • SMART MONEY</div>
         <div class="headline" id="headlineText">What Happens If You Invest $5 a Day?</div>
+      </div>
+
+      <div class="callout-banner" id="calloutBanner">
+        <div class="callout-badge" id="calloutBadge">KEY STAT</div>
+        <div class="callout-value" id="calloutValue"></div>
+        <div class="callout-sub" id="calloutSub"></div>
       </div>
 
       <div id="scenes-layer"></div>
@@ -173,8 +206,56 @@
     <script>
       const D = window.REEL_DATA || {};
       const dur = Math.max(8, Number(D.duration) || 25);
-      document.getElementById("root").setAttribute("data-duration", String(dur));
-      document.getElementById("brandPill").textContent = D.brand || ("WEALTHPULSE AI • " + (D.badge || "SMART MONEY"));
+      const PALETTES = {
+        investing: {
+          bg: "radial-gradient(circle at 50% 25%, #d1fae5 0%, #a7f3d0 38%, #67e8f9 75%, #bae6fd 100%)",
+          orb1: "#10b981", orb2: "#06b6d4", accent: "#059669", pillText: "#065f46",
+          ctaBg: "linear-gradient(135deg, #10b981, #0284c7)",
+          progressBg: "linear-gradient(90deg, #10b981, #06b6d4, #3b82f6)",
+          activeBg: "rgba(16, 185, 129, 0.20)"
+        },
+        ai_tools: {
+          bg: "radial-gradient(circle at 50% 25%, #dbeafe 0%, #bfdbfe 38%, #a5b4fc 75%, #c4b5fd 100%)",
+          orb1: "#38bdf8", orb2: "#f472b6", accent: "#4f46e5", pillText: "#312e81",
+          ctaBg: "linear-gradient(135deg, #ec4899, #8b5cf6)",
+          progressBg: "linear-gradient(90deg, #ec4899, #f59e0b, #06b6d4)",
+          activeBg: "rgba(99, 102, 241, 0.18)"
+        },
+        side_hustle: {
+          bg: "radial-gradient(circle at 50% 25%, #fef3c7 0%, #fde68a 38%, #fed7aa 75%, #fecdd3 100%)",
+          orb1: "#f59e0b", orb2: "#fb7185", accent: "#d97706", pillText: "#92400e",
+          ctaBg: "linear-gradient(135deg, #f59e0b, #ef4444)",
+          progressBg: "linear-gradient(90deg, #f59e0b, #fb7185, #ec4899)",
+          activeBg: "rgba(245, 158, 11, 0.22)"
+        },
+        money_habits: {
+          bg: "radial-gradient(circle at 50% 25%, #ffe4e6 0%, #fecdd3 38%, #fbcfe8 75%, #e9d5ff 100%)",
+          orb1: "#f43f5e", orb2: "#a855f7", accent: "#e11d48", pillText: "#881337",
+          ctaBg: "linear-gradient(135deg, #f43f5e, #a855f7)",
+          progressBg: "linear-gradient(90deg, #f43f5e, #ec4899, #a855f7)",
+          activeBg: "rgba(244, 63, 94, 0.18)"
+        },
+        mindset: {
+          bg: "radial-gradient(circle at 50% 25%, #ede9fe 0%, #ddd6fe 38%, #c7d2fe 75%, #bae6fd 100%)",
+          orb1: "#8b5cf6", orb2: "#38bdf8", accent: "#7c3aed", pillText: "#4c1d95",
+          ctaBg: "linear-gradient(135deg, #8b5cf6, #3b82f6)",
+          progressBg: "linear-gradient(90deg, #8b5cf6, #6366f1, #06b6d4)",
+          activeBg: "rgba(139, 92, 246, 0.18)"
+        }
+      };
+      const pal = PALETTES[D.pillar] || PALETTES.ai_tools;
+      const rootEl = document.getElementById("root");
+      rootEl.setAttribute("data-duration", String(dur));
+      rootEl.style.background = pal.bg;
+      document.documentElement.style.setProperty("--accent", pal.accent);
+      document.documentElement.style.setProperty("--active-bg", pal.activeBg);
+      document.getElementById("orb1").style.background = pal.orb1;
+      document.getElementById("orb2").style.background = pal.orb2;
+      const brandPillEl = document.getElementById("brandPill");
+      brandPillEl.textContent = D.brand || ("WEALTHPULSE AI • " + (D.badge || "SMART MONEY"));
+      brandPillEl.style.color = pal.pillText;
+      document.getElementById("ctaPill").style.background = pal.ctaBg;
+      document.getElementById("progressFill").style.background = pal.progressBg;
       document.getElementById("headlineText").textContent = D.headline || "Build Wealth Smarter with AI";
 
       function svgForType(type, idx) {
@@ -393,10 +474,34 @@
         }
         const words = card.querySelectorAll(".caption-word");
         if (words.length) {
-          const revealDuration = 0.12;
-          const available = Math.max(0.45, Math.min(sd - 0.45, sd * 0.72));
-          const step = words.length > 1 ? Math.min(0.12, Math.max(0.045, (available - revealDuration) / (words.length - 1))) : 0;
-          tl.fromTo(words, { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: revealDuration, stagger: step, ease: "back.out(1.5)" }, st + 0.12);
+          if (Array.isArray(sc.words) && sc.words.length === words.length) {
+            words.forEach((wEl, wi) => {
+              const ws = Math.max(st, Number(sc.words[wi].start) || st);
+              const we = Math.max(ws + 0.14, Number(sc.words[wi].end) || (ws + 0.25));
+              const isNum = wEl.classList.contains("is-number");
+              tl.fromTo(
+                wEl,
+                { opacity: 0, y: 10, scale: 0.92 },
+                { opacity: 1, y: 0, scale: 1, duration: 0.12, ease: "back.out(1.6)" },
+                Math.max(st, ws - 0.04)
+              );
+              tl.to(
+                wEl,
+                { scale: 1.09, backgroundColor: pal.activeBg, color: isNum ? "#e11d48" : pal.accent, duration: 0.08, ease: "power2.out" },
+                ws
+              );
+              tl.to(
+                wEl,
+                { scale: 1.0, backgroundColor: "rgba(0,0,0,0)", color: isNum ? "#e11d48" : "#1e1b4b", duration: 0.14, ease: "power2.out" },
+                we
+              );
+            });
+          } else {
+            const revealDuration = 0.12;
+            const available = Math.max(0.45, Math.min(sd - 0.45, sd * 0.72));
+            const step = words.length > 1 ? Math.min(0.12, Math.max(0.045, (available - revealDuration) / (words.length - 1))) : 0;
+            tl.fromTo(words, { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: revealDuration, stagger: step, ease: "back.out(1.5)" }, st + 0.12);
+          }
         }
         // Animate internal bars / rings / lines / clock hands / ringing phone / floating coins
         const bars = card.querySelectorAll(".bar-el");
@@ -455,6 +560,19 @@
       });
 
       const ctaStart = Math.max(0, dur - 2.5);
+      if (D.callout && D.callout.value) {
+        document.getElementById("calloutBadge").textContent = (D.callout.label || "KEY TAKEAWAY").toUpperCase();
+        document.getElementById("calloutValue").textContent = D.callout.value;
+        const subEl = document.getElementById("calloutSub");
+        subEl.textContent = D.callout.sub || "";
+        subEl.style.display = D.callout.sub ? "block" : "none";
+        const cStart = Math.max(3.2, dur * 0.35);
+        const cEnd = Math.min(ctaStart - 0.6, cStart + 4.5);
+        if (cEnd > cStart + 1.0) {
+          tl.fromTo("#calloutBanner", { opacity: 0, y: -24, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.5)" }, cStart);
+          tl.to("#calloutBanner", { opacity: 0, y: -18, scale: 0.95, duration: 0.32, ease: "power2.in" }, cEnd);
+        }
+      }
       tl.fromTo("#ctaPill", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, ctaStart);
       tl.to("#progressFill", { scaleX: 1, duration: dur, ease: "none" }, 0);
 
