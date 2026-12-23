@@ -27,3 +27,5 @@ generated/*
 !generated/.gitkeep
 
 wealth_hyperframes/assets/
+wealth_hyperframes/.hyperframes/
+wealth_hyperframes/renders/

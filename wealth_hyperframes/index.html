@@ -8,21 +8,14 @@
     <script src="./reel_data.js"></script>
     <style>
       :root {
-        --bg: #060a14;
-        --card: #0c1326;
         --accent: #6366f1;
         --active-bg: rgba(99, 102, 241, 0.16);
-        --emerald: #10b981;
-        --gold: #f59e0b;
-        --cyan: #38bdf8;
-        --white: #ffffff;
-        --slate: #cbd5e1;
         --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
       }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body {
         width: 1080px; height: 1920px; overflow: hidden;
-        background: var(--bg); font-family: var(--font);
+        background: #dbeafe; font-family: var(--font);
       }
       #root {
         position: relative; width: 1080px; height: 1920px; overflow: hidden;
@@ -159,8 +152,6 @@
         transform: translateY(12px) scale(0.94);
       }
       .caption-word.is-number { color: #e11d48; font-weight: 900; }
-      .hl-em { color: #e11d48; font-weight: 900; }
-      .hl-gd { color: #d97706; font-weight: 900; }
 
       /* Closing 2.5s Solid CTA Pill */
       .cta-pill {
@@ -258,126 +249,11 @@
       document.getElementById("progressFill").style.background = pal.progressBg;
       document.getElementById("headlineText").textContent = D.headline || "Build Wealth Smarter with AI";
 
-      function svgForType(type, idx) {
-        if (type === "calendar") {
-          return `<svg class="anim-svg" width="380" height="380" viewBox="0 0 380 380" fill="none">
-            <rect x="55" y="75" width="270" height="245" rx="28" fill="#0d1b38" stroke="#10b981" stroke-width="7"/>
-            <path d="M55 130h270" stroke="#f59e0b" stroke-width="7"/>
-            <path d="M115 55v42M265 55v42" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
-            <g class="calendar-days" fill="#34d399"><circle cx="115" cy="185" r="13"/><circle cx="190" cy="185" r="13"/><circle cx="265" cy="185" r="13"/><circle cx="115" cy="245" r="13"/><circle cx="190" cy="245" r="13"/><circle cx="265" cy="245" r="13"/></g>
-            <circle class="day-highlight" cx="190" cy="245" r="25" stroke="#fbbf24" stroke-width="5"/>
-          </svg>`;
-        }
-        if (type === "growth") {
-          return `<svg class="anim-svg" width="700" height="380" viewBox="0 0 700 380" fill="none">
-            <path d="M75 315H635" stroke="rgba(255,255,255,.25)" stroke-width="4"/>
-            <path class="growth-line" d="M85 290 C180 285 205 260 280 250 S390 215 440 185 S540 105 615 55" stroke="#34d399" stroke-width="12" stroke-linecap="round"/>
-            <circle class="growth-dot" cx="615" cy="55" r="19" fill="#fbbf24"/>
-            <path d="M580 58h42V16" stroke="#fbbf24" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>`;
-        }
-        if (type === "clock") {
-          return `<svg class="anim-svg" width="360" height="360" viewBox="0 0 360 360" fill="none">
-            <circle class="ring-el" cx="180" cy="180" r="148" stroke="#10b981" stroke-width="5" stroke-dasharray="16 14" opacity="0.6"/>
-            <circle cx="180" cy="180" r="118" fill="#0d1b38" stroke="#f59e0b" stroke-width="7"/>
-            <line x1="180" y1="80" x2="180" y2="96" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
-            <line x1="180" y1="264" x2="180" y2="280" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
-            <line x1="80" y1="180" x2="96" y2="180" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
-            <line x1="264" y1="180" x2="280" y2="180" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
-            <line class="hour-hand" x1="180" y1="180" x2="180" y2="122" stroke="#f59e0b" stroke-width="9" stroke-linecap="round"/>
-            <line class="min-hand" x1="180" y1="180" x2="242" y2="180" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>
-            <circle cx="180" cy="180" r="11" fill="#ffffff"/>
-          </svg>`;
-        }
-        if (type === "mobile") {
-          return `<svg class="anim-svg" width="380" height="380" viewBox="0 0 380 380" fill="none">
-            <path class="wave-el" d="M68 125 Q40 190 68 255" stroke="#10b981" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
-            <path class="wave-el" d="M312 125 Q340 190 312 255" stroke="#10b981" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
-            <g class="shake-el">
-              <rect x="115" y="45" width="150" height="290" rx="28" fill="#0d1b38" stroke="#f59e0b" stroke-width="7"/>
-              <rect x="132" y="82" width="116" height="205" rx="12" fill="#081022"/>
-              <circle cx="190" cy="310" r="10" fill="#cbd5e1"/>
-              <circle cx="190" cy="165" r="34" fill="#10b981" opacity="0.22"/>
-              <path d="M190 142 c-12 0-20 9-20 20v12l-6 8h52l-6-8v-12c0-11-8-20-20-20z" fill="#fbbf24"/>
-              <circle cx="190" cy="190" r="6" fill="#fbbf24"/>
-            </g>
-          </svg>`;
-        }
-        if (type === "laptop") {
-          return `<svg class="anim-svg" width="480" height="340" viewBox="0 0 480 340" fill="none">
-            <rect x="80" y="45" width="320" height="205" rx="20" fill="#0d1b38" stroke="#10b981" stroke-width="7"/>
-            <rect x="102" y="68" width="276" height="160" rx="10" fill="#070d1c"/>
-            <rect class="bar-el" x="128" y="102" width="130" height="18" rx="9" fill="#10b981"/>
-            <rect class="bar-el" x="128" y="138" width="210" height="18" rx="9" fill="#f59e0b"/>
-            <rect class="bar-el" x="128" y="174" width="165" height="18" rx="9" fill="#38bdf8"/>
-            <path d="M40 264 H440 L416 296 H64 Z" fill="#1e293b" stroke="#10b981" stroke-width="4"/>
-          </svg>`;
-        }
-        if (type === "wallet") {
-          return `<svg class="anim-svg" width="420" height="340" viewBox="0 0 420 340" fill="none">
-            <circle class="float-el" cx="210" cy="78" r="34" fill="#fbbf24" stroke="#0a0f1e" stroke-width="4"/>
-            <text class="float-el" x="210" y="92" text-anchor="middle" fill="#0a0f1e" font-size="40" font-weight="900">$</text>
-            <rect x="65" y="122" width="290" height="175" rx="28" fill="#0d1b38" stroke="#f59e0b" stroke-width="7"/>
-            <rect x="260" y="178" width="102" height="64" rx="18" fill="#10b981"/>
-            <circle cx="292" cy="210" r="11" fill="#0a0f1e"/>
-          </svg>`;
-        }
-        if (type === "brain") {
-          return `<svg class="anim-svg" width="360" height="360" viewBox="0 0 360 360" fill="none">
-            <circle class="ring-el" cx="180" cy="155" r="118" stroke="#fbbf24" stroke-width="5" stroke-dasharray="14 16" opacity="0.7"/>
-            <path d="M180 65 C132 65 98 100 98 146 C98 178 118 202 138 220 L144 252 H216 L222 220 C242 202 262 178 262 146 C262 100 228 65 180 65 Z" fill="#1b1a0c" stroke="#fbbf24" stroke-width="7"/>
-            <rect x="148" y="264" width="64" height="18" rx="9" fill="#10b981"/>
-            <rect x="158" y="292" width="44" height="16" rx="8" fill="#10b981"/>
-          </svg>`;
-        }
-        if (type === "chart") {
-          return `<svg class="anim-svg" width="700" height="380" viewBox="0 0 700 380" fill="none">
-            <defs>
-              <linearGradient id="gEm${idx}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#064e3b" stop-opacity="0.3"/></linearGradient>
-              <linearGradient id="gGd${idx}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#78350f" stop-opacity="0.3"/></linearGradient>
-            </defs>
-            <line x1="40" y1="330" x2="660" y2="330" stroke="rgba(255,255,255,0.16)" stroke-width="3"/>
-            <rect class="bar-el" x="75" y="230" width="84" height="100" rx="14" fill="url(#gEm${idx})"/>
-            <rect class="bar-el" x="195" y="180" width="84" height="150" rx="14" fill="url(#gEm${idx})"/>
-            <rect class="bar-el" x="315" y="130" width="84" height="200" rx="14" fill="url(#gEm${idx})"/>
-            <rect class="bar-el" x="435" y="85" width="84" height="245" rx="14" fill="url(#gGd${idx})"/>
-            <rect class="bar-el" x="555" y="40" width="84" height="290" rx="14" fill="url(#gGd${idx})"/>
-            <path class="line-el" d="M 85 245 C 210 210, 320 140, 600 45" stroke="#fbbf24" stroke-width="9" stroke-linecap="round"/>
-            <circle class="dot-el" cx="600" cy="45" r="15" fill="#fbbf24"/>
-          </svg>`;
-        }
-        if (type === "ai") {
-          return `<svg class="anim-svg" width="380" height="380" viewBox="0 0 380 380" fill="none">
-            <circle class="ring-el" cx="190" cy="190" r="148" stroke="#10b981" stroke-width="4" stroke-dasharray="18 14" opacity="0.6"/>
-            <circle class="ring-el2" cx="190" cy="190" r="112" stroke="#f59e0b" stroke-width="4" stroke-dasharray="10 10" opacity="0.8"/>
-            <rect x="118" y="118" width="144" height="144" rx="28" fill="#0d1b38" stroke="#10b981" stroke-width="6"/>
-            <path d="M150 92v26M190 92v26M230 92v26M150 262v26M190 262v26M230 262v26M92 150h26M92 190h26M92 230h26M262 150h26M262 190h26M262 230h26" stroke="#34d399" stroke-width="6" stroke-linecap="round"/>
-            <text x="190" y="206" text-anchor="middle" fill="#fbbf24" font-size="60" font-weight="900" font-family="sans-serif">AI</text>
-          </svg>`;
-        }
-        if (type === "buckets") {
-          return `<svg class="anim-svg" width="680" height="340" viewBox="0 0 680 340" fill="none">
-            <g class="bar-el"><rect x="40" y="70" width="175" height="220" rx="26" fill="#0d1b38" stroke="#38bdf8" stroke-width="5"/><text x="127" y="165" text-anchor="middle" fill="#38bdf8" font-size="52" font-weight="900">50%</text><text x="127" y="220" text-anchor="middle" fill="#cbd5e1" font-size="24" font-weight="700">NEEDS</text></g>
-            <g class="bar-el"><rect x="252" y="40" width="175" height="250" rx="26" fill="#0d2620" stroke="#10b981" stroke-width="5"/><text x="340" y="155" text-anchor="middle" fill="#10b981" font-size="54" font-weight="900">20%</text><text x="340" y="215" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800">WEALTH</text></g>
-            <g class="bar-el"><rect x="464" y="70" width="175" height="220" rx="26" fill="#1f180c" stroke="#f59e0b" stroke-width="5"/><text x="552" y="165" text-anchor="middle" fill="#f59e0b" font-size="52" font-weight="900">30%</text><text x="552" y="220" text-anchor="middle" fill="#cbd5e1" font-size="24" font-weight="700">LIFESTYLE</text></g>
-          </svg>`;
-        }
-        if (type === "shield") {
-          return `<svg class="anim-svg" width="360" height="360" viewBox="0 0 360 360" fill="none">
-            <circle class="ring-el" cx="180" cy="180" r="145" stroke="#f59e0b" stroke-width="4" stroke-dasharray="14 14" opacity="0.55"/>
-            <path d="M180 45 L290 92 V182 C290 252 242 298 180 322 C118 298 70 252 70 182 V92 Z" fill="#0d2320" stroke="#10b981" stroke-width="7"/>
-            <text x="180" y="212" text-anchor="middle" fill="#fbbf24" font-size="112" font-weight="900" font-family="sans-serif">$</text>
-          </svg>`;
-        }
-        return `<svg class="anim-svg" width="360" height="360" viewBox="0 0 360 360" fill="none">
-          <circle class="ring-el" cx="180" cy="180" r="142" stroke="#10b981" stroke-width="5" stroke-dasharray="20 12" opacity="0.65"/>
-          <circle cx="180" cy="180" r="96" fill="#0d1b38" stroke="#f59e0b" stroke-width="6"/>
-          <path d="M135 215 L180 125 L225 215 M180 125 V240" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      function fallbackSvg() {
+        return `<svg width="360" height="360" viewBox="0 0 360 360" fill="none">
+          <circle cx="180" cy="180" r="130" fill="rgba(255,255,255,0.65)" stroke="var(--accent)" stroke-width="8"/>
+          <path d="M135 215 L180 125 L225 215 M180 125 V240" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>`;
-      }
-
-      function highlightNumbers(text) {
-        return text.replace(/(\$[0-9,]+(?:\.[0-9]+)?|\b\d+(?:\.\d+)?[%xX]?\b)/g, '<span class="hl-em">$1</span>');
       }
 
       function renderWordCaption(text) {
@@ -404,7 +280,6 @@
       scenes.forEach((sc, idx) => {
         const card = document.createElement("div");
         card.className = "scene-card";
-        const isGold = idx % 2 === 1;
         let graphicMarkup = "";
         if (sc.lottieData || sc.heroImg) {
           const a1 = sc.accent1Img ? `<img class="accent-3d-img accent-left pulse-el" src="${sc.accent1Img}" />` : "";
@@ -425,7 +300,7 @@
             </div>
           `;
         } else {
-          graphicMarkup = svgForType(sc.graphic, idx);
+          graphicMarkup = fallbackSvg();
         }
         card.innerHTML = `
           <div class="graphic-wrap">
@@ -503,54 +378,10 @@
             tl.fromTo(words, { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: revealDuration, stagger: step, ease: "back.out(1.5)" }, st + 0.12);
           }
         }
-        // Animate internal bars / rings / lines / clock hands / ringing phone / floating coins
-        const bars = card.querySelectorAll(".bar-el");
-        if (bars.length) {
-          tl.fromTo(bars, { scaleY: 0, transformOrigin: "bottom center" }, { scaleY: 1, duration: 0.5, stagger: 0.1, ease: "back.out(1.4)" }, st + 0.15);
-        }
-        const rings = card.querySelectorAll(".ring-el, .ring-el2");
-        if (rings.length) {
-          tl.to(rings, { rotation: 180, transformOrigin: "center center", duration: sd, ease: "none" }, st);
-        }
-        const minHand = card.querySelector(".min-hand");
-        const hrHand = card.querySelector(".hour-hand");
-        if (minHand) tl.to(minHand, { rotation: 360, svgOrigin: "180 180", duration: sd, ease: "none" }, st);
-        if (hrHand) tl.to(hrHand, { rotation: 90, svgOrigin: "180 180", duration: sd, ease: "none" }, st);
-        const shakeEl = card.querySelector(".shake-el");
-        if (shakeEl) tl.to(shakeEl, { rotation: 7, svgOrigin: "190 190", duration: 0.12, repeat: Math.max(4, Math.floor(sd / 0.15)), yoyo: true, ease: "sine.inOut" }, st + 0.1);
-        const waves = card.querySelectorAll(".wave-el");
-        if (waves.length) tl.fromTo(waves, { opacity: 0.2, scale: 0.85, transformOrigin: "center" }, { opacity: 1, scale: 1.15, duration: 0.35, repeat: Math.max(2, Math.floor(sd / 0.4)), yoyo: true }, st + 0.1);
         const floatEls = card.querySelectorAll(".float-el");
         if (floatEls.length) tl.to(floatEls, { y: -16, duration: 0.7, repeat: Math.max(2, Math.floor(sd / 0.8)), yoyo: true, ease: "sine.inOut" }, st + 0.1);
         const pulseEls = card.querySelectorAll(".pulse-el");
         if (pulseEls.length) tl.to(pulseEls, { scale: 1.12, transformOrigin: "center center", duration: 0.6, repeat: Math.max(2, Math.floor(sd / 0.7)), yoyo: true, ease: "sine.inOut" }, st + 0.1);
-        const spinEls = card.querySelectorAll(".spin-el");
-        if (spinEls.length) tl.to(spinEls, { rotation: 360, transformOrigin: "center center", duration: Math.max(2.0, sd), ease: "none" }, st);
-        const drawEls = card.querySelectorAll(".draw-el");
-        drawEls.forEach((el) => {
-          if (typeof el.getTotalLength === "function") {
-            const dl = el.getTotalLength();
-            el.style.strokeDasharray = dl;
-            el.style.strokeDashoffset = dl;
-            tl.to(el, { strokeDashoffset: 0, duration: Math.min(1.8, sd * 0.65), ease: "power2.out" }, st + 0.15);
-          }
-        });
-        const line = card.querySelector(".line-el");
-        if (line) {
-          const l = line.getTotalLength();
-          line.style.strokeDasharray = l;
-          line.style.strokeDashoffset = l;
-          tl.to(line, { strokeDashoffset: 0, duration: Math.min(1.6, sd * 0.6), ease: "power2.out" }, st + 0.2);
-        }
-        const growthLine = card.querySelector(".growth-line");
-        if (growthLine) {
-          const l = growthLine.getTotalLength();
-          growthLine.style.strokeDasharray = l;
-          growthLine.style.strokeDashoffset = l;
-          tl.to(growthLine, { strokeDashoffset: 0, duration: Math.min(2.2, sd * 0.45), ease: "power2.out" }, st + 0.2);
-        }
-        const dayHighlight = card.querySelector(".day-highlight");
-        if (dayHighlight) tl.fromTo(dayHighlight, { scale: 0.7, opacity: 0.25, transformOrigin: "center" }, { scale: 1.25, opacity: 1, duration: 0.6, repeat: Math.max(2, Math.floor(sd / 0.8)), yoyo: true, ease: "sine.inOut" }, st + 0.15);
         // Exit cleanly before next sentence
         if (idx < scenes.length - 1) {
           const exitAt = Math.max(st + 0.3, en - 0.28);

@@ -769,8 +769,6 @@ def _align_sentence_word_timings(raw_sents: list[str], word_timings: list[dict] 
                         matched = cand
                         wt_idx = wt_idx + look + 1
                         break
-                if matched is None and not nw:
-                    matched = None
             if matched is not None:
                 timed_words.append({
                     "text": w,
