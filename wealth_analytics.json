@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 17:01:17",
+  "updated_at": "2026-12-24 04:00:55",
   "top_pillar": "ai_tools",
   "top_hooks": [
     "Of course AI can’t make GTA VI",
@@ -7,10 +7,18 @@
     "a16z star Martin Casado on why we shouldn’t fear an AI security a"
   ],
   "pillar_scores": {
-    "money_habits": 47.0,
-    "ai_tools": 68.9
+    "ai_tools": 68.9,
+    "money_habits": 47.2
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "3 Free AI Prompts That Save 5 Hours Every Week",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "money_habits",
       "headline": "The 3-Bucket Money Rule That Beats 50/30/20",
@@ -22,8 +30,8 @@
     {
       "pillar": "money_habits",
       "headline": "IRS just blocked tax refunds for millions",
-      "score": 21,
-      "views": 1,
+      "score": 22,
+      "views": 2,
       "likes": 0,
       "comments": 1
     },
@@ -81,14 +89,6 @@
       "score": 465,
       "views": 425,
       "likes": 2,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "FAA whistleblower says AI rollout is leaving air traffic controll",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
       "comments": 1
     }
   ]
