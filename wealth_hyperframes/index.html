@@ -9,7 +9,7 @@
     <script src="./reel_data.js"></script>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="29.08" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="29.25" data-width="1080" data-height="1920">
       <div class="grid-bg" id="gridBg"></div>
       <div class="orb orb-1" id="orb1"></div>
       <div class="orb orb-2" id="orb2"></div>
@@ -141,8 +141,9 @@
         tl.fromTo(bar, { scaleY: 0.28 }, { scaleY: 1.0, duration: stepDur, repeat: Math.ceil(dur / stepDur), yoyo: true, ease: "sine.inOut" }, bi * 0.07);
       });
 
-      tl.fromTo("#brandPill", { opacity: 0, y: -30, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.05);
-      tl.fromTo("#headlineText", { opacity: 0, y: 26, scale: 0.88 }, { opacity: 1, y: 0, scale: 1, duration: 0.52, ease: "back.out(1.5)" }, 0.14);
+      // High-CTR frame-0 cover: brand pill + headline start immediately visible with a crisp punch
+      tl.fromTo("#brandPill", { opacity: 1, y: 0, scale: 1.0 }, { scale: 1.03, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" }, 0.05);
+      tl.fromTo("#headlineText", { opacity: 1, y: 0, scale: 1.0 }, { scale: 1.03, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" }, 0.08);
 
       const layer = document.getElementById("scenes-layer");
       const scenes = D.scenes || [];
@@ -185,10 +186,14 @@
         const en = Math.min(dur - 0.3, Number(sc.end) || (st + 3.0));
         const sd = Math.max(0.6, en - st);
 
-        // Varied cinematic transitions per scene
+        // Varied cinematic transitions per scene (Scene 0 starts fully visible at t=0 for high-CTR cover thumbnail)
         const mode = idx % 3;
-        const enterFrom = mode === 0 ? { opacity: 0, y: 50, scale: 0.78 } : mode === 1 ? { opacity: 0, x: 110, scale: 0.94 } : { opacity: 0, x: -110, scale: 0.94 };
-        tl.fromTo(card, enterFrom, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)" }, st);
+        if (idx === 0) {
+          gsap.set(card, { opacity: 1, x: 0, y: 0, scale: 1 });
+        } else {
+          const enterFrom = mode === 0 ? { opacity: 0, y: 50, scale: 0.78 } : mode === 1 ? { opacity: 0, x: 110, scale: 0.94 } : { opacity: 0, x: -110, scale: 0.94 };
+          tl.fromTo(card, enterFrom, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)" }, st);
+        }
 
         const hookEl = card.querySelector(".hook-ring");
         if (hookEl) {
@@ -196,7 +201,7 @@
         }
 
         const heroImgEl = card.querySelector(".hero-3d-img");
-        if (heroImgEl) {
+        if (heroImgEl && idx > 0) {
           tl.fromTo(heroImgEl, { scale: 0.45, y: 70 }, { scale: 1, y: 0, duration: 0.55, ease: "back.out(1.6)" }, st + 0.05);
         }
         const lottieContainer = card.querySelector(".hero-lottie");
@@ -210,25 +215,32 @@
           const proxy = { p: 0 };
           anim.goToAndStop(0, true);
           tl.to(proxy, { p: loops, duration: sd, ease: "none", onUpdate: () => anim.goToAndStop((proxy.p % 1) * totalFrames, true) }, st);
-          tl.fromTo(lottieContainer, { scale: 0.45, y: 70 }, { scale: 1, y: 0, duration: 0.55, ease: "back.out(1.6)" }, st + 0.05);
+          if (idx > 0) {
+            tl.fromTo(lottieContainer, { scale: 0.45, y: 70 }, { scale: 1, y: 0, duration: 0.55, ease: "back.out(1.6)" }, st + 0.05);
+          }
         }
 
-        // Live animated stat counter badge
+        // Live animated stat counter badge (Scene 0 starts visible for cover thumbnail)
         const statEl = card.querySelector(".stat-chip");
         if (statEl && sc.stat) {
-          tl.fromTo(statEl, { opacity: 0, scale: 0.4, y: -24 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.7)" }, st + 0.14);
-          const m = String(sc.stat).match(/^([^0-9]*)([0-9,]+(?:\.[0-9]+)?)(.*)$/);
-          if (m) {
-            const prefix = m[1], targetNum = parseFloat(m[2].replace(/,/g, "")), suffix = m[3];
-            const hasDec = m[2].includes(".");
-            const counter = { v: 0 };
-            tl.to(counter, {
-              v: targetNum, duration: Math.min(0.85, sd * 0.45), ease: "power2.out",
-              onUpdate: () => {
-                const formatted = hasDec ? counter.v.toFixed(1) : Math.round(counter.v).toLocaleString("en-US");
-                statEl.textContent = prefix + formatted + suffix;
-              }
-            }, st + 0.16);
+          if (idx === 0) {
+            gsap.set(statEl, { opacity: 1, scale: 1, y: 0 });
+            tl.to(statEl, { scale: 1.08, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" }, st + 0.1);
+          } else {
+            tl.fromTo(statEl, { opacity: 0, scale: 0.4, y: -24 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.7)" }, st + 0.14);
+            const m = String(sc.stat).match(/^([^0-9]*)([0-9,]+(?:\.[0-9]+)?)(.*)$/);
+            if (m) {
+              const prefix = m[1], targetNum = parseFloat(m[2].replace(/,/g, "")), suffix = m[3];
+              const hasDec = m[2].includes(".");
+              const counter = { v: 0 };
+              tl.to(counter, {
+                v: targetNum, duration: Math.min(0.85, sd * 0.45), ease: "power2.out",
+                onUpdate: () => {
+                  const formatted = hasDec ? counter.v.toFixed(1) : Math.round(counter.v).toLocaleString("en-US");
+                  statEl.textContent = prefix + formatted + suffix;
+                }
+              }, st + 0.16);
+            }
           }
         }
 

@@ -48,6 +48,14 @@ from pixabay_fetcher import _load_seen_ids, _save_seen_id, _file_sha256
 
 WEALTH_SEEN_FILE = os.path.join(BASE_DIR, "wealth_seen_topics.json")
 WEALTH_HISTORY_FILE = os.path.join(BASE_DIR, "wealth_history.json")
+WEALTH_ANALYTICS_FILE = os.path.join(BASE_DIR, "wealth_analytics.json")
+
+WEALTH_VOICES = (
+    "en-US-AndrewMultilingualNeural",
+    "en-US-EmmaMultilingualNeural",
+    "en-US-BrianMultilingualNeural",
+    "en-US-AvaMultilingualNeural",
+)
 
 WEALTH_RSS_FEEDS = [
     ("ai_tools", "https://techcrunch.com/category/artificial-intelligence/feed/"),
@@ -119,13 +127,108 @@ def get_today_wealth_post_count() -> int:
     return sum(1 for h in hist if str(h.get("timestamp", "")).startswith(today) and h.get("fb_video_id"))
 
 
-def fetch_fresh_topic(pillar_override: str | None = None) -> tuple[str, str, str]:
+def _pick_wealth_voice() -> str:
+    """Rotates cleanly across high-energy neural voices, avoiding repeating the last used voice."""
+    hist = _load_json(WEALTH_HISTORY_FILE, [])
+    last_voice = hist[0].get("voice") if hist and isinstance(hist[0], dict) else None
+    choices = [v for v in WEALTH_VOICES if v != last_voice] or list(WEALTH_VOICES)
+    return random.choice(choices)
+
+
+def refresh_wealth_analytics() -> dict:
+    """Fetches YouTube Shorts & Facebook Reels engagement stats to rank top pillars and hooks."""
+    cached = _load_json(WEALTH_ANALYTICS_FILE, {})
+    hist = _load_json(WEALTH_HISTORY_FILE, [])[:15]
+    if not hist:
+        return cached
+
+    yt_stats = {}
+    yt_ids = [str(h["youtube_video_id"]) for h in hist if h.get("youtube_video_id")]
+    if yt_ids and WEALTH_YOUTUBE_CLIENT_ID and WEALTH_YOUTUBE_CLIENT_SECRET and WEALTH_YOUTUBE_REFRESH_TOKEN:
+        try:
+            tok_resp = requests.post(
+                "https://oauth2.googleapis.com/token",
+                data={
+                    "client_id": WEALTH_YOUTUBE_CLIENT_ID,
+                    "client_secret": WEALTH_YOUTUBE_CLIENT_SECRET,
+                    "refresh_token": WEALTH_YOUTUBE_REFRESH_TOKEN,
+                    "grant_type": "refresh_token",
+                },
+                timeout=10,
+            )
+            access_token = tok_resp.json().get("access_token") if tok_resp.status_code == 200 else None
+            if access_token:
+                r = requests.get(
+                    "https://www.googleapis.com/youtube/v3/videos",
+                    params={"part": "statistics", "id": ",".join(yt_ids[:15])},
+                    headers={"Authorization": f"Bearer {access_token}"},
+                    timeout=10,
+                )
+                if r.status_code == 200:
+                    for item in r.json().get("items", []):
+                        st = item.get("statistics", {})
+                        yt_stats[item["id"]] = {
+                            "views": int(st.get("viewCount", 0) or 0),
+                            "likes": int(st.get("likeCount", 0) or 0),
+                            "comments": int(st.get("commentCount", 0) or 0),
+                        }
+        except Exception:
+            pass
+
+    scored_posts = []
+    pillar_totals: dict[str, list[int]] = {}
+    for h in hist:
+        vid_yt = h.get("youtube_video_id")
+        vid_fb = h.get("fb_video_id")
+        views, likes, comments = 0, 0, 0
+        if vid_yt and vid_yt in yt_stats:
+            views += yt_stats[vid_yt]["views"]
+            likes += yt_stats[vid_yt]["likes"]
+            comments += yt_stats[vid_yt]["comments"]
+        if vid_fb and WEALTH_FB_ACCESS_TOKEN:
+            try:
+                fr = requests.get(
+                    f"https://graph.facebook.com/v21.0/{vid_fb}",
+                    params={"fields": "likes.summary(true),comments.summary(true)", "access_token": WEALTH_FB_ACCESS_TOKEN},
+                    timeout=8,
+                )
+                if fr.status_code == 200:
+                    fd = fr.json()
+                    likes += int(((fd.get("likes") or {}).get("summary") or {}).get("total_count", 0) or 0)
+                    comments += int(((fd.get("comments") or {}).get("summary") or {}).get("total_count", 0) or 0)
+            except Exception:
+                pass
+        score = views + likes * 10 + comments * 20
+        pillar = h.get("pillar", "ai_tools")
+        headline = h.get("headline", "")
+        scored_posts.append({"pillar": pillar, "headline": headline, "score": score, "views": views, "likes": likes, "comments": comments})
+        pillar_totals.setdefault(pillar, []).append(score)
+
+    pillar_scores = {p: round(sum(vals) / len(vals), 1) for p, vals in pillar_totals.items() if vals}
+    top_pillar = max(pillar_scores, key=pillar_scores.get) if pillar_scores and max(pillar_scores.values()) > 0 else None
+    ranked = sorted([p for p in scored_posts if p["score"] > 0 and p["headline"]], key=lambda x: x["score"], reverse=True)
+    top_hooks = [p["headline"] for p in ranked[:3]]
+
+    analytics = {
+        "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "top_pillar": top_pillar,
+        "top_hooks": top_hooks,
+        "pillar_scores": pillar_scores,
+        "posts": scored_posts[:10],
+    }
+    _save_json(WEALTH_ANALYTICS_FILE, analytics)
+    return analytics
+
+
+def fetch_fresh_topic(pillar_override: str | None = None, top_pillar: str | None = None) -> tuple[str, str, str]:
     """Returns (pillar, title, context_snippet) from live RSS feeds or evergreen library."""
     seen = set(_load_json(WEALTH_SEEN_FILE, []))
 
-    # 1. Try live RSS feeds first
+    # 1. Try live RSS feeds first (boost top-performing pillar ~50% of the time when auto)
     feeds = list(WEALTH_RSS_FEEDS)
     random.shuffle(feeds)
+    if (not pillar_override or pillar_override == "auto") and top_pillar and random.random() < 0.5:
+        feeds.sort(key=lambda item: 0 if item[0] == top_pillar else 1)
     for pillar, url in feeds:
         if pillar_override and pillar_override != "auto" and pillar != pillar_override:
             continue
@@ -337,12 +440,16 @@ def _pick_fluent_3d_for_sentences(sentences: list[str]) -> list[dict]:
     return [{} for _ in sentences]
 
 
-def generate_wealth_script(pillar: str, title: str, context: str) -> dict:
+def generate_wealth_script(pillar: str, title: str, context: str, top_hooks: list[str] | None = None) -> dict:
     """Generates a punchy 35–45s script, caption, and debate seed comment using Gemini (with fallback)."""
     if GEMINI_API_KEY:
+        hook_hint = (
+            f"Our highest-performing past hooks were: {top_hooks[:3]}. Match their curiosity and punchiness while keeping this topic completely fresh.\n"
+            if top_hooks else ""
+        )
         prompt = (
             f"You are the writer for 'WealthPulse AI', a global Personal Finance & AI Tools short-video channel.\n"
-            f"Topic: {title}\nContext: {context}\nPillar: {pillar}\n\n"
+            f"Topic: {title}\nContext: {context}\nPillar: {pillar}\n{hook_hint}\n"
             f"Return ONLY valid JSON with these keys:\n"
             f'- "headline": short punchy 5-8 word hook title\n'
             f'- "script": 85-105 words of crisp, energetic spoken English (write ALL numbers, percentages, and dollar amounts as digits like $5, 50%, $100,000, 3x; no emojis, no markdown, educational only, ends with "Save this and follow WealthPulse AI.")\n'
@@ -375,7 +482,7 @@ def generate_wealth_script(pillar: str, title: str, context: str) -> dict:
 async def _tts_with_timings(text: str, voice: str, out_mp3: str) -> list[dict]:
     """Synthesizes Edge-TTS voiceover and captures exact word-boundary timestamps for subtitles."""
     import edge_tts
-    comm = edge_tts.Communicate(text=text, voice=voice, rate="+2%", boundary="WordBoundary")
+    comm = edge_tts.Communicate(text=text, voice=voice, rate="+4%", boundary="WordBoundary")
     timings = []
     with open(out_mp3, "wb") as f:
         async for chunk in comm.stream():
@@ -1312,22 +1419,27 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
             print(f"💰 WealthPulse AI daily target reached ({cnt}/{WEALTH_DAILY_TARGET}). Skipping.")
             return {"success": True, "skipped": True}
 
-    chosen_pillar, raw_title, ctx = fetch_fresh_topic(pillar)
+    analytics = _load_json(WEALTH_ANALYTICS_FILE, {}) if dry_run else refresh_wealth_analytics()
+    top_pillar = analytics.get("top_pillar") if isinstance(analytics, dict) else None
+    top_hooks = analytics.get("top_hooks") if isinstance(analytics, dict) else None
+
+    chosen_pillar, raw_title, ctx = fetch_fresh_topic(pillar, top_pillar=top_pillar)
     pinfo = PILLARS.get(chosen_pillar, PILLARS["ai_tools"])
-    story = generate_wealth_script(chosen_pillar, raw_title, ctx)
+    story = generate_wealth_script(chosen_pillar, raw_title, ctx, top_hooks=top_hooks)
     headline = story["headline"]
     script = story["script"]
     caption = story["caption"]
     seed_comment = story.get("seed_comment", "")
+    chosen_voice = _pick_wealth_voice()
 
     print(f"\n💰 ========================================================")
-    print(f"💰 WealthPulse AI Pipeline: {pinfo['badge']} | {headline}")
+    print(f"💰 WealthPulse AI Pipeline: {pinfo['badge']} | {headline} ({chosen_voice})")
     print(f"💰 ========================================================\n")
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="wealth_reel_") as work_dir:
         audio_mp3 = os.path.join(work_dir, "voice.mp3")
-        word_timings = asyncio.run(_tts_with_timings(script, pinfo["voice"], audio_mp3))
+        word_timings = asyncio.run(_tts_with_timings(script, chosen_voice, audio_mp3))
         dur = _ffprobe_duration(audio_mp3)
         out_video = os.path.join(work_dir, f"wealth_reel_{int(time.time())}.mp4")
         callout = (
@@ -1377,6 +1489,7 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
                 "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "pillar": chosen_pillar,
                 "headline": headline,
+                "voice": chosen_voice,
                 "fb_video_id": fb.get("video_id"),
                 "fb_reel_url": fb.get("url"),
                 "youtube_video_id": yt.get("video_id") if yt else None,

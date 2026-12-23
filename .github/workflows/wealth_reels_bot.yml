@@ -116,7 +116,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add wealth_seen_topics.json wealth_history.json pixabay_seen.json 2>/dev/null || true
+          git add wealth_seen_topics.json wealth_history.json wealth_analytics.json pixabay_seen.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git checkout -- wealth_hyperframes/index.html wealth_hyperframes/reel_data.js 2>/dev/null || true
             git commit -m "💰 Update WealthPulse AI State & Deduplication Registry [skip ci]"
