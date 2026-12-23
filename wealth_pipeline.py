@@ -675,6 +675,13 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
     }
 
     prev_graphic = None
+    used_heroes = set()
+    unique_pool = (
+        "Money bag", "Chart increasing", "Rocket", "Coin", "Robot", "Laptop",
+        "Alarm clock", "Light bulb", "Credit card", "Bank", "Shield", "Trophy",
+        "Gem stone", "Brain", "Briefcase", "Seedling", "Crown", "Direct hit",
+        "Calendar", "Books",
+    )
     for idx, sent in enumerate(raw_sents):
         w_cnt = max(1, len(sent.split()))
         seg_dur = usable_dur * (w_cnt / total_words)
@@ -719,9 +726,21 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
 
         pick = fluent_picks[idx] if idx < len(fluent_picks) else {}
         fb_hero = fallback_map.get(graphic, "Rocket")
-        hero_img = _download_fluent_3d(pick.get("hero", fb_hero), assets_dir, fallback_name=fb_hero) if assets_dir else ""
-        acc1_img = _download_fluent_3d(pick.get("accent1", "Star"), assets_dir, fallback_name="Star") if assets_dir else ""
-        acc2_img = _download_fluent_3d(pick.get("accent2", "Sparkles"), assets_dir, fallback_name="Sparkles") if assets_dir else ""
+        raw_hero = (pick.get("hero") or fb_hero).strip()
+        if raw_hero.lower() in used_heroes:
+            raw_hero = next((u for u in unique_pool if u.lower() not in used_heroes), fb_hero)
+        used_heroes.add(raw_hero.lower())
+
+        acc1_name = (pick.get("accent1") or "Star").strip()
+        acc2_name = (pick.get("accent2") or "Sparkles").strip()
+        if acc1_name.lower() == raw_hero.lower():
+            acc1_name = "Star"
+        if acc2_name.lower() in (raw_hero.lower(), acc1_name.lower()):
+            acc2_name = "Sparkles"
+
+        hero_img = _download_fluent_3d(raw_hero, assets_dir, fallback_name=fb_hero) if assets_dir else ""
+        acc1_img = _download_fluent_3d(acc1_name, assets_dir, fallback_name="Star") if assets_dir else ""
+        acc2_img = _download_fluent_3d(acc2_name, assets_dir, fallback_name="Sparkles") if assets_dir else ""
 
         scenes.append({
             "stat": stat_val,
