@@ -1028,9 +1028,10 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         if not (os.path.exists(raw_hf_mp4) and os.path.getsize(raw_hf_mp4) > 50000):
             return None
 
-        # Mux Hyperframes animated video with Edge-TTS voiceover + soft sidechain-ducked BGM + transition SFX
+        # Mux Hyperframes animated video with Edge-TTS voiceover + soft sidechain-ducked action BGM + transition SFX
         ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
-        bg_music = os.path.join(BASE_DIR, "assets", "audio", "news_bg.mp3")
+        action_bg = os.path.join(BASE_DIR, "assets", "audio", "wealth_action_bg.mp3")
+        bg_music = action_bg if (os.path.exists(action_bg) and os.path.getsize(action_bg) > 50000) else os.path.join(BASE_DIR, "assets", "audio", "news_bg.mp3")
         sfx_wav = _build_scene_sfx_track([s["start"] for s in scenes[1:]], total_dur, os.path.dirname(out_video))
         has_bgm = os.path.exists(bg_music) and os.path.getsize(bg_music) > 50000
         has_sfx = bool(sfx_wav and os.path.exists(sfx_wav) and os.path.getsize(sfx_wav) > 1000)
@@ -1038,7 +1039,7 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         if has_bgm and has_sfx:
             a_filter = (
                 f"[1:a]volume=1.0,asplit=2[av1][av2];"
-                f"[2:a]volume=0.08,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
+                f"[2:a]volume=0.14,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
                 f"[abg][av1]sidechaincompress=threshold=0.035:ratio=4.0:attack=60:release=350[ducked];"
                 f"[av2][ducked][3:a]amix=inputs=3:duration=first:dropout_transition=2:normalize=0[aout]"
             )
@@ -1051,7 +1052,7 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         elif has_bgm:
             a_filter = (
                 f"[1:a]volume=1.0,asplit=2[av1][av2];"
-                f"[2:a]volume=0.08,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
+                f"[2:a]volume=0.14,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
                 f"[abg][av1]sidechaincompress=threshold=0.035:ratio=4.0:attack=60:release=350[ducked];"
                 f"[av2][ducked]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
             )
@@ -1133,7 +1134,8 @@ def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge
         callout_idx = next_idx
         next_idx += 1
 
-    bg_music = os.path.join(BASE_DIR, "assets", "audio", "news_bg.mp3")
+    action_bg = os.path.join(BASE_DIR, "assets", "audio", "wealth_action_bg.mp3")
+    bg_music = action_bg if (os.path.exists(action_bg) and os.path.getsize(action_bg) > 50000) else os.path.join(BASE_DIR, "assets", "audio", "news_bg.mp3")
     bg_idx = None
     if os.path.exists(bg_music) and os.path.getsize(bg_music) > 50000:
         extra.extend(["-stream_loop", "-1", "-i", bg_music])
@@ -1162,7 +1164,7 @@ def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge
     if bg_idx is not None:
         a_filter = (
             f";[{voice_idx}:a]volume=1.0,asplit=2[av1][av2];"
-            f"[{bg_idx}:a]volume=0.08,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
+            f"[{bg_idx}:a]volume=0.14,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
             f"[abg][av1]sidechaincompress=threshold=0.035:ratio=4.0:attack=60:release=350[ducked];"
             f"[av2][ducked]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
         )
@@ -1205,10 +1207,11 @@ def publish_wealth_reel_to_youtube(video_path: str, headline: str, caption: str)
             return {"success": False, "error": "No access_token returned."}
 
         title = f"{headline[:85]} #Shorts"
+        music_credit = '\n\nMusic: "Raving Energy (faster)" Kevin MacLeod (incompetech.com) | CC BY 4.0'
         metadata = {
             "snippet": {
                 "title": title[:100],
-                "description": caption[:4500],
+                "description": (caption[:4400] + music_credit)[:4500],
                 "tags": ["personalfinance", "aitools", "wealthpulseai", "shorts", "moneyhabits", "investing"],
                 "categoryId": "27",  # Education
             },
