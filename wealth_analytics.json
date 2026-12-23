@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 13:00:48",
+  "updated_at": "2026-12-23 15:02:39",
   "top_pillar": "ai_tools",
   "top_hooks": [
     "Of course AI can’t make GTA VI",
@@ -7,10 +7,18 @@
     "a16z star Martin Casado on why we shouldn’t fear an AI security a"
   ],
   "pillar_scores": {
-    "ai_tools": 68.9,
-    "money_habits": 60.2
+    "money_habits": 52.4,
+    "ai_tools": 68.9
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "IRS just blocked tax refunds for millions",
+      "score": 21,
+      "views": 1,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "In India, astrology apps have overtaken dating apps, with a boost",
@@ -80,14 +88,6 @@
       "headline": "The year AI got better, and the backlash got worse",
       "score": 21,
       "views": 1,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "money_habits",
-      "headline": "Cyberattacks disrupt unemployment claims and payments. Here’s whe",
-      "score": 20,
-      "views": 0,
       "likes": 0,
       "comments": 1
     }
