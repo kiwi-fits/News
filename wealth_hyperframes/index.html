@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
     <script src="./reel_data.js"></script>
     <style>
       :root {
@@ -95,6 +96,11 @@
         filter: drop-shadow(0 32px 38px rgba(49, 46, 129, 0.32));
         z-index: 5;
       }
+      .hero-lottie {
+        width: 560px; height: 560px;
+        filter: drop-shadow(0 30px 38px rgba(49, 46, 129, 0.30));
+        z-index: 5;
+      }
       .accent-3d-img {
         position: absolute; width: 155px; height: 155px; object-fit: contain;
         filter: drop-shadow(0 18px 24px rgba(49, 46, 129, 0.26));
@@ -148,7 +154,7 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="25.96" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="26.53" data-width="1080" data-height="1920">
       <div class="grid-bg" id="gridBg"></div>
       <div class="orb orb-1" id="orb1"></div>
       <div class="orb orb-2" id="orb2"></div>
@@ -319,9 +325,12 @@
         card.className = "scene-card";
         const isGold = idx % 2 === 1;
         let graphicMarkup = "";
-        if (sc.heroImg) {
+        if (sc.lottieData || sc.heroImg) {
           const a1 = sc.accent1Img ? `<img class="accent-3d-img accent-left pulse-el" src="${sc.accent1Img}" />` : "";
           const a2 = sc.accent2Img ? `<img class="accent-3d-img accent-right float-el" src="${sc.accent2Img}" />` : "";
+          const heroCenter = sc.lottieData
+            ? `<div class="hero-lottie" id="lottie-${idx}"></div>`
+            : `<img class="hero-3d-img float-el" src="${sc.heroImg}" />`;
           graphicMarkup = `
             <div class="stage-3d-wrap">
               <div class="pedestal-beam"></div>
@@ -330,7 +339,7 @@
               <div class="pearl pearl-2 pulse-el"></div>
               <div class="pearl pearl-3 float-el"></div>
               ${a1}
-              <img class="hero-3d-img float-el" src="${sc.heroImg}" />
+              ${heroCenter}
               ${a2}
             </div>
           `;
@@ -353,6 +362,30 @@
         const heroImgEl = card.querySelector(".hero-3d-img");
         if (heroImgEl) {
           tl.fromTo(heroImgEl, { scale: 0.45, y: 70 }, { scale: 1, y: 0, duration: 0.55, ease: "back.out(1.6)" }, st + 0.05);
+        }
+        const lottieContainer = card.querySelector(".hero-lottie");
+        if (sc.lottieData && lottieContainer && window.lottie) {
+          const anim = window.lottie.loadAnimation({
+            container: lottieContainer,
+            renderer: "svg",
+            loop: true,
+            autoplay: false,
+            animationData: sc.lottieData,
+          });
+          const totalFrames = Math.max(1, (sc.lottieData.op || 60) - (sc.lottieData.ip || 0));
+          const lottieDur = Math.max(1.2, totalFrames / (sc.lottieData.fr || 30));
+          const loops = Math.max(1, sd / lottieDur);
+          const proxy = { p: 0 };
+          anim.goToAndStop(0, true);
+          tl.to(proxy, {
+            p: loops,
+            duration: sd,
+            ease: "none",
+            onUpdate: () => {
+              anim.goToAndStop((proxy.p % 1) * totalFrames, true);
+            },
+          }, st);
+          tl.fromTo(lottieContainer, { scale: 0.45, y: 70 }, { scale: 1, y: 0, duration: 0.55, ease: "back.out(1.6)" }, st + 0.05);
         }
         const g3d = card.querySelector(".graphic-3d");
         if (g3d) {

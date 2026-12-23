@@ -197,6 +197,83 @@ def _call_gemini_json(prompt: str):
 
 
 FLUENT_3D_BASE = "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets"
+NOTO_LOTTIE_BASE = "https://fonts.gstatic.com/s/e/notoemoji/latest"
+
+_FLUENT_TO_CODEPOINT = {
+    "rocket": "1f680",
+    "money bag": "1f4b0",
+    "money with wings": "1f4b8",
+    "chart increasing": "1f4c8",
+    "bar chart": "1f4ca",
+    "robot": "1f916",
+    "laptop": "1f4bb",
+    "mobile phone": "1f4f1",
+    "alarm clock": "23f0",
+    "hourglass not done": "23f3",
+    "hot beverage": "2615",
+    "automobile": "1f697",
+    "light bulb": "1f4a1",
+    "credit card": "1f4b3",
+    "bank": "1f3e6",
+    "trophy": "1f3c6",
+    "shield": "1f6e1",
+    "gem stone": "1f48e",
+    "calendar": "1f4c5",
+    "brain": "1f9e0",
+    "direct hit": "1f3af",
+    "seedling": "1f331",
+    "crown": "1f451",
+    "coin": "1fa99",
+    "briefcase": "1f4bc",
+    "books": "1f4da",
+    "fire": "1f525",
+    "house": "1f3e0",
+    "elephant": "1f418",
+    "shopping cart": "1f6d2",
+    "key": "1f511",
+    "locked": "1f512",
+    "star": "2b50",
+    "sparkles": "2728",
+    "high voltage": "26a1",
+}
+
+
+def _emoji_to_codepoint(emoji_str: str, fallback_name: str = "") -> str:
+    """Converts a Unicode emoji character to Google Noto lowercase hex codepoint (e.g. '🚀' -> '1f680')."""
+    s = (emoji_str or "").strip()
+    if s:
+        cps = [f"{ord(ch):x}" for ch in s if ord(ch) > 127 and ord(ch) != 0xFE0F]
+        if cps:
+            return "_".join(cps)
+    return _FLUENT_TO_CODEPOINT.get((fallback_name or "").strip().lower(), "")
+
+
+def _fetch_noto_lottie(codepoint: str, dest_dir: str) -> dict | None:
+    """Downloads & caches a free Google Noto Animated Emoji Lottie JSON (Apache 2.0)."""
+    if not codepoint:
+        return None
+    os.makedirs(dest_dir, exist_ok=True)
+    cache_path = os.path.join(dest_dir, f"lottie_{codepoint}.json")
+    if os.path.exists(cache_path) and os.path.getsize(cache_path) > 500:
+        try:
+            with open(cache_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict) and "layers" in data and "op" in data:
+                return data
+        except Exception:
+            pass
+    try:
+        url = f"{NOTO_LOTTIE_BASE}/{codepoint}/lottie.json"
+        r = requests.get(url, timeout=12)
+        if r.status_code == 200 and len(r.content) > 500:
+            data = r.json()
+            if isinstance(data, dict) and "layers" in data and "op" in data:
+                with open(cache_path, "w", encoding="utf-8") as f:
+                    json.dump(data, f, separators=(",", ":"))
+                return data
+    except Exception:
+        pass
+    return None
 
 
 def _fluent_3d_url(name: str) -> str:
@@ -237,8 +314,11 @@ def _pick_fluent_3d_for_sentences(sentences: list[str]) -> list[dict]:
         return [{} for _ in sentences]
     numbered = "\n".join(f"{i + 1}. {s}" for i, s in enumerate(sentences))
     prompt = (
-        "You are a 3D art director selecting official Microsoft Fluent Emoji 3D illustrations for a short video.\n"
+        "You are a 3D motion director selecting animated emoji + official Microsoft Fluent Emoji 3D illustrations for a short video.\n"
         "For EACH numbered sentence below, choose:\n"
+        '- "emoji": a single standard Unicode emoji character matching the concrete subject of that sentence '
+        '(examples: "🏠", "🐘", "🚀", "💰", "📈", "🤖", "💻", "📱", "⏰", "☕", "🚗", "💡", "💳", "🏦", "🏆", "🛡️", '
+        '"💎", "📅", "🧠", "🎯", "💸", "🌱", "👑", "🪙", "💼", "🔥", "⏳").\n'
         '- "hero": the exact official Microsoft Fluent Emoji name matching the concrete subject of that sentence '
         '(examples: "House", "Elephant", "Rocket", "Money bag", "Chart increasing", "Robot", "Laptop", "Mobile phone", '
         '"Alarm clock", "Hot beverage", "Automobile", "Light bulb", "Credit card", "Bank", "Trophy", "Shield", '
@@ -246,7 +326,7 @@ def _pick_fluent_3d_for_sentences(sentences: list[str]) -> list[dict]:
         '"Coin", "Briefcase", "Books", "Fire", "Hourglass not done", "Shopping cart", "Key", "Locked").\n'
         '- "accent1": a complementary mini 3D Fluent Emoji (e.g. "Star", "Sparkles", "Coin", "Fire", "High voltage", "Gem stone").\n'
         '- "accent2": a second complementary mini 3D Fluent Emoji.\n'
-        "Avoid repeating the same hero back-to-back.\n"
+        "Avoid repeating the same hero or emoji in the same video.\n"
         "Return ONLY a JSON array of objects with exact length matching the sentences.\n\n"
         f"Sentences:\n{numbered}"
     )
@@ -738,6 +818,8 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
         if acc2_name.lower() in (raw_hero.lower(), acc1_name.lower()):
             acc2_name = "Sparkles"
 
+        cp = _emoji_to_codepoint(pick.get("emoji") or "", fallback_name=raw_hero)
+        lottie_data = _fetch_noto_lottie(cp, assets_dir) if (assets_dir and cp) else None
         hero_img = _download_fluent_3d(raw_hero, assets_dir, fallback_name=fb_hero) if assets_dir else ""
         acc1_img = _download_fluent_3d(acc1_name, assets_dir, fallback_name="Star") if assets_dir else ""
         acc2_img = _download_fluent_3d(acc2_name, assets_dir, fallback_name="Sparkles") if assets_dir else ""
@@ -745,6 +827,7 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
         scenes.append({
             "stat": stat_val,
             "graphic": graphic,
+            "lottieData": lottie_data,
             "heroImg": hero_img,
             "accent1Img": acc1_img,
             "accent2Img": acc2_img,
