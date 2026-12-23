@@ -30,7 +30,6 @@ from config import (
     OUTPUT_DIR,
     GEMINI_API_KEY,
     PIXABAY_API_KEY,
-    WEALTH_PAGE_NAME,
     WEALTH_FB_PAGE_ID,
     WEALTH_FB_ACCESS_TOKEN,
     WEALTH_DAILY_TARGET,
@@ -68,27 +67,22 @@ PILLARS = {
     "ai_tools": {
         "badge": "AI TOOL OF THE DAY",
         "queries": ["artificial intelligence", "laptop coding", "futuristic tech", "modern desk"],
-        "voice": "en-US-AndrewNeural",
     },
     "money_habits": {
         "badge": "SMART MONEY HABITS",
         "queries": ["finance money", "business laptop", "city skyline", "coffee desk"],
-        "voice": "en-US-AvaNeural",
     },
     "investing": {
         "badge": "INVESTING & WEALTH",
         "queries": ["stock market", "business chart", "modern skyscraper", "gold coins"],
-        "voice": "en-US-AndrewNeural",
     },
     "side_hustle": {
         "badge": "AI SIDE HUSTLE",
         "queries": ["remote work", "freelancer laptop", "creative studio", "startup office"],
-        "voice": "en-US-AvaNeural",
     },
     "mindset": {
         "badge": "WEALTH MINDSET",
         "queries": ["luxury city night", "chess strategy", "sunrise mountain", "modern architecture"],
-        "voice": "en-US-AndrewNeural",
     },
 }
 

@@ -48,41 +48,11 @@
       const D = window.REEL_DATA || {};
       const dur = Math.max(8, Number(D.duration) || 25);
       const PALETTES = {
-        investing: {
-          bg: "radial-gradient(circle at 50% 25%, #d1fae5 0%, #a7f3d0 38%, #67e8f9 75%, #bae6fd 100%)",
-          orb1: "#10b981", orb2: "#06b6d4", accent: "#059669", pillText: "#065f46",
-          ctaBg: "linear-gradient(135deg, #10b981, #0284c7)",
-          progressBg: "linear-gradient(90deg, #10b981, #06b6d4, #3b82f6)",
-          activeBg: "rgba(16, 185, 129, 0.20)"
-        },
-        ai_tools: {
-          bg: "radial-gradient(circle at 50% 25%, #dbeafe 0%, #bfdbfe 38%, #a5b4fc 75%, #c4b5fd 100%)",
-          orb1: "#38bdf8", orb2: "#f472b6", accent: "#4f46e5", pillText: "#312e81",
-          ctaBg: "linear-gradient(135deg, #ec4899, #8b5cf6)",
-          progressBg: "linear-gradient(90deg, #ec4899, #f59e0b, #06b6d4)",
-          activeBg: "rgba(99, 102, 241, 0.18)"
-        },
-        side_hustle: {
-          bg: "radial-gradient(circle at 50% 25%, #fef3c7 0%, #fde68a 38%, #fed7aa 75%, #fecdd3 100%)",
-          orb1: "#f59e0b", orb2: "#fb7185", accent: "#d97706", pillText: "#92400e",
-          ctaBg: "linear-gradient(135deg, #f59e0b, #ef4444)",
-          progressBg: "linear-gradient(90deg, #f59e0b, #fb7185, #ec4899)",
-          activeBg: "rgba(245, 158, 11, 0.22)"
-        },
-        money_habits: {
-          bg: "radial-gradient(circle at 50% 25%, #ffe4e6 0%, #fecdd3 38%, #fbcfe8 75%, #e9d5ff 100%)",
-          orb1: "#f43f5e", orb2: "#a855f7", accent: "#e11d48", pillText: "#881337",
-          ctaBg: "linear-gradient(135deg, #f43f5e, #a855f7)",
-          progressBg: "linear-gradient(90deg, #f43f5e, #ec4899, #a855f7)",
-          activeBg: "rgba(244, 63, 94, 0.18)"
-        },
-        mindset: {
-          bg: "radial-gradient(circle at 50% 25%, #ede9fe 0%, #ddd6fe 38%, #c7d2fe 75%, #bae6fd 100%)",
-          orb1: "#8b5cf6", orb2: "#38bdf8", accent: "#7c3aed", pillText: "#4c1d95",
-          ctaBg: "linear-gradient(135deg, #8b5cf6, #3b82f6)",
-          progressBg: "linear-gradient(90deg, #8b5cf6, #6366f1, #06b6d4)",
-          activeBg: "rgba(139, 92, 246, 0.18)"
-        }
+        investing: { bg: "radial-gradient(circle at 50% 25%, #d1fae5 0%, #a7f3d0 38%, #67e8f9 75%, #bae6fd 100%)", orb1: "#10b981", orb2: "#06b6d4", accent: "#059669", pillText: "#065f46", ctaBg: "linear-gradient(135deg, #10b981, #0284c7)", progressBg: "linear-gradient(90deg, #10b981, #06b6d4, #3b82f6)", activeBg: "rgba(16, 185, 129, 0.20)" },
+        ai_tools: { bg: "radial-gradient(circle at 50% 25%, #dbeafe 0%, #bfdbfe 38%, #a5b4fc 75%, #c4b5fd 100%)", orb1: "#38bdf8", orb2: "#f472b6", accent: "#4f46e5", pillText: "#312e81", ctaBg: "linear-gradient(135deg, #ec4899, #8b5cf6)", progressBg: "linear-gradient(90deg, #ec4899, #f59e0b, #06b6d4)", activeBg: "rgba(99, 102, 241, 0.18)" },
+        side_hustle: { bg: "radial-gradient(circle at 50% 25%, #fef3c7 0%, #fde68a 38%, #fed7aa 75%, #fecdd3 100%)", orb1: "#f59e0b", orb2: "#fb7185", accent: "#d97706", pillText: "#92400e", ctaBg: "linear-gradient(135deg, #f59e0b, #ef4444)", progressBg: "linear-gradient(90deg, #f59e0b, #fb7185, #ec4899)", activeBg: "rgba(245, 158, 11, 0.22)" },
+        money_habits: { bg: "radial-gradient(circle at 50% 25%, #ffe4e6 0%, #fecdd3 38%, #fbcfe8 75%, #e9d5ff 100%)", orb1: "#f43f5e", orb2: "#a855f7", accent: "#e11d48", pillText: "#881337", ctaBg: "linear-gradient(135deg, #f43f5e, #a855f7)", progressBg: "linear-gradient(90deg, #f43f5e, #ec4899, #a855f7)", activeBg: "rgba(244, 63, 94, 0.18)" },
+        mindset: { bg: "radial-gradient(circle at 50% 25%, #ede9fe 0%, #ddd6fe 38%, #c7d2fe 75%, #bae6fd 100%)", orb1: "#8b5cf6", orb2: "#38bdf8", accent: "#7c3aed", pillText: "#4c1d95", ctaBg: "linear-gradient(135deg, #8b5cf6, #3b82f6)", progressBg: "linear-gradient(90deg, #8b5cf6, #6366f1, #06b6d4)", activeBg: "rgba(139, 92, 246, 0.18)" }
       };
       const pal = PALETTES[D.pillar] || PALETTES.ai_tools;
       const rootEl = document.getElementById("root");
