@@ -25,3 +25,5 @@ temp_*
 assets/*.mp4
 generated/*
 !generated/.gitkeep
+
+wealth_hyperframes/assets/

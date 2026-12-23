@@ -23,7 +23,7 @@ import time
 import feedparser
 import requests
 from PIL import Image, ImageDraw, ImageFont
-from urllib.parse import quote_plus
+from urllib.parse import quote, quote_plus
 
 from config import (
     BASE_DIR,
@@ -196,67 +196,65 @@ def _call_gemini_json(prompt: str):
     return None
 
 
-def _sanitize_svg(raw_svg: str, idx: int = 0) -> str:
-    """Validates and sanitizes an AI-generated inline SVG and namespaces gradient IDs per scene."""
-    import re as _re
-    if not isinstance(raw_svg, str):
-        return ""
-    s = raw_svg.strip()
-    m = _re.search(r'<svg[\s\S]*?</svg>', s, flags=_re.IGNORECASE)
-    if not m:
-        return ""
-    svg = m.group(0)
-    # Strip dangerous tags & attributes
-    svg = _re.sub(r'<(?:script|foreignObject|iframe|object|embed|image)[\s\S]*?(?:</(?:script|foreignObject|iframe|object|embed|image)>|/>)', '', svg, flags=_re.IGNORECASE)
-    svg = _re.sub(r'\son[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)', '', svg, flags=_re.IGNORECASE)
-    svg = _re.sub(r'javascript:', '', svg, flags=_re.IGNORECASE)
-    # Namespace all id="..." and url(#...) per scene so 3D gradients never collide across scenes
-    suffix = f"_s{idx}"
-    ids = set(_re.findall(r'\bid="([^"]+)"', svg))
-    for gid in ids:
-        svg = svg.replace(f'id="{gid}"', f'id="{gid}{suffix}"')
-        svg = svg.replace(f'url(#{gid})', f'url(#{gid}{suffix})')
-    # Ensure crisp full-screen sizing
-    open_tag = svg.split('>')[0]
-    if 'width=' not in open_tag.lower():
-        svg = svg.replace('<svg', '<svg width="900" height="900"', 1)
-    return svg
+FLUENT_3D_BASE = "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets"
 
 
-def _generate_custom_scene_svgs(sentences: list[str]) -> list[str]:
-    """Asks Gemini in one batch call to generate a vibrant, glossy, colorful 3D isometric SVG for each sentence."""
+def _fluent_3d_url(name: str) -> str:
+    clean = " ".join((name or "").strip().split())
+    if not clean:
+        clean = "Sparkles"
+    folder = clean[0].upper() + clean[1:].lower()
+    slug = clean.lower().replace(" ", "_").replace("-", "_")
+    return f"{FLUENT_3D_BASE}/{quote(folder)}/3D/{slug}_3d.png"
+
+
+def _download_fluent_3d(name: str, dest_dir: str, fallback_name: str = "Sparkles") -> str:
+    """Downloads a studio-modeled Microsoft Fluent 3D PNG into dest_dir and returns ./assets/<file>."""
+    os.makedirs(dest_dir, exist_ok=True)
+    for candidate in (name, fallback_name, "Sparkles"):
+        clean = " ".join((candidate or "").strip().split())
+        if not clean:
+            continue
+        slug = clean.lower().replace(" ", "_").replace("-", "_")
+        fname = f"fluent_{slug}.png"
+        out_path = os.path.join(dest_dir, fname)
+        if os.path.exists(out_path) and os.path.getsize(out_path) > 2000:
+            return f"./assets/{fname}"
+        try:
+            r = requests.get(_fluent_3d_url(clean), timeout=12)
+            if r.status_code == 200 and len(r.content) > 2000:
+                with open(out_path, "wb") as f:
+                    f.write(r.content)
+                return f"./assets/{fname}"
+        except Exception:
+            continue
+    return ""
+
+
+def _pick_fluent_3d_for_sentences(sentences: list[str]) -> list[dict]:
+    """Asks Gemini to pick the exact Microsoft Fluent 3D hero + 2 accent objects for every sentence."""
     if not GEMINI_API_KEY or not sentences:
-        return [""] * len(sentences)
+        return [{} for _ in sentences]
     numbered = "\n".join(f"{i + 1}. {s}" for i, s in enumerate(sentences))
     prompt = (
-        "You are an elite 3D isometric vector illustrator creating vibrant, glossy, colorful 3D clay/isometric art "
-        "(bright coral pink, sunny yellow/gold, electric turquoise cyan, violet/magenta, pearlescent white/silver spheres, and soft pastel glow beams).\n"
-        "For EACH numbered sentence below, create a stunning, volumetric, COLORFUL 3D-LOOKING inline SVG illustration "
-        "that depicts the EXACT concrete object, metaphor, or concept in that sentence using natural vibrant colors "
-        "(e.g., house -> cozy colorful 3D isometric house with terracotta red roof & glowing warm windows; "
-        "elephant -> cute 3D glossy sky-blue/lavender elephant; coffee -> steaming colorful 3D mug; "
-        "rocket -> glossy coral-pink 3D rocket with golden stars & floating pearl spheres; "
-        "investing/chart -> rainbow 3D extruded bar chart on a glowing cyan isometric tablet; "
-        "money/coins -> glossy 3D stacked golden coins & emerald bills; phone -> sleek 3D isometric smartphone).\n\n"
-        "Strict Colorful 3D Vector SVG Rules:\n"
-        "- Root tag MUST be: <svg width=\"900\" height=\"900\" viewBox=\"0 0 600 600\" fill=\"none\">\n"
-        "- MUST include <defs> with rich multi-stop glossy 3D <linearGradient> and <radialGradient> (bright specular highlight, vibrant midtone, deep shadow face) so every object looks truly 3D, glossy, and colorful!\n"
-        "- Include floating decorative 3D glossy pearl/cyan spheres & soft light glow beams + a soft ground shadow (<ellipse cx=\"300\" cy=\"520\" rx=\"190\" ry=\"32\" fill=\"#312e81\" opacity=\"0.22\"/>).\n"
-        "- Do NOT restrict to dark colors — use joyful, vibrant, full-spectrum colors!\n"
-        "- Add GSAP animation classes to key elements inside each SVG:\n"
-        '  class="float-el" (hovering 3D objects/coins/spheres), class="pulse-el" (glowing focal parts/stars), '
-        'class="spin-el" (gears/rings/hands), class="bar-el" (3D bars/stacks), class="draw-el" (glowing curves/paths).\n'
-        "- No <script>, no <image>, no external links.\n"
-        "- Return ONLY a valid JSON array of SVG strings with the exact same length as the input sentences.\n\n"
+        "You are a 3D art director selecting official Microsoft Fluent Emoji 3D illustrations for a short video.\n"
+        "For EACH numbered sentence below, choose:\n"
+        '- "hero": the exact official Microsoft Fluent Emoji name matching the concrete subject of that sentence '
+        '(examples: "House", "Elephant", "Rocket", "Money bag", "Chart increasing", "Robot", "Laptop", "Mobile phone", '
+        '"Alarm clock", "Hot beverage", "Automobile", "Light bulb", "Credit card", "Bank", "Trophy", "Shield", '
+        '"Gem stone", "Calendar", "Brain", "Direct hit", "Money with wings", "Bar chart", "Seedling", "Crown", '
+        '"Coin", "Briefcase", "Books", "Fire", "Hourglass not done", "Shopping cart", "Key", "Locked").\n'
+        '- "accent1": a complementary mini 3D Fluent Emoji (e.g. "Star", "Sparkles", "Coin", "Fire", "High voltage", "Gem stone").\n'
+        '- "accent2": a second complementary mini 3D Fluent Emoji.\n'
+        "Avoid repeating the same hero back-to-back.\n"
+        "Return ONLY a JSON array of objects with exact length matching the sentences.\n\n"
         f"Sentences:\n{numbered}"
     )
     res = _call_gemini_json(prompt)
     if isinstance(res, list) and len(res) == len(sentences):
-        svgs = [_sanitize_svg(x, idx=i) for i, x in enumerate(res)]
-        valid_cnt = sum(1 for x in svgs if x)
-        print(f"🎨 Gemini generated {valid_cnt}/{len(sentences)} custom colorful 3D animated SVGs!")
-        return svgs
-    return [""] * len(sentences)
+        print(f"🎨 Gemini selected {len(res)}/{len(sentences)} Microsoft Fluent 3D scenes!")
+        return [x if isinstance(x, dict) else {} for x in res]
+    return [{} for _ in sentences]
 
 
 def generate_wealth_script(pillar: str, title: str, context: str) -> dict:
@@ -657,21 +655,24 @@ def _build_wealth_callout_png(label: str, value: str, sub_txt: str, out_png: str
     return out_png
 
 
-def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_dur: float) -> list[dict]:
-    """Splits the script into sentences and maps each sentence to a timed animated graphical scene."""
+def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_dur: float, assets_dir: str = "") -> list[dict]:
+    """Splits the script into sentences and maps each sentence to studio-modeled Microsoft Fluent 3D assets."""
     import re as _re
     raw_sents = [s.strip() for s in _re.split(r'(?<=[.!?])\s+', (script or "").strip()) if s.strip()]
     if not raw_sents:
         return []
 
-    # Estimate sentence timestamps proportionally from word counts (or exact Edge-TTS word timings)
     total_words = max(1, sum(len(s.split()) for s in raw_sents))
     scenes = []
     cur_t = 0.2
     usable_dur = max(4.0, total_dur - 2.6)
 
-    # Generate custom real-time animated SVGs for every sentence via Gemini
-    custom_svgs = _generate_custom_scene_svgs(raw_sents)
+    fluent_picks = _pick_fluent_3d_for_sentences(raw_sents)
+    fallback_map = {
+        "buckets": "Money bag", "mobile": "Mobile phone", "ai": "Robot",
+        "laptop": "Laptop", "chart": "Chart increasing", "wallet": "Credit card",
+        "brain": "Light bulb", "clock": "Alarm clock", "shield": "Shield", "rocket": "Rocket",
+    }
 
     prev_graphic = None
     for idx, sent in enumerate(raw_sents):
@@ -716,10 +717,18 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
         m_stat = _re.search(r'(\$[0-9,]+(?:\.[0-9]+)?|\b\d+(?:\.\d+)?[%xX]\b)', sent)
         stat_val = m_stat.group(1).upper() if m_stat else ""
 
+        pick = fluent_picks[idx] if idx < len(fluent_picks) else {}
+        fb_hero = fallback_map.get(graphic, "Rocket")
+        hero_img = _download_fluent_3d(pick.get("hero", fb_hero), assets_dir, fallback_name=fb_hero) if assets_dir else ""
+        acc1_img = _download_fluent_3d(pick.get("accent1", "Star"), assets_dir, fallback_name="Star") if assets_dir else ""
+        acc2_img = _download_fluent_3d(pick.get("accent2", "Sparkles"), assets_dir, fallback_name="Sparkles") if assets_dir else ""
+
         scenes.append({
             "stat": stat_val,
             "graphic": graphic,
-            "svg": custom_svgs[idx] if idx < len(custom_svgs) else "",
+            "heroImg": hero_img,
+            "accent1Img": acc1_img,
+            "accent2Img": acc2_img,
             "text": sent,
             "start": round(cur_t, 2),
             "end": round(end_t, 2),
@@ -740,7 +749,8 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         return None
 
     total_dur = max(8.0, round(duration + 0.35, 2))
-    scenes = _build_sentence_scenes(script, word_timings, total_dur)
+    assets_dir = os.path.join(hf_dir, "assets")
+    scenes = _build_sentence_scenes(script, word_timings, total_dur, assets_dir=assets_dir)
 
     reel_payload = {
         "duration": total_dur,

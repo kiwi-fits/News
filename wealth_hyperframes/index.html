@@ -73,6 +73,44 @@
       .graphic-3d svg {
         width: 100%; height: 100%; max-width: 920px; max-height: 920px;
       }
+      /* Studio 3D Fluent Pedestal + Floating Glossy Accents */
+      .stage-3d-wrap {
+        position: relative; width: 900px; height: 900px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .pedestal-beam {
+        position: absolute; bottom: 130px; width: 540px; height: 620px;
+        background: linear-gradient(to top, rgba(103, 232, 249, 0.48), rgba(232, 121, 249, 0.22), rgba(255, 255, 255, 0));
+        filter: blur(22px); border-radius: 50% 50% 0 0; z-index: 1;
+      }
+      .pedestal-disc {
+        position: absolute; bottom: 105px; width: 680px; height: 180px; border-radius: 50%;
+        background: radial-gradient(ellipse, rgba(103, 232, 249, 0.78) 0%, rgba(192, 132, 252, 0.45) 55%, rgba(255, 255, 255, 0) 78%);
+        border: 4px solid rgba(255, 255, 255, 0.72);
+        box-shadow: 0 24px 55px rgba(49, 46, 129, 0.25);
+        transform: rotateX(62deg); z-index: 2;
+      }
+      .hero-3d-img {
+        width: 540px; height: 540px; object-fit: contain;
+        filter: drop-shadow(0 32px 38px rgba(49, 46, 129, 0.32));
+        z-index: 5;
+      }
+      .accent-3d-img {
+        position: absolute; width: 155px; height: 155px; object-fit: contain;
+        filter: drop-shadow(0 18px 24px rgba(49, 46, 129, 0.26));
+        z-index: 6;
+      }
+      .accent-left { top: 150px; left: 42px; }
+      .accent-right { top: 230px; right: 42px; }
+      .pearl {
+        position: absolute; border-radius: 50%;
+        background: radial-gradient(circle at 30% 30%, #ffffff 0%, #dbeafe 45%, #818cf8 100%);
+        box-shadow: 0 12px 24px rgba(49, 46, 129, 0.24);
+        z-index: 4;
+      }
+      .pearl-1 { width: 68px; height: 68px; top: 110px; right: 170px; }
+      .pearl-2 { width: 46px; height: 46px; bottom: 250px; left: 110px; }
+      .pearl-3 { width: 56px; height: 56px; bottom: 290px; right: 105px; }
       .sentence-caption {
         position: absolute; bottom: 260px; left: 64px; right: 64px;
         padding: 28px 38px; border-radius: 30px;
@@ -110,7 +148,7 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="26.13" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="25.96" data-width="1080" data-height="1920">
       <div class="grid-bg" id="gridBg"></div>
       <div class="orb orb-1" id="orb1"></div>
       <div class="orb orb-2" id="orb2"></div>
@@ -280,7 +318,25 @@
         const card = document.createElement("div");
         card.className = "scene-card";
         const isGold = idx % 2 === 1;
-        const graphicMarkup = (sc.svg && sc.svg.trim().startsWith("<svg")) ? sc.svg : svgForType(sc.graphic, idx);
+        let graphicMarkup = "";
+        if (sc.heroImg) {
+          const a1 = sc.accent1Img ? `<img class="accent-3d-img accent-left pulse-el" src="${sc.accent1Img}" />` : "";
+          const a2 = sc.accent2Img ? `<img class="accent-3d-img accent-right float-el" src="${sc.accent2Img}" />` : "";
+          graphicMarkup = `
+            <div class="stage-3d-wrap">
+              <div class="pedestal-beam"></div>
+              <div class="pedestal-disc"></div>
+              <div class="pearl pearl-1 float-el"></div>
+              <div class="pearl pearl-2 pulse-el"></div>
+              <div class="pearl pearl-3 float-el"></div>
+              ${a1}
+              <img class="hero-3d-img float-el" src="${sc.heroImg}" />
+              ${a2}
+            </div>
+          `;
+        } else {
+          graphicMarkup = svgForType(sc.graphic, idx);
+        }
         card.innerHTML = `
           <div class="graphic-wrap">
             <div class="graphic-3d">${graphicMarkup}</div>
@@ -294,6 +350,10 @@
         const sd = Math.max(0.6, en - st);
 
         tl.fromTo(card, { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)" }, st);
+        const heroImgEl = card.querySelector(".hero-3d-img");
+        if (heroImgEl) {
+          tl.fromTo(heroImgEl, { scale: 0.45, y: 70 }, { scale: 1, y: 0, duration: 0.55, ease: "back.out(1.6)" }, st + 0.05);
+        }
         const g3d = card.querySelector(".graphic-3d");
         if (g3d) {
           tl.fromTo(g3d, { rotateY: -12, rotateX: 6, scale: 0.86 }, { rotateY: 10, rotateX: -5, scale: 1.03, duration: sd, ease: "sine.inOut" }, st);
