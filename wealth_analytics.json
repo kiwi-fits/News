@@ -1,0 +1,95 @@
+{
+  "updated_at": "2026-12-23 13:00:48",
+  "top_pillar": "ai_tools",
+  "top_hooks": [
+    "Of course AI can’t make GTA VI",
+    "Congress could take another crack at improving the U.S. retiremen",
+    "a16z star Martin Casado on why we shouldn’t fear an AI security a"
+  ],
+  "pillar_scores": {
+    "ai_tools": 68.9,
+    "money_habits": 60.2
+  },
+  "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "In India, astrology apps have overtaken dating apps, with a boost",
+      "score": 2,
+      "views": 2,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "pillar": "ai_tools",
+      "headline": "OpenAI claims to have solved another prestigious Millennium Prize",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
+    {
+      "pillar": "money_habits",
+      "headline": "Dec. 31 is the deadline to sign up for a bigger federal student l",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
+    {
+      "pillar": "ai_tools",
+      "headline": "Is Anthropic restricting AI research for safety — or to ‘kneecap’",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
+    {
+      "pillar": "ai_tools",
+      "headline": "Our favorite Installer things of 2026",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
+    {
+      "pillar": "money_habits",
+      "headline": "Congress could take another crack at improving the U.S. retiremen",
+      "score": 180,
+      "views": 150,
+      "likes": 1,
+      "comments": 1
+    },
+    {
+      "pillar": "ai_tools",
+      "headline": "Of course AI can’t make GTA VI",
+      "score": 465,
+      "views": 425,
+      "likes": 2,
+      "comments": 1
+    },
+    {
+      "pillar": "ai_tools",
+      "headline": "FAA whistleblower says AI rollout is leaving air traffic controll",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
+    {
+      "pillar": "ai_tools",
+      "headline": "The year AI got better, and the backlash got worse",
+      "score": 21,
+      "views": 1,
+      "likes": 0,
+      "comments": 1
+    },
+    {
+      "pillar": "money_habits",
+      "headline": "Cyberattacks disrupt unemployment claims and payments. Here’s whe",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    }
+  ]
+}
