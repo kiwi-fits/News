@@ -3,182 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
+    <link rel="stylesheet" href="./styles.css" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
     <script src="./reel_data.js"></script>
-    <style>
-      :root {
-        --accent: #6366f1;
-        --active-bg: rgba(99, 102, 241, 0.16);
-        --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Liberation Sans", "DejaVu Sans", Arial, sans-serif;
-      }
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body {
-        width: 1080px; height: 1920px; overflow: hidden;
-        background: #dbeafe; font-family: var(--font);
-      }
-      #root {
-        position: relative; width: 1080px; height: 1920px; overflow: hidden;
-        background: radial-gradient(circle at 50% 25%, #dbeafe 0%, #bfdbfe 38%, #a5b4fc 75%, #c4b5fd 100%);
-      }
-      .grid-bg {
-        position: absolute; inset: -140px;
-        background-image:
-          linear-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
-        background-size: 68px 68px;
-      }
-      .orb { position: absolute; border-radius: 50%; filter: blur(110px); }
-      .orb-1 { width: 640px; height: 640px; background: #38bdf8; opacity: 0.35; top: 360px; left: -160px; }
-      .orb-2 { width: 560px; height: 560px; background: #f472b6; opacity: 0.28; bottom: 320px; right: -140px; }
-
-      /* Top Header */
-      .header-wrap {
-        position: absolute; top: 76px; left: 60px; right: 60px;
-        display: flex; flex-direction: column; align-items: center; z-index: 10;
-      }
-      .brand-pill {
-        background: rgba(255, 255, 255, 0.92); border: 3px solid var(--accent); border-radius: 999px;
-        padding: 14px 40px; color: #312e81; font-size: 29px; font-weight: 800;
-        letter-spacing: 0.06em; box-shadow: 0 12px 30px rgba(49, 46, 129, 0.18);
-      }
-      .headline {
-        margin-top: 22px; text-align: center; color: #1e1b4b;
-        font-size: 46px; font-weight: 800; line-height: 1.24;
-        text-shadow: 0 4px 16px rgba(255, 255, 255, 0.85); max-width: 940px;
-      }
-
-      /* Mid-Reel Frosted Stat / Tool Callout Card */
-      .callout-banner {
-        position: absolute; top: 286px; left: 84px; right: 84px;
-        background: rgba(255, 255, 255, 0.95);
-        border: 3px solid var(--accent);
-        border-radius: 28px;
-        padding: 18px 30px;
-        display: flex; flex-direction: column; align-items: center; gap: 6px;
-        box-shadow: 0 18px 42px rgba(30, 27, 75, 0.22);
-        z-index: 22; opacity: 0; pointer-events: none;
-      }
-      .callout-badge {
-        background: var(--accent); color: #ffffff;
-        font-size: 22px; font-weight: 800; letter-spacing: 0.08em;
-        padding: 6px 20px; border-radius: 999px; text-transform: uppercase;
-      }
-      .callout-value {
-        color: #1e1b4b; font-size: 42px; font-weight: 900; text-align: center; line-height: 1.15;
-      }
-      .callout-sub {
-        color: #475569; font-size: 26px; font-weight: 700; text-align: center;
-      }
-
-      /* Full-Screen 3D Vector Animated Scenes (No Boxed Card) */
-      #scenes-layer {
-        position: absolute; inset: 0; z-index: 15;
-      }
-      .scene-card {
-        position: absolute; inset: 0; opacity: 0;
-      }
-      .graphic-wrap {
-        position: absolute; top: 375px; left: 40px; right: 40px; height: 980px;
-        display: flex; align-items: center; justify-content: center;
-        perspective: 1200px;
-      }
-      .graphic-3d {
-        width: 920px; height: 920px;
-        transform-style: preserve-3d;
-        display: flex; align-items: center; justify-content: center;
-        filter: drop-shadow(0 28px 42px rgba(49, 46, 129, 0.28));
-      }
-      .graphic-3d svg {
-        width: 100%; height: 100%; max-width: 920px; max-height: 920px;
-      }
-      /* Studio 3D Fluent Pedestal + Floating Glossy Accents */
-      .stage-3d-wrap {
-        position: relative; width: 900px; height: 900px;
-        display: flex; align-items: center; justify-content: center;
-      }
-      .pedestal-beam {
-        position: absolute; bottom: 130px; width: 540px; height: 620px;
-        background: linear-gradient(to top, rgba(103, 232, 249, 0.48), rgba(232, 121, 249, 0.22), rgba(255, 255, 255, 0));
-        filter: blur(22px); border-radius: 50% 50% 0 0; z-index: 1;
-      }
-      .pedestal-disc {
-        position: absolute; bottom: 105px; width: 680px; height: 180px; border-radius: 50%;
-        background: radial-gradient(ellipse, rgba(103, 232, 249, 0.78) 0%, rgba(192, 132, 252, 0.45) 55%, rgba(255, 255, 255, 0) 78%);
-        border: 4px solid rgba(255, 255, 255, 0.72);
-        box-shadow: 0 24px 55px rgba(49, 46, 129, 0.25);
-        transform: rotateX(62deg); z-index: 2;
-      }
-      .hero-3d-img {
-        width: 540px; height: 540px; object-fit: contain;
-        filter: drop-shadow(0 32px 38px rgba(49, 46, 129, 0.32));
-        z-index: 5;
-      }
-      .hero-lottie {
-        width: 560px; height: 560px;
-        filter: drop-shadow(0 30px 38px rgba(49, 46, 129, 0.30));
-        z-index: 5;
-      }
-      .accent-3d-img {
-        position: absolute; width: 155px; height: 155px; object-fit: contain;
-        filter: drop-shadow(0 18px 24px rgba(49, 46, 129, 0.26));
-        z-index: 6;
-      }
-      .accent-left { top: 150px; left: 42px; }
-      .accent-right { top: 230px; right: 42px; }
-      .pearl {
-        position: absolute; border-radius: 50%;
-        background: radial-gradient(circle at 30% 30%, #ffffff 0%, #dbeafe 45%, #818cf8 100%);
-        box-shadow: 0 12px 24px rgba(49, 46, 129, 0.24);
-        z-index: 4;
-      }
-      .pearl-1 { width: 68px; height: 68px; top: 110px; right: 170px; }
-      .pearl-2 { width: 46px; height: 46px; bottom: 250px; left: 110px; }
-      .pearl-3 { width: 56px; height: 56px; bottom: 290px; right: 105px; }
-      .sentence-caption {
-        position: absolute; bottom: 260px; left: 64px; right: 64px;
-        padding: 28px 38px; border-radius: 30px;
-        background: rgba(255, 255, 255, 0.92);
-        border: 2px solid rgba(99, 102, 241, 0.25);
-        box-shadow: 0 20px 50px rgba(49, 46, 129, 0.22);
-        color: #1e1b4b; font-size: 40px; font-weight: 700;
-        line-height: 1.35; text-align: center;
-      }
-      .caption-word {
-        display: inline-block;
-        opacity: 0;
-        padding: 2px 6px;
-        border-radius: 10px;
-        transform: translateY(12px) scale(0.94);
-      }
-      .caption-word.is-number { color: #e11d48; font-weight: 900; }
-
-      /* Closing 2.5s Solid CTA Pill */
-      .cta-pill {
-        position: absolute; bottom: 185px; left: 84px; right: 84px; height: 108px;
-        background: linear-gradient(135deg, #ec4899, #8b5cf6); border: 3px solid #ffffff; border-radius: 54px;
-        display: flex; align-items: center; justify-content: center;
-        color: #ffffff; font-size: 38px; font-weight: 800;
-        box-shadow: 0 20px 50px rgba(49, 46, 129, 0.32); z-index: 25; opacity: 0;
-      }
-      .progress-track {
-        position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
-        background: rgba(255,255,255,0.45); z-index: 30;
-      }
-      .progress-fill {
-        width: 100%; height: 100%; background: linear-gradient(90deg, #ec4899, #f59e0b, #06b6d4);
-        transform-origin: left center; transform: scaleX(0);
-      }
-    </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="29.94" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="29.08" data-width="1080" data-height="1920">
       <div class="grid-bg" id="gridBg"></div>
       <div class="orb orb-1" id="orb1"></div>
       <div class="orb orb-2" id="orb2"></div>
+      <div class="bokeh-layer" id="bokehLayer"></div>
 
       <div class="header-wrap">
-        <div class="brand-pill" id="brandPill">WEALTHPULSE AI • SMART MONEY</div>
+        <div class="brand-pill" id="brandPill">
+          <span class="wave-bars" id="waveBars">
+            <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+            <span class="wave-bar"></span><span class="wave-bar"></span>
+          </span>
+          <span id="brandText">WEALTHPULSE AI • SMART MONEY</span>
+        </div>
         <div class="headline" id="headlineText">What Happens If You Invest $5 a Day?</div>
       </div>
 
@@ -190,7 +34,13 @@
 
       <div id="scenes-layer"></div>
 
-      <div class="cta-pill" id="ctaPill">Save this &amp; Follow @WealthPulseAI</div>
+      <div class="cta-wrap" id="ctaWrap">
+        <div class="cta-pill" id="ctaPill">
+          <span class="cta-icon" id="ctaIcon">🔖</span>
+          <span>Save this &amp; Follow @WealthPulseAI</span>
+        </div>
+        <div class="cta-question" id="ctaQuestion"></div>
+      </div>
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     </div>
 
@@ -242,9 +92,8 @@
       document.documentElement.style.setProperty("--active-bg", pal.activeBg);
       document.getElementById("orb1").style.background = pal.orb1;
       document.getElementById("orb2").style.background = pal.orb2;
-      const brandPillEl = document.getElementById("brandPill");
-      brandPillEl.textContent = D.brand || ("WEALTHPULSE AI • " + (D.badge || "SMART MONEY"));
-      brandPillEl.style.color = pal.pillText;
+      document.getElementById("brandText").textContent = D.brand || ("WEALTHPULSE AI • " + (D.badge || "SMART MONEY"));
+      document.getElementById("brandPill").style.color = pal.pillText;
       document.getElementById("ctaPill").style.background = pal.ctaBg;
       document.getElementById("progressFill").style.background = pal.progressBg;
       document.getElementById("headlineText").textContent = D.headline || "Build Wealth Smarter with AI";
@@ -272,8 +121,28 @@
       tl.to("#orb1", { x: 180, y: -120, duration: dur, ease: "sine.inOut" }, 0);
       tl.to("#orb2", { x: -160, y: 120, duration: dur, ease: "sine.inOut" }, 0);
 
-      tl.fromTo("#brandPill", { opacity: 0, y: -30, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.08);
-      tl.fromTo("#headlineText", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.2);
+      // Floating bokeh particles
+      const bokehLayer = document.getElementById("bokehLayer");
+      const bokehSpecs = [
+        [90, 420, 34], [940, 380, 46], [170, 980, 26], [880, 920, 40], [520, 460, 22],
+        [120, 1420, 38], [930, 1380, 30], [320, 680, 28], [760, 640, 36], [620, 1340, 24]
+      ];
+      bokehSpecs.forEach(([bx, by, bs], bi) => {
+        const b = document.createElement("div");
+        b.className = "bokeh";
+        b.style.cssText = `left:${bx}px;top:${by}px;width:${bs}px;height:${bs}px;opacity:${0.35 + (bi % 3) * 0.15};`;
+        bokehLayer.appendChild(b);
+        tl.to(b, { y: -110 - (bi % 4) * 35, x: (bi % 2 === 0 ? 45 : -45), duration: dur, ease: "sine.inOut" }, 0);
+      });
+
+      // Live sound-wave equalizer in brand pill
+      document.querySelectorAll("#waveBars .wave-bar").forEach((bar, bi) => {
+        const stepDur = 0.22 + (bi % 3) * 0.06;
+        tl.fromTo(bar, { scaleY: 0.28 }, { scaleY: 1.0, duration: stepDur, repeat: Math.ceil(dur / stepDur), yoyo: true, ease: "sine.inOut" }, bi * 0.07);
+      });
+
+      tl.fromTo("#brandPill", { opacity: 0, y: -30, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.05);
+      tl.fromTo("#headlineText", { opacity: 0, y: 26, scale: 0.88 }, { opacity: 1, y: 0, scale: 1, duration: 0.52, ease: "back.out(1.5)" }, 0.14);
 
       const layer = document.getElementById("scenes-layer");
       const scenes = D.scenes || [];
@@ -284,11 +153,14 @@
         if (sc.lottieData || sc.heroImg) {
           const a1 = sc.accent1Img ? `<img class="accent-3d-img accent-left pulse-el" src="${sc.accent1Img}" />` : "";
           const a2 = sc.accent2Img ? `<img class="accent-3d-img accent-right float-el" src="${sc.accent2Img}" />` : "";
+          const hookRing = idx === 0 ? `<div class="hook-ring"></div>` : "";
+          const statChip = sc.stat ? `<div class="stat-chip">${sc.stat}</div>` : "";
           const heroCenter = sc.lottieData
             ? `<div class="hero-lottie" id="lottie-${idx}"></div>`
             : `<img class="hero-3d-img float-el" src="${sc.heroImg}" />`;
           graphicMarkup = `
             <div class="stage-3d-wrap">
+              ${hookRing}
               <div class="pedestal-beam"></div>
               <div class="pedestal-disc"></div>
               <div class="pearl pearl-1 float-el"></div>
@@ -297,24 +169,32 @@
               ${a1}
               ${heroCenter}
               ${a2}
+              ${statChip}
             </div>
           `;
         } else {
           graphicMarkup = fallbackSvg();
         }
         card.innerHTML = `
-          <div class="graphic-wrap">
-            <div class="graphic-3d">${graphicMarkup}</div>
-          </div>
+          <div class="graphic-wrap"><div class="graphic-3d">${graphicMarkup}</div></div>
           <div class="sentence-caption">${renderWordCaption(sc.text || "")}</div>
         `;
         layer.appendChild(card);
 
-        const st = Math.max(0.2, Number(sc.start) || 0);
+        const st = Math.max(0.12, Number(sc.start) || 0);
         const en = Math.min(dur - 0.3, Number(sc.end) || (st + 3.0));
         const sd = Math.max(0.6, en - st);
 
-        tl.fromTo(card, { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)" }, st);
+        // Varied cinematic transitions per scene
+        const mode = idx % 3;
+        const enterFrom = mode === 0 ? { opacity: 0, y: 50, scale: 0.78 } : mode === 1 ? { opacity: 0, x: 110, scale: 0.94 } : { opacity: 0, x: -110, scale: 0.94 };
+        tl.fromTo(card, enterFrom, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)" }, st);
+
+        const hookEl = card.querySelector(".hook-ring");
+        if (hookEl) {
+          tl.fromTo(hookEl, { scale: 0.45, opacity: 0.85 }, { scale: 1.5, opacity: 0, duration: 0.9, ease: "power2.out" }, st + 0.05);
+        }
+
         const heroImgEl = card.querySelector(".hero-3d-img");
         if (heroImgEl) {
           tl.fromTo(heroImgEl, { scale: 0.45, y: 70 }, { scale: 1, y: 0, duration: 0.55, ease: "back.out(1.6)" }, st + 0.05);
@@ -322,31 +202,39 @@
         const lottieContainer = card.querySelector(".hero-lottie");
         if (sc.lottieData && lottieContainer && window.lottie) {
           const anim = window.lottie.loadAnimation({
-            container: lottieContainer,
-            renderer: "svg",
-            loop: true,
-            autoplay: false,
-            animationData: sc.lottieData,
+            container: lottieContainer, renderer: "svg", loop: true, autoplay: false, animationData: sc.lottieData,
           });
           const totalFrames = Math.max(1, (sc.lottieData.op || 60) - (sc.lottieData.ip || 0));
           const lottieDur = Math.max(1.2, totalFrames / (sc.lottieData.fr || 30));
           const loops = Math.max(1, sd / lottieDur);
           const proxy = { p: 0 };
           anim.goToAndStop(0, true);
-          tl.to(proxy, {
-            p: loops,
-            duration: sd,
-            ease: "none",
-            onUpdate: () => {
-              anim.goToAndStop((proxy.p % 1) * totalFrames, true);
-            },
-          }, st);
+          tl.to(proxy, { p: loops, duration: sd, ease: "none", onUpdate: () => anim.goToAndStop((proxy.p % 1) * totalFrames, true) }, st);
           tl.fromTo(lottieContainer, { scale: 0.45, y: 70 }, { scale: 1, y: 0, duration: 0.55, ease: "back.out(1.6)" }, st + 0.05);
         }
-        const g3d = card.querySelector(".graphic-3d");
-        if (g3d) {
-          tl.fromTo(g3d, { scale: 0.94 }, { scale: 1.02, duration: sd, ease: "sine.inOut" }, st);
+
+        // Live animated stat counter badge
+        const statEl = card.querySelector(".stat-chip");
+        if (statEl && sc.stat) {
+          tl.fromTo(statEl, { opacity: 0, scale: 0.4, y: -24 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.7)" }, st + 0.14);
+          const m = String(sc.stat).match(/^([^0-9]*)([0-9,]+(?:\.[0-9]+)?)(.*)$/);
+          if (m) {
+            const prefix = m[1], targetNum = parseFloat(m[2].replace(/,/g, "")), suffix = m[3];
+            const hasDec = m[2].includes(".");
+            const counter = { v: 0 };
+            tl.to(counter, {
+              v: targetNum, duration: Math.min(0.85, sd * 0.45), ease: "power2.out",
+              onUpdate: () => {
+                const formatted = hasDec ? counter.v.toFixed(1) : Math.round(counter.v).toLocaleString("en-US");
+                statEl.textContent = prefix + formatted + suffix;
+              }
+            }, st + 0.16);
+          }
         }
+
+        const g3d = card.querySelector(".graphic-3d");
+        if (g3d) tl.fromTo(g3d, { scale: 0.94 }, { scale: 1.02, duration: sd, ease: "sine.inOut" }, st);
+
         const words = card.querySelectorAll(".caption-word");
         if (words.length) {
           if (Array.isArray(sc.words) && sc.words.length === words.length) {
@@ -354,22 +242,9 @@
               const ws = Math.max(st, Number(sc.words[wi].start) || st);
               const we = Math.max(ws + 0.14, Number(sc.words[wi].end) || (ws + 0.25));
               const isNum = wEl.classList.contains("is-number");
-              tl.fromTo(
-                wEl,
-                { opacity: 0, y: 10, scale: 0.92 },
-                { opacity: 1, y: 0, scale: 1, duration: 0.12, ease: "back.out(1.6)" },
-                Math.max(st, ws - 0.04)
-              );
-              tl.to(
-                wEl,
-                { scale: 1.09, backgroundColor: pal.activeBg, color: isNum ? "#e11d48" : pal.accent, duration: 0.08, ease: "power2.out" },
-                ws
-              );
-              tl.to(
-                wEl,
-                { scale: 1.0, backgroundColor: "rgba(0,0,0,0)", color: isNum ? "#e11d48" : "#1e1b4b", duration: 0.14, ease: "power2.out" },
-                we
-              );
+              tl.fromTo(wEl, { opacity: 0, y: 10, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.12, ease: "back.out(1.6)" }, Math.max(st, ws - 0.04));
+              tl.to(wEl, { scale: 1.09, backgroundColor: pal.activeBg, color: isNum ? "#e11d48" : pal.accent, duration: 0.08, ease: "power2.out" }, ws);
+              tl.to(wEl, { scale: 1.0, backgroundColor: "rgba(0,0,0,0)", color: isNum ? "#e11d48" : "#1e1b4b", duration: 0.14, ease: "power2.out" }, we);
             });
           } else {
             const revealDuration = 0.12;
@@ -378,19 +253,21 @@
             tl.fromTo(words, { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: revealDuration, stagger: step, ease: "back.out(1.5)" }, st + 0.12);
           }
         }
+
         const floatEls = card.querySelectorAll(".float-el");
         if (floatEls.length) tl.to(floatEls, { y: -16, duration: 0.7, repeat: Math.max(2, Math.floor(sd / 0.8)), yoyo: true, ease: "sine.inOut" }, st + 0.1);
         const pulseEls = card.querySelectorAll(".pulse-el");
         if (pulseEls.length) tl.to(pulseEls, { scale: 1.12, transformOrigin: "center center", duration: 0.6, repeat: Math.max(2, Math.floor(sd / 0.7)), yoyo: true, ease: "sine.inOut" }, st + 0.1);
-        // Exit cleanly before next sentence
+
         if (idx < scenes.length - 1) {
           const exitAt = Math.max(st + 0.3, en - 0.28);
-          tl.to(card, { opacity: 0, y: -36, scale: 0.95, duration: 0.28, ease: "power2.in" }, exitAt);
+          const exitTo = mode === 0 ? { opacity: 0, y: -36, scale: 0.95 } : mode === 1 ? { opacity: 0, x: -90, scale: 0.95 } : { opacity: 0, x: 90, scale: 0.95 };
+          tl.to(card, { ...exitTo, duration: 0.28, ease: "power2.in" }, exitAt);
           tl.set(card, { opacity: 0, visibility: "hidden" }, exitAt + 0.28);
         }
       });
 
-      const ctaStart = Math.max(0, dur - 2.5);
+      const ctaStart = Math.max(0, dur - 2.6);
       if (D.callout && D.callout.value) {
         document.getElementById("calloutBadge").textContent = (D.callout.label || "KEY TAKEAWAY").toUpperCase();
         document.getElementById("calloutValue").textContent = D.callout.value;
@@ -404,7 +281,15 @@
           tl.to("#calloutBanner", { opacity: 0, y: -18, scale: 0.95, duration: 0.32, ease: "power2.in" }, cEnd);
         }
       }
-      tl.fromTo("#ctaPill", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.6)" }, ctaStart);
+
+      const qEl = document.getElementById("ctaQuestion");
+      if (D.seedComment) {
+        qEl.textContent = D.seedComment;
+      } else {
+        qEl.style.display = "none";
+      }
+      tl.fromTo("#ctaWrap", { opacity: 0, y: 44, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.6)" }, ctaStart);
+      tl.to("#ctaIcon", { y: -8, scale: 1.15, duration: 0.35, repeat: 4, yoyo: true, ease: "sine.inOut" }, ctaStart + 0.3);
       tl.to("#progressFill", { scaleX: 1, duration: dur, ease: "none" }, 0);
 
       window.__timelines = window.__timelines || {};

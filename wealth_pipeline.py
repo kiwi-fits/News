@@ -973,7 +973,7 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
 
 def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str, headline: str, out_video: str,
                                    word_timings: list[dict] | None = None, callout: tuple[str, str, str] | None = None,
-                                   script: str = "", pillar: str = "ai_tools") -> str | None:
+                                   script: str = "", pillar: str = "ai_tools", seed_comment: str = "") -> str | None:
     """
     Renders a studio-grade animated 9:16 WealthPulse AI motion-graphics reel using Hyperframes
     with a dedicated animated Lottie/3D scene for every sentence, then muxes voiceover + BGM + SFX.
@@ -1000,6 +1000,7 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         "badge": badge,
         "headline": headline,
         "callout": callout_obj,
+        "seedComment": (seed_comment or "").strip(),
         "scenes": scenes,
     }
     data_js_path = os.path.join(hf_dir, "reel_data.js")
@@ -1336,7 +1337,7 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
         )
         hf_out = render_wealth_reel_hyperframes(
             audio_mp3, dur, pinfo["badge"], headline, out_video,
-            word_timings=word_timings, callout=callout, script=script, pillar=chosen_pillar
+            word_timings=word_timings, callout=callout, script=script, pillar=chosen_pillar, seed_comment=seed_comment
         )
         if not hf_out:
             clips = fetch_fintech_videos(chosen_pillar, count=2)
