@@ -152,39 +152,109 @@ def fetch_fresh_topic(pillar_override: str | None = None) -> tuple[str, str, str
     return chosen[0], chosen[1], chosen[2]
 
 
+def _call_gemini_json(prompt: str):
+    """Calls Gemini (via google.genai or REST API fallback) and parses a JSON response."""
+    if not GEMINI_API_KEY:
+        return None
+    models = ("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash")
+    for model_name in models:
+        raw = ""
+        try:
+            try:
+                import google.genai as genai
+                client = genai.Client(api_key=GEMINI_API_KEY)
+                resp = client.models.generate_content(model=model_name, contents=prompt)
+                raw = (resp.text or "").strip()
+            except ImportError:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+                r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=25)
+                if r.status_code != 200:
+                    continue
+                cands = r.json().get("candidates") or []
+                parts = (cands[0].get("content") or {}).get("parts") or [] if cands else []
+                raw = "".join(p.get("text", "") for p in parts).strip()
+            if not raw:
+                continue
+            if "```" in raw:
+                raw = raw.split("```")[1]
+                if raw.startswith("json"):
+                    raw = raw[4:]
+            return json.loads(raw.strip())
+        except Exception as e:
+            print(f"Notice: Gemini model {model_name} notice: {redact_url_secrets(e)}")
+    return None
+
+
+def _sanitize_svg(raw_svg: str) -> str:
+    """Validates and sanitizes an AI-generated inline SVG (pure vector shapes only, no scripts/external URLs)."""
+    import re as _re
+    if not isinstance(raw_svg, str):
+        return ""
+    s = raw_svg.strip()
+    m = _re.search(r'<svg[\s\S]*?</svg>', s, flags=_re.IGNORECASE)
+    if not m:
+        return ""
+    svg = m.group(0)
+    # Strip dangerous tags & attributes
+    svg = _re.sub(r'<(?:script|foreignObject|iframe|object|embed|image)[\s\S]*?(?:</(?:script|foreignObject|iframe|object|embed|image)>|/>)', '', svg, flags=_re.IGNORECASE)
+    svg = _re.sub(r'\son[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)', '', svg, flags=_re.IGNORECASE)
+    svg = _re.sub(r'javascript:', '', svg, flags=_re.IGNORECASE)
+    # Ensure crisp sizing inside our 780x420 graphic stage
+    if 'width=' not in svg.split('>')[0].lower():
+        svg = svg.replace('<svg', '<svg width="560" height="380"', 1)
+    return svg
+
+
+def _generate_custom_scene_svgs(sentences: list[str]) -> list[str]:
+    """Asks Gemini in one batch call to generate a custom animated inline SVG for each sentence's exact meaning."""
+    if not GEMINI_API_KEY or not sentences:
+        return [""] * len(sentences)
+    numbered = "\n".join(f"{i + 1}. {s}" for i, s in enumerate(sentences))
+    prompt = (
+        "You are an expert vector motion-graphics designer for 'WealthPulse AI'.\n"
+        "For EACH numbered sentence below, create a clean, recognizable, visually rich inline SVG illustration "
+        "that depicts the EXACT concrete object, metaphor, or concept mentioned in that sentence "
+        "(e.g., if it mentions a house -> draw a stylized house; coffee -> steaming coffee cup; car -> sleek car; "
+        "elephant -> stylized elephant; laptop -> glowing laptop; 3 buckets -> 3 labeled buckets; investing -> rising chart/coins; "
+        "phone -> smartphone; time -> clock; brain/mindset -> glowing lightbulb/brain).\n\n"
+        "Strict SVG Rules:\n"
+        "- Root tag MUST be: <svg width=\"560\" height=\"380\" viewBox=\"0 0 420 320\" fill=\"none\">\n"
+        "- Palette ONLY: #10b981 (emerald), #f59e0b (gold), #38bdf8 (cyan), #0d1b38 (dark navy fill), #ffffff, #cbd5e1.\n"
+        "- Use bold clean strokes (stroke-width 4 to 6) and geometric shapes (<path>, <rect>, <circle>, <polygon>, <line>, <ellipse>, <g>, <text>).\n"
+        "- Add GSAP animation classes to key elements inside each SVG so Hyperframes animates them:\n"
+        '  class="float-el" (hovering objects/coins/icons), class="pulse-el" (glowing focal parts), '
+        'class="spin-el" (gears/rings/hands), class="bar-el" (bars/stacks), class="draw-el" (paths/curves).\n'
+        "- No <script>, no <image>, no external links.\n"
+        "- Return ONLY a valid JSON array of SVG strings with the exact same length as the input sentences.\n\n"
+        f"Sentences:\n{numbered}"
+    )
+    res = _call_gemini_json(prompt)
+    if isinstance(res, list) and len(res) == len(sentences):
+        svgs = [_sanitize_svg(x) for x in res]
+        valid_cnt = sum(1 for x in svgs if x)
+        print(f"🎨 Gemini generated {valid_cnt}/{len(sentences)} custom real-time animated SVGs!")
+        return svgs
+    return [""] * len(sentences)
+
+
 def generate_wealth_script(pillar: str, title: str, context: str) -> dict:
     """Generates a punchy 35–45s script, caption, and debate seed comment using Gemini (with fallback)."""
     if GEMINI_API_KEY:
-        try:
-            import google.genai as genai
-            client = genai.Client(api_key=GEMINI_API_KEY)
-            prompt = (
-                f"You are the writer for 'WealthPulse AI', a global Personal Finance & AI Tools short-video channel.\n"
-                f"Topic: {title}\nContext: {context}\nPillar: {pillar}\n\n"
-                f"Return ONLY valid JSON with these keys:\n"
-                f'- "headline": short punchy 5-8 word hook title\n'
-                f'- "script": 85-105 words of crisp, energetic spoken English (write ALL numbers, percentages, and dollar amounts as digits like $5, 50%, $100,000, 3x; no emojis, no markdown, educational only, ends with "Save this and follow WealthPulse AI.")\n'
-                f'- "caption": 2-line engaging Facebook Reel caption with 6 relevant hashtags including #wealthpulseai #personalfinance #aitools\n'
-                f'- "seed_comment": 1-line debate/engagement question asking viewers to comment YES/NO or share their favorite tool/habit\n'
-                f'- "callout_label": short 2-3 word uppercase badge (e.g. "FREE AI TOOL", "KEY STAT", "MONEY RULE")\n'
-                f'- "callout_value": crisp 2-5 word headline stat or tool name (e.g. "$5/day -> $100,000" or "NotebookLM")\n'
-                f'- "callout_sub": short 4-8 word explanation line under the stat'
-            )
-            for model_name in ("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash"):
-                try:
-                    resp = client.models.generate_content(model=model_name, contents=prompt)
-                    raw = (resp.text or "").strip()
-                    if "```" in raw:
-                        raw = raw.split("```")[1]
-                        if raw.startswith("json"):
-                            raw = raw[4:]
-                    data = json.loads(raw.strip())
-                    if data.get("script") and len(data["script"].split()) >= 40:
-                        return data
-                except Exception as me:
-                    print(f"Notice: Gemini model {model_name} notice: {me}")
-        except Exception as e:
-            print(f"Notice: Gemini wealth script fallback triggered: {e}")
+        prompt = (
+            f"You are the writer for 'WealthPulse AI', a global Personal Finance & AI Tools short-video channel.\n"
+            f"Topic: {title}\nContext: {context}\nPillar: {pillar}\n\n"
+            f"Return ONLY valid JSON with these keys:\n"
+            f'- "headline": short punchy 5-8 word hook title\n'
+            f'- "script": 85-105 words of crisp, energetic spoken English (write ALL numbers, percentages, and dollar amounts as digits like $5, 50%, $100,000, 3x; no emojis, no markdown, educational only, ends with "Save this and follow WealthPulse AI.")\n'
+            f'- "caption": 2-line engaging Facebook Reel caption with 6 relevant hashtags including #wealthpulseai #personalfinance #aitools\n'
+            f'- "seed_comment": 1-line debate/engagement question asking viewers to comment YES/NO or share their favorite tool/habit\n'
+            f'- "callout_label": short 2-3 word uppercase badge (e.g. "FREE AI TOOL", "KEY STAT", "MONEY RULE")\n'
+            f'- "callout_value": crisp 2-5 word headline stat or tool name (e.g. "$5/day -> $100,000" or "NotebookLM")\n'
+            f'- "callout_sub": short 4-8 word explanation line under the stat'
+        )
+        data = _call_gemini_json(prompt)
+        if isinstance(data, dict) and data.get("script") and len(data["script"].split()) >= 40:
+            return data
 
     # Clean rotating fallback (never repeat EVERGREEN_TOPICS[0] every time)
     pillar_ev = [t for t in EVERGREEN_TOPICS if t[0] == pillar] or EVERGREEN_TOPICS
@@ -578,6 +648,9 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
     cur_t = 0.2
     usable_dur = max(4.0, total_dur - 2.6)
 
+    # Generate custom real-time animated SVGs for every sentence via Gemini
+    custom_svgs = _generate_custom_scene_svgs(raw_sents)
+
     prev_graphic = None
     for idx, sent in enumerate(raw_sents):
         w_cnt = max(1, len(sent.split()))
@@ -624,6 +697,7 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
         scenes.append({
             "stat": stat_val,
             "graphic": graphic,
+            "svg": custom_svgs[idx] if idx < len(custom_svgs) else "",
             "text": sent,
             "start": round(cur_t, 2),
             "end": round(end_t, 2),
