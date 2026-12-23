@@ -185,8 +185,8 @@ def _call_gemini_json(prompt: str):
     return None
 
 
-def _sanitize_svg(raw_svg: str) -> str:
-    """Validates and sanitizes an AI-generated inline SVG (pure vector shapes only, no scripts/external URLs)."""
+def _sanitize_svg(raw_svg: str, idx: int = 0) -> str:
+    """Validates and sanitizes an AI-generated inline SVG and namespaces gradient IDs per scene."""
     import re as _re
     if not isinstance(raw_svg, str):
         return ""
@@ -199,40 +199,49 @@ def _sanitize_svg(raw_svg: str) -> str:
     svg = _re.sub(r'<(?:script|foreignObject|iframe|object|embed|image)[\s\S]*?(?:</(?:script|foreignObject|iframe|object|embed|image)>|/>)', '', svg, flags=_re.IGNORECASE)
     svg = _re.sub(r'\son[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)', '', svg, flags=_re.IGNORECASE)
     svg = _re.sub(r'javascript:', '', svg, flags=_re.IGNORECASE)
-    # Ensure crisp sizing inside our 780x420 graphic stage
-    if 'width=' not in svg.split('>')[0].lower():
-        svg = svg.replace('<svg', '<svg width="560" height="380"', 1)
+    # Namespace all id="..." and url(#...) per scene so 3D gradients never collide across scenes
+    suffix = f"_s{idx}"
+    ids = set(_re.findall(r'\bid="([^"]+)"', svg))
+    for gid in ids:
+        svg = svg.replace(f'id="{gid}"', f'id="{gid}{suffix}"')
+        svg = svg.replace(f'url(#{gid})', f'url(#{gid}{suffix})')
+    # Ensure crisp full-screen sizing
+    open_tag = svg.split('>')[0]
+    if 'width=' not in open_tag.lower():
+        svg = svg.replace('<svg', '<svg width="900" height="900"', 1)
     return svg
 
 
 def _generate_custom_scene_svgs(sentences: list[str]) -> list[str]:
-    """Asks Gemini in one batch call to generate a custom animated inline SVG for each sentence's exact meaning."""
+    """Asks Gemini in one batch call to generate a 3D-shaded isometric animated inline SVG for each sentence."""
     if not GEMINI_API_KEY or not sentences:
         return [""] * len(sentences)
     numbered = "\n".join(f"{i + 1}. {s}" for i, s in enumerate(sentences))
     prompt = (
-        "You are an expert vector motion-graphics designer for 'WealthPulse AI'.\n"
-        "For EACH numbered sentence below, create a clean, recognizable, visually rich inline SVG illustration "
-        "that depicts the EXACT concrete object, metaphor, or concept mentioned in that sentence "
-        "(e.g., if it mentions a house -> draw a stylized house; coffee -> steaming coffee cup; car -> sleek car; "
-        "elephant -> stylized elephant; laptop -> glowing laptop; 3 buckets -> 3 labeled buckets; investing -> rising chart/coins; "
-        "phone -> smartphone; time -> clock; brain/mindset -> glowing lightbulb/brain).\n\n"
-        "Strict SVG Rules:\n"
-        "- Root tag MUST be: <svg width=\"560\" height=\"380\" viewBox=\"0 0 420 320\" fill=\"none\">\n"
-        "- Palette ONLY: #10b981 (emerald), #f59e0b (gold), #38bdf8 (cyan), #0d1b38 (dark navy fill), #ffffff, #cbd5e1.\n"
-        "- Use bold clean strokes (stroke-width 4 to 6) and geometric shapes (<path>, <rect>, <circle>, <polygon>, <line>, <ellipse>, <g>, <text>).\n"
-        "- Add GSAP animation classes to key elements inside each SVG so Hyperframes animates them:\n"
-        '  class="float-el" (hovering objects/coins/icons), class="pulse-el" (glowing focal parts), '
-        'class="spin-el" (gears/rings/hands), class="bar-el" (bars/stacks), class="draw-el" (paths/curves).\n'
+        "You are an elite 3D isometric vector illustrator & motion-graphics designer for 'WealthPulse AI'.\n"
+        "For EACH numbered sentence below, create a stunning, volumetric, 3D-LOOKING inline SVG illustration "
+        "that depicts the EXACT concrete object, metaphor, or concept in that sentence "
+        "(e.g., house -> 3D isometric house with lit roof & shaded walls; elephant -> 3D shaded stylized elephant; "
+        "coffee -> 3D steaming mug; car -> sleek 3D car; laptop -> 3D isometric glowing laptop; "
+        "coins/money -> 3D stacked gold coins with bevel highlights; investing -> 3D extruded emerald/gold bar chart; "
+        "phone -> 3D angled smartphone; time -> 3D metallic clock).\n\n"
+        "Strict 3D Vector SVG Rules:\n"
+        "- Root tag MUST be: <svg width=\"900\" height=\"900\" viewBox=\"0 0 600 600\" fill=\"none\">\n"
+        "- MUST include <defs> with multi-stop 3D <linearGradient> and <radialGradient> (bright top-left specular highlight, rich midtone, deep shadow face) so every object looks truly 3D and volumetric, NOT flat!\n"
+        "- Include a soft dark ground shadow (<ellipse cx=\"300\" cy=\"520\" rx=\"190\" ry=\"32\" fill=\"#000000\" opacity=\"0.42\"/>) under the 3D object.\n"
+        "- Palette: #10b981 / #34d399 (emerald), #f59e0b / #fbbf24 (gold), #38bdf8 (cyan), #0d1b38 / #1e293b (dark navy), #ffffff, #cbd5e1.\n"
+        "- Add GSAP animation classes to key elements inside each SVG:\n"
+        '  class="float-el" (hovering 3D objects/coins), class="pulse-el" (glowing focal parts), '
+        'class="spin-el" (gears/rings/hands), class="bar-el" (3D bars/stacks), class="draw-el" (glowing curves/paths).\n'
         "- No <script>, no <image>, no external links.\n"
         "- Return ONLY a valid JSON array of SVG strings with the exact same length as the input sentences.\n\n"
         f"Sentences:\n{numbered}"
     )
     res = _call_gemini_json(prompt)
     if isinstance(res, list) and len(res) == len(sentences):
-        svgs = [_sanitize_svg(x) for x in res]
+        svgs = [_sanitize_svg(x, idx=i) for i, x in enumerate(res)]
         valid_cnt = sum(1 for x in svgs if x)
-        print(f"🎨 Gemini generated {valid_cnt}/{len(sentences)} custom real-time animated SVGs!")
+        print(f"🎨 Gemini generated {valid_cnt}/{len(sentences)} custom 3D-shaded real-time animated SVGs!")
         return svgs
     return [""] * len(sentences)
 

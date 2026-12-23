@@ -52,34 +52,32 @@
         text-shadow: 0 6px 24px rgba(0,0,0,0.75); max-width: 940px;
       }
 
-      /* Sentence-by-Sentence Animated Graphical Scenes */
+      /* Full-Screen 3D Vector Animated Scenes (No Boxed Card) */
       #scenes-layer {
-        position: absolute; top: 410px; left: 64px; right: 64px; height: 1060px; z-index: 15;
+        position: absolute; inset: 0; z-index: 15;
       }
       .scene-card {
         position: absolute; inset: 0; opacity: 0;
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-      }
-      .visual-box {
-        width: 920px; height: 610px; border-radius: 44px;
-        background: linear-gradient(155deg, rgba(16, 26, 52, 0.94), rgba(8, 12, 24, 0.98));
-        border: 3px solid rgba(16, 185, 129, 0.55);
-        box-shadow: 0 30px 90px rgba(0,0,0,0.72), inset 0 0 50px rgba(16, 185, 129, 0.12);
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        position: relative; overflow: hidden;
-      }
-      .visual-box.gold-theme {
-        border-color: rgba(245, 158, 11, 0.6);
-        box-shadow: 0 30px 90px rgba(0,0,0,0.72), inset 0 0 50px rgba(245, 158, 11, 0.12);
       }
       .graphic-wrap {
-        width: 780px; height: 420px; display: flex; align-items: center; justify-content: center;
-        margin-top: 38px;
+        position: absolute; top: 340px; left: 40px; right: 40px; height: 1020px;
+        display: flex; align-items: center; justify-content: center;
+        perspective: 1200px;
+      }
+      .graphic-3d {
+        width: 920px; height: 920px;
+        transform-style: preserve-3d;
+        display: flex; align-items: center; justify-content: center;
+        filter: drop-shadow(0 36px 55px rgba(0, 0, 0, 0.72));
+      }
+      .graphic-3d svg {
+        width: 100%; height: 100%; max-width: 920px; max-height: 920px;
       }
       .sentence-caption {
-        margin-top: 38px; width: 920px; padding: 30px 40px;
-        border-radius: 30px; background: #0a0f1e;
-        border: 2px solid rgba(255, 255, 255, 0.14);
+        position: absolute; bottom: 260px; left: 64px; right: 64px;
+        padding: 28px 38px; border-radius: 30px;
+        background: rgba(8, 12, 24, 0.78);
+        border: 1.5px solid rgba(255, 255, 255, 0.14);
         box-shadow: 0 18px 46px rgba(0,0,0,0.65);
         color: var(--white); font-size: 40px; font-weight: 700;
         line-height: 1.35; text-align: center;
@@ -112,7 +110,7 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="25.65" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="26.97" data-width="1080" data-height="1920">
       <div class="grid-bg" id="gridBg"></div>
       <div class="orb orb-1" id="orb1"></div>
       <div class="orb orb-2" id="orb2"></div>
@@ -284,8 +282,8 @@
         const isGold = idx % 2 === 1;
         const graphicMarkup = (sc.svg && sc.svg.trim().startsWith("<svg")) ? sc.svg : svgForType(sc.graphic, idx);
         card.innerHTML = `
-          <div class="visual-box ${isGold ? "gold-theme" : ""}">
-            <div class="graphic-wrap">${graphicMarkup}</div>
+          <div class="graphic-wrap">
+            <div class="graphic-3d">${graphicMarkup}</div>
           </div>
           <div class="sentence-caption">${renderWordCaption(sc.text || "")}</div>
         `;
@@ -295,7 +293,11 @@
         const en = Math.min(dur - 0.3, Number(sc.end) || (st + 3.0));
         const sd = Math.max(0.6, en - st);
 
-        tl.fromTo(card, { opacity: 0, y: 46, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)" }, st);
+        tl.fromTo(card, { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)" }, st);
+        const g3d = card.querySelector(".graphic-3d");
+        if (g3d) {
+          tl.fromTo(g3d, { rotateY: -12, rotateX: 6, scale: 0.86 }, { rotateY: 10, rotateX: -5, scale: 1.03, duration: sd, ease: "sine.inOut" }, st);
+        }
         const words = card.querySelectorAll(".caption-word");
         if (words.length) {
           const revealDuration = 0.12;
