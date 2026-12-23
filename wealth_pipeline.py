@@ -153,7 +153,7 @@ def fetch_fresh_topic(pillar_override: str | None = None) -> tuple[str, str, str
 
 
 def _call_gemini_json(prompt: str):
-    """Calls Gemini (via google.genai or REST API fallback) and parses a JSON response."""
+    """Calls Gemini (via google.genai or REST API fallback) in native JSON mode."""
     if not GEMINI_API_KEY:
         return None
     models = ("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash")
@@ -163,11 +163,22 @@ def _call_gemini_json(prompt: str):
             try:
                 import google.genai as genai
                 client = genai.Client(api_key=GEMINI_API_KEY)
-                resp = client.models.generate_content(model=model_name, contents=prompt)
+                resp = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config={"response_mime_type": "application/json"},
+                )
                 raw = (resp.text or "").strip()
             except ImportError:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
-                r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=25)
+                r = requests.post(
+                    url,
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {"responseMimeType": "application/json"},
+                    },
+                    timeout=30,
+                )
                 if r.status_code != 200:
                     continue
                 cands = r.json().get("candidates") or []
@@ -213,25 +224,27 @@ def _sanitize_svg(raw_svg: str, idx: int = 0) -> str:
 
 
 def _generate_custom_scene_svgs(sentences: list[str]) -> list[str]:
-    """Asks Gemini in one batch call to generate a 3D-shaded isometric animated inline SVG for each sentence."""
+    """Asks Gemini in one batch call to generate a vibrant, glossy, colorful 3D isometric SVG for each sentence."""
     if not GEMINI_API_KEY or not sentences:
         return [""] * len(sentences)
     numbered = "\n".join(f"{i + 1}. {s}" for i, s in enumerate(sentences))
     prompt = (
-        "You are an elite 3D isometric vector illustrator & motion-graphics designer for 'WealthPulse AI'.\n"
-        "For EACH numbered sentence below, create a stunning, volumetric, 3D-LOOKING inline SVG illustration "
-        "that depicts the EXACT concrete object, metaphor, or concept in that sentence "
-        "(e.g., house -> 3D isometric house with lit roof & shaded walls; elephant -> 3D shaded stylized elephant; "
-        "coffee -> 3D steaming mug; car -> sleek 3D car; laptop -> 3D isometric glowing laptop; "
-        "coins/money -> 3D stacked gold coins with bevel highlights; investing -> 3D extruded emerald/gold bar chart; "
-        "phone -> 3D angled smartphone; time -> 3D metallic clock).\n\n"
-        "Strict 3D Vector SVG Rules:\n"
+        "You are an elite 3D isometric vector illustrator creating vibrant, glossy, colorful 3D clay/isometric art "
+        "(bright coral pink, sunny yellow/gold, electric turquoise cyan, violet/magenta, pearlescent white/silver spheres, and soft pastel glow beams).\n"
+        "For EACH numbered sentence below, create a stunning, volumetric, COLORFUL 3D-LOOKING inline SVG illustration "
+        "that depicts the EXACT concrete object, metaphor, or concept in that sentence using natural vibrant colors "
+        "(e.g., house -> cozy colorful 3D isometric house with terracotta red roof & glowing warm windows; "
+        "elephant -> cute 3D glossy sky-blue/lavender elephant; coffee -> steaming colorful 3D mug; "
+        "rocket -> glossy coral-pink 3D rocket with golden stars & floating pearl spheres; "
+        "investing/chart -> rainbow 3D extruded bar chart on a glowing cyan isometric tablet; "
+        "money/coins -> glossy 3D stacked golden coins & emerald bills; phone -> sleek 3D isometric smartphone).\n\n"
+        "Strict Colorful 3D Vector SVG Rules:\n"
         "- Root tag MUST be: <svg width=\"900\" height=\"900\" viewBox=\"0 0 600 600\" fill=\"none\">\n"
-        "- MUST include <defs> with multi-stop 3D <linearGradient> and <radialGradient> (bright top-left specular highlight, rich midtone, deep shadow face) so every object looks truly 3D and volumetric, NOT flat!\n"
-        "- Include a soft dark ground shadow (<ellipse cx=\"300\" cy=\"520\" rx=\"190\" ry=\"32\" fill=\"#000000\" opacity=\"0.42\"/>) under the 3D object.\n"
-        "- Palette: #10b981 / #34d399 (emerald), #f59e0b / #fbbf24 (gold), #38bdf8 (cyan), #0d1b38 / #1e293b (dark navy), #ffffff, #cbd5e1.\n"
+        "- MUST include <defs> with rich multi-stop glossy 3D <linearGradient> and <radialGradient> (bright specular highlight, vibrant midtone, deep shadow face) so every object looks truly 3D, glossy, and colorful!\n"
+        "- Include floating decorative 3D glossy pearl/cyan spheres & soft light glow beams + a soft ground shadow (<ellipse cx=\"300\" cy=\"520\" rx=\"190\" ry=\"32\" fill=\"#312e81\" opacity=\"0.22\"/>).\n"
+        "- Do NOT restrict to dark colors — use joyful, vibrant, full-spectrum colors!\n"
         "- Add GSAP animation classes to key elements inside each SVG:\n"
-        '  class="float-el" (hovering 3D objects/coins), class="pulse-el" (glowing focal parts), '
+        '  class="float-el" (hovering 3D objects/coins/spheres), class="pulse-el" (glowing focal parts/stars), '
         'class="spin-el" (gears/rings/hands), class="bar-el" (3D bars/stacks), class="draw-el" (glowing curves/paths).\n'
         "- No <script>, no <image>, no external links.\n"
         "- Return ONLY a valid JSON array of SVG strings with the exact same length as the input sentences.\n\n"
@@ -241,7 +254,7 @@ def _generate_custom_scene_svgs(sentences: list[str]) -> list[str]:
     if isinstance(res, list) and len(res) == len(sentences):
         svgs = [_sanitize_svg(x, idx=i) for i, x in enumerate(res)]
         valid_cnt = sum(1 for x in svgs if x)
-        print(f"🎨 Gemini generated {valid_cnt}/{len(sentences)} custom 3D-shaded real-time animated SVGs!")
+        print(f"🎨 Gemini generated {valid_cnt}/{len(sentences)} custom colorful 3D animated SVGs!")
         return svgs
     return [""] * len(sentences)
 
