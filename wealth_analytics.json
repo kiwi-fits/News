@@ -1,16 +1,24 @@
 {
-  "updated_at": "2026-12-24 10:01:07",
-  "top_pillar": "ai_tools",
+  "updated_at": "2026-12-24 13:01:18",
+  "top_pillar": "money_habits",
   "top_hooks": [
     "Of course AI can’t make GTA VI",
     "Congress could take another crack at improving the U.S. retiremen",
     "IRS just blocked tax refunds for millions"
   ],
   "pillar_scores": {
-    "ai_tools": 62.8,
-    "money_habits": 52.4
+    "ai_tools": 58.9,
+    "money_habits": 60.5
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "Anthropic AI agents are running the show",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "Sam Altman wants a new federal AI agency",
@@ -78,14 +86,6 @@
     {
       "pillar": "ai_tools",
       "headline": "Is Anthropic restricting AI research for safety — or to ‘kneecap’",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Our favorite Installer things of 2026",
       "score": 20,
       "views": 0,
       "likes": 0,
