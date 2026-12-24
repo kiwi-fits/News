@@ -1,21 +1,29 @@
 {
-  "updated_at": "2026-12-24 13:01:18",
+  "updated_at": "2026-12-24 15:00:58",
   "top_pillar": "money_habits",
   "top_hooks": [
     "Of course AI can’t make GTA VI",
     "Congress could take another crack at improving the U.S. retiremen",
-    "IRS just blocked tax refunds for millions"
+    "Claude just flat out refused my math"
   ],
   "pillar_scores": {
-    "ai_tools": 58.9,
+    "ai_tools": 59.3,
     "money_habits": 60.5
   },
   "posts": [
     {
       "pillar": "ai_tools",
+      "headline": "Claude just flat out refused my math",
+      "score": 24,
+      "views": 4,
+      "likes": 0,
+      "comments": 1
+    },
+    {
+      "pillar": "ai_tools",
       "headline": "Anthropic AI agents are running the show",
-      "score": 20,
-      "views": 0,
+      "score": 21,
+      "views": 1,
       "likes": 0,
       "comments": 1
     },
@@ -78,14 +86,6 @@
     {
       "pillar": "money_habits",
       "headline": "Dec. 31 is the deadline to sign up for a bigger federal student l",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Is Anthropic restricting AI research for safety — or to ‘kneecap’",
       "score": 20,
       "views": 0,
       "likes": 0,
