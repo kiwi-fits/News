@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-24 17:00:59",
-  "top_pillar": "money_habits",
+  "updated_at": "2026-12-25 04:01:03",
+  "top_pillar": "ai_tools",
   "top_hooks": [
     "Of course AI can’t make GTA VI",
     "Congress could take another crack at improving the U.S. retiremen",
     "Claude just flat out refused my math"
   ],
   "pillar_scores": {
-    "ai_tools": 59.1,
-    "money_habits": 60.5
+    "ai_tools": 60.0,
+    "money_habits": 60.0
   },
   "posts": [
     {
@@ -22,8 +22,8 @@
     {
       "pillar": "ai_tools",
       "headline": "Claude just flat out refused my math",
-      "score": 22,
-      "views": 2,
+      "score": 32,
+      "views": 12,
       "likes": 0,
       "comments": 1
     },
@@ -70,8 +70,8 @@
     {
       "pillar": "money_habits",
       "headline": "IRS just blocked tax refunds for millions",
-      "score": 22,
-      "views": 2,
+      "score": 20,
+      "views": 0,
       "likes": 0,
       "comments": 1
     },
