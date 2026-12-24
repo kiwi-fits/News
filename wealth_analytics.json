@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 07:00:56",
+  "updated_at": "2026-12-24 10:01:07",
   "top_pillar": "ai_tools",
   "top_hooks": [
     "Of course AI can’t make GTA VI",
@@ -7,10 +7,18 @@
     "IRS just blocked tax refunds for millions"
   ],
   "pillar_scores": {
-    "ai_tools": 67.6,
-    "money_habits": 47.2
+    "ai_tools": 62.8,
+    "money_habits": 52.4
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "Sam Altman wants a new federal AI agency",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "3 Free AI Prompts That Save 5 Hours Every Week",
@@ -81,14 +89,6 @@
       "score": 20,
       "views": 0,
       "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "money_habits",
-      "headline": "Congress could take another crack at improving the U.S. retiremen",
-      "score": 180,
-      "views": 150,
-      "likes": 1,
       "comments": 1
     }
   ]
