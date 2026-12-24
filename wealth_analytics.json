@@ -1,16 +1,24 @@
 {
-  "updated_at": "2026-12-24 04:00:55",
+  "updated_at": "2026-12-24 07:00:56",
   "top_pillar": "ai_tools",
   "top_hooks": [
     "Of course AI can’t make GTA VI",
     "Congress could take another crack at improving the U.S. retiremen",
-    "a16z star Martin Casado on why we shouldn’t fear an AI security a"
+    "IRS just blocked tax refunds for millions"
   ],
   "pillar_scores": {
-    "ai_tools": 68.9,
+    "ai_tools": 67.6,
     "money_habits": 47.2
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "3 Free AI Prompts That Save 5 Hours Every Week",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "3 Free AI Prompts That Save 5 Hours Every Week",
@@ -81,14 +89,6 @@
       "score": 180,
       "views": 150,
       "likes": 1,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Of course AI can’t make GTA VI",
-      "score": 465,
-      "views": 425,
-      "likes": 2,
       "comments": 1
     }
   ]
