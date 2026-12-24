@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 15:00:58",
+  "updated_at": "2026-12-24 17:00:59",
   "top_pillar": "money_habits",
   "top_hooks": [
     "Of course AI can’t make GTA VI",
@@ -7,15 +7,23 @@
     "Claude just flat out refused my math"
   ],
   "pillar_scores": {
-    "ai_tools": 59.3,
+    "ai_tools": 59.1,
     "money_habits": 60.5
   },
   "posts": [
     {
       "pillar": "ai_tools",
+      "headline": "A friendship pendant now costs one thousand dollars",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
+    {
+      "pillar": "ai_tools",
       "headline": "Claude just flat out refused my math",
-      "score": 24,
-      "views": 4,
+      "score": 22,
+      "views": 2,
       "likes": 0,
       "comments": 1
     },
@@ -78,14 +86,6 @@
     {
       "pillar": "ai_tools",
       "headline": "OpenAI claims to have solved another prestigious Millennium Prize",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "money_habits",
-      "headline": "Dec. 31 is the deadline to sign up for a bigger federal student l",
       "score": 20,
       "views": 0,
       "likes": 0,
