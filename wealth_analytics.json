@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25 15:00:53",
+  "updated_at": "2026-12-25 17:01:12",
   "top_pillar": "money_habits",
   "top_hooks": [
     "Claude just flat out refused my math",
@@ -7,10 +7,18 @@
     "Anthropic AI agents are running the show"
   ],
   "pillar_scores": {
-    "ai_tools": 19.7,
-    "money_habits": 20.0
+    "money_habits": 20.0,
+    "ai_tools": 19.7
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "The 3-Bucket Money Rule That Beats 50/30/20",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "The Rabbit R1 just got resurrected",
@@ -70,14 +78,6 @@
     {
       "pillar": "ai_tools",
       "headline": "Sam Altman wants a new federal AI agency",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "3 Free AI Prompts That Save 5 Hours Every Week",
       "score": 20,
       "views": 0,
       "likes": 0,
