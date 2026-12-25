@@ -424,31 +424,36 @@ def _get_recent_wealth_heroes(last_n_videos: int = 3) -> list[str]:
     return recent
 
 
-def _pick_fluent_3d_for_sentences(sentences: list[str], avoid_heroes: list[str] | None = None) -> list[dict]:
-    """Asks Gemini to pick fresh, varied animated emoji + Microsoft Fluent 3D objects for every sentence."""
+def _direct_playbook_scenes(sentences: list[str], avoid_heroes: list[str] | None = None) -> list[dict]:
+    """Asks Gemini to direct each sentence in 'Management Playbook' editorial motion-graphics style."""
     if not GEMINI_API_KEY or not sentences:
         return [{} for _ in sentences]
     numbered = "\n".join(f"{i + 1}. {s}" for i, s in enumerate(sentences))
     avoid_line = (
-        f"IMPORTANT: Do NOT reuse any of these recently used icons from previous videos: {', '.join(avoid_heroes[:18])}.\n"
+        f"Do NOT reuse these recent icons: {', '.join(avoid_heroes[:12])}.\n"
         if avoid_heroes else ""
     )
     prompt = (
-        "You are a creative 3D motion director selecting animated emoji + official Microsoft Fluent Emoji 3D illustrations for a short video.\n"
-        "For EACH numbered sentence below, pick a fresh, concrete, visually distinct object matching the exact meaning of that sentence.\n"
+        "You are an editorial motion-graphics director (like 'The Management Playbook' viral explainers).\n"
+        "For EACH numbered sentence below, design a clean, punchy visual scene.\n"
         f"{avoid_line}"
-        "Choose:\n"
-        '- "emoji": a single standard Unicode emoji character matching the concrete subject (be creative & varied: e.g. "🏠", "🚗", "☕", "🧭", "🎯", "🔋", "🧠", "⚡", "🌍", "🔑", "🪴", "🏆", "💎", "📚", "🛡️", "🧲", "🔭", "⚖️", "🛒", "✈️", "🕰️", "💡", "🧩", "🌊").\n'
-        '- "hero": the exact official Microsoft Fluent Emoji name matching that emoji (e.g. "House", "Automobile", "Hot beverage", "Compass", "Direct hit", "Battery", "Brain", "High voltage", "Globe showing Americas", "Key", "Potted plant", "Trophy", "Gem stone", "Books", "Shield", "Magnet", "Telescope", "Balance scale", "Shopping cart", "Airplane", "Mantelpiece clock", "Light bulb", "Puzzle piece", "Water wave").\n'
-        '- "accent1": a complementary mini 3D Fluent Emoji (varied: e.g. "Star", "Sparkles", "Fire", "High voltage", "Gem stone", "Four leaf clover", "Crown").\n'
-        '- "accent2": a second complementary mini 3D Fluent Emoji.\n'
-        "Never repeat the same hero or emoji within the same video.\n"
-        "Return ONLY a JSON array of objects with exact length matching the sentences.\n\n"
+        "Return ONLY a JSON array with exact length matching the sentences. Each object must have:\n"
+        '- "theme": "dark" or "light" (alternate cleanly across scenes; start with "dark")\n'
+        '- "title1": short punchy 2-4 word top headline line (e.g. "Twice as many", "How many", "What stays")\n'
+        '- "title2": short punchy 2-4 word accent headline line (e.g. "orders tomorrow?", "shirts a day?", "the same?")\n'
+        '- "accent": "blue" or "amber"\n'
+        '- "component": choose the BEST fit from:\n'
+        '    * "bar_chart" (great for numbers, percentages, budgets, comparisons, growth): include "bars": [{"label": "Needs", "value": "50%", "pct": 50, "color": "blue"}, ...] (2-3 items)\n'
+        '    * "checklist_card" (great for rules, steps, habits, tips): include "items": ["Automate 20%", "Zero tracking"] (2-3 short items) and optional "pills": ["Step 1", "Step 2", "Step 3"]\n'
+        '    * "clock_gauge" (great for time, years, hours, patience, compounding): include "pillLeft": "Working", "pillRight": "Compounding"\n'
+        '    * "hero_stage" (great for concrete objects/hooks): include "emoji" (1 Unicode emoji), "hero" (exact Microsoft Fluent Emoji name), and "pill": short 1-2 word badge\n'
+        '    * "big_takeaway" (ONLY for the final closing sentence): bold full-screen 2-tone takeaway.\n'
+        "Use a rich mix of bar_chart, checklist_card, clock_gauge, and hero_stage across the video (at least 1 bar_chart or checklist_card).\n\n"
         f"Sentences:\n{numbered}"
     )
     res = _call_gemini_json(prompt)
     if isinstance(res, list) and len(res) == len(sentences):
-        print(f"🎨 Gemini selected {len(res)}/{len(sentences)} Microsoft Fluent 3D scenes!")
+        print(f"🎬 Gemini directed {len(res)}/{len(sentences)} Playbook Editorial scenes!")
         return [x if isinstance(x, dict) else {} for x in res]
     return [{} for _ in sentences]
 
@@ -1002,7 +1007,7 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
     scenes = []
 
     recent_heroes = _get_recent_wealth_heroes(last_n_videos=3)
-    fluent_picks = _pick_fluent_3d_for_sentences(raw_sents, avoid_heroes=recent_heroes)
+    directed = _direct_playbook_scenes(raw_sents, avoid_heroes=recent_heroes)
     fallback_map = {
         "buckets": "Money bag", "mobile": "Mobile phone", "ai": "Robot",
         "laptop": "Laptop", "chart": "Chart increasing", "wallet": "Credit card",
@@ -1060,7 +1065,7 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
         m_stat = _re.search(r'(\$[0-9,]+(?:\.[0-9]+)?|\b\d+(?:\.\d+)?[%xX]\b)', sent)
         stat_val = m_stat.group(1).upper() if m_stat else ""
 
-        pick = fluent_picks[idx] if idx < len(fluent_picks) else {}
+        pick = directed[idx] if idx < len(directed) else {}
         fb_hero = fallback_map.get(graphic, "Rocket")
         raw_hero = (pick.get("hero") or fb_hero).strip()
         if raw_hero.lower() in used_heroes or (not pick.get("hero") and raw_hero.lower() in recent_lower):
@@ -1068,27 +1073,44 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
                 or next((u for u in unique_pool if u.lower() not in used_heroes), fb_hero)
         used_heroes.add(raw_hero.lower())
 
-        acc1_name = (pick.get("accent1") or "Star").strip()
-        acc2_name = (pick.get("accent2") or "Sparkles").strip()
-        if acc1_name.lower() == raw_hero.lower():
-            acc1_name = "Star"
-        if acc2_name.lower() in (raw_hero.lower(), acc1_name.lower()):
-            acc2_name = "Sparkles"
+        comp = (pick.get("component") or "").strip().lower()
+        if comp not in ("bar_chart", "checklist_card", "clock_gauge", "hero_stage", "big_takeaway"):
+            if idx == len(raw_sents) - 1:
+                comp = "big_takeaway"
+            elif graphic in ("clock",):
+                comp = "clock_gauge"
+            elif graphic in ("buckets", "chart"):
+                comp = "bar_chart"
+            else:
+                comp = "hero_stage"
+
+        theme = pick.get("theme") if pick.get("theme") in ("dark", "light") else ("dark" if idx % 2 == 0 else "light")
+        accent = pick.get("accent") if pick.get("accent") in ("blue", "amber") else ("blue" if idx % 2 == 0 else "amber")
+        words_raw = sent.split()
+        t1 = (pick.get("title1") or " ".join(words_raw[:3])).strip()
+        t2 = (pick.get("title2") or " ".join(words_raw[3:6])).strip()
 
         cp = _emoji_to_codepoint(pick.get("emoji") or "", fallback_name=raw_hero)
-        lottie_data = _fetch_noto_lottie(cp, assets_dir) if (assets_dir and cp) else None
-        hero_img = _download_fluent_3d(raw_hero, assets_dir, fallback_name=fb_hero) if assets_dir else ""
-        acc1_img = _download_fluent_3d(acc1_name, assets_dir, fallback_name="Star") if assets_dir else ""
-        acc2_img = _download_fluent_3d(acc2_name, assets_dir, fallback_name="Sparkles") if assets_dir else ""
+        lottie_data = _fetch_noto_lottie(cp, assets_dir) if (assets_dir and cp and comp == "hero_stage") else None
+        hero_img = _download_fluent_3d(raw_hero, assets_dir, fallback_name=fb_hero) if (assets_dir and comp == "hero_stage") else ""
 
         scenes.append({
             "stat": stat_val,
             "graphic": graphic,
+            "component": comp,
+            "theme": theme,
+            "accent": accent,
+            "title1": t1,
+            "title2": t2,
+            "bars": pick.get("bars") or [],
+            "items": pick.get("items") or [],
+            "pills": pick.get("pills") or [],
+            "pill": (pick.get("pill") or stat_val or "").strip(),
+            "pillLeft": (pick.get("pillLeft") or "").strip(),
+            "pillRight": (pick.get("pillRight") or "").strip(),
             "heroName": raw_hero,
             "lottieData": lottie_data,
             "heroImg": hero_img,
-            "accent1Img": acc1_img,
-            "accent2Img": acc2_img,
             "text": sent,
             "words": timed_words,
             "start": cur_t,
@@ -1123,8 +1145,10 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
             "sub": str(callout[2] or "").strip() if len(callout) > 2 else "",
         }
 
+    ep_num = f"{(len(_load_json(WEALTH_HISTORY_FILE, [])) + 1):02d}"
     reel_payload = {
         "duration": total_dur,
+        "episode": ep_num,
         "pillar": pillar,
         "badge": badge,
         "headline": headline,

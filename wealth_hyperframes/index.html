@@ -9,214 +9,149 @@
     <script src="./reel_data.js"></script>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="29.25" data-width="1080" data-height="1920">
-      <div class="grid-bg" id="gridBg"></div>
-      <div class="orb orb-1" id="orb1"></div>
-      <div class="orb orb-2" id="orb2"></div>
-      <div class="bokeh-layer" id="bokehLayer"></div>
-
-      <div class="header-wrap">
-        <div class="brand-pill" id="brandPill">
-          <span class="wave-bars" id="waveBars">
-            <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
-            <span class="wave-bar"></span><span class="wave-bar"></span>
-          </span>
-          <span id="brandText">WEALTHPULSE AI • SMART MONEY</span>
-        </div>
-        <div class="headline" id="headlineText">What Happens If You Invest $5 a Day?</div>
-      </div>
-
-      <div class="callout-banner" id="calloutBanner">
-        <div class="callout-badge" id="calloutBadge">KEY STAT</div>
-        <div class="callout-value" id="calloutValue"></div>
-        <div class="callout-sub" id="calloutSub"></div>
-      </div>
-
+    <div id="root" data-composition-id="main" data-start="0" data-duration="33.42" data-width="1080" data-height="1920">
       <div id="scenes-layer"></div>
-
-      <div class="cta-wrap" id="ctaWrap">
-        <div class="cta-pill" id="ctaPill">
-          <span class="cta-icon" id="ctaIcon">🔖</span>
-          <span>Save this &amp; Follow @WealthPulseAI</span>
-        </div>
-        <div class="cta-question" id="ctaQuestion"></div>
-      </div>
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     </div>
 
     <script>
       const D = window.REEL_DATA || {};
       const dur = Math.max(8, Number(D.duration) || 25);
-      const PALETTES = {
-        investing: { bg: "radial-gradient(circle at 50% 25%, #d1fae5 0%, #a7f3d0 38%, #67e8f9 75%, #bae6fd 100%)", orb1: "#10b981", orb2: "#06b6d4", accent: "#059669", pillText: "#065f46", ctaBg: "linear-gradient(135deg, #10b981, #0284c7)", progressBg: "linear-gradient(90deg, #10b981, #06b6d4, #3b82f6)", activeBg: "rgba(16, 185, 129, 0.20)" },
-        ai_tools: { bg: "radial-gradient(circle at 50% 25%, #dbeafe 0%, #bfdbfe 38%, #a5b4fc 75%, #c4b5fd 100%)", orb1: "#38bdf8", orb2: "#f472b6", accent: "#4f46e5", pillText: "#312e81", ctaBg: "linear-gradient(135deg, #ec4899, #8b5cf6)", progressBg: "linear-gradient(90deg, #ec4899, #f59e0b, #06b6d4)", activeBg: "rgba(99, 102, 241, 0.18)" },
-        side_hustle: { bg: "radial-gradient(circle at 50% 25%, #fef3c7 0%, #fde68a 38%, #fed7aa 75%, #fecdd3 100%)", orb1: "#f59e0b", orb2: "#fb7185", accent: "#d97706", pillText: "#92400e", ctaBg: "linear-gradient(135deg, #f59e0b, #ef4444)", progressBg: "linear-gradient(90deg, #f59e0b, #fb7185, #ec4899)", activeBg: "rgba(245, 158, 11, 0.22)" },
-        money_habits: { bg: "radial-gradient(circle at 50% 25%, #ffe4e6 0%, #fecdd3 38%, #fbcfe8 75%, #e9d5ff 100%)", orb1: "#f43f5e", orb2: "#a855f7", accent: "#e11d48", pillText: "#881337", ctaBg: "linear-gradient(135deg, #f43f5e, #a855f7)", progressBg: "linear-gradient(90deg, #f43f5e, #ec4899, #a855f7)", activeBg: "rgba(244, 63, 94, 0.18)" },
-        mindset: { bg: "radial-gradient(circle at 50% 25%, #ede9fe 0%, #ddd6fe 38%, #c7d2fe 75%, #bae6fd 100%)", orb1: "#8b5cf6", orb2: "#38bdf8", accent: "#7c3aed", pillText: "#4c1d95", ctaBg: "linear-gradient(135deg, #8b5cf6, #3b82f6)", progressBg: "linear-gradient(90deg, #8b5cf6, #6366f1, #06b6d4)", activeBg: "rgba(139, 92, 246, 0.18)" }
-      };
-      const pal = PALETTES[D.pillar] || PALETTES.ai_tools;
-      const rootEl = document.getElementById("root");
-      rootEl.setAttribute("data-duration", String(dur));
-      rootEl.style.background = pal.bg;
-      document.documentElement.style.setProperty("--accent", pal.accent);
-      document.documentElement.style.setProperty("--active-bg", pal.activeBg);
-      document.getElementById("orb1").style.background = pal.orb1;
-      document.getElementById("orb2").style.background = pal.orb2;
-      document.getElementById("brandText").textContent = D.brand || ("WEALTHPULSE AI • " + (D.badge || "SMART MONEY"));
-      document.getElementById("brandPill").style.color = pal.pillText;
-      document.getElementById("ctaPill").style.background = pal.ctaBg;
-      document.getElementById("progressFill").style.background = pal.progressBg;
-      document.getElementById("headlineText").textContent = D.headline || "Build Wealth Smarter with AI";
+      const ep = D.episode || "01";
+      document.getElementById("root").setAttribute("data-duration", String(dur));
 
-      function fallbackSvg() {
-        return `<svg width="360" height="360" viewBox="0 0 360 360" fill="none">
-          <circle cx="180" cy="180" r="130" fill="rgba(255,255,255,0.65)" stroke="var(--accent)" stroke-width="8"/>
-          <path d="M135 215 L180 125 L225 215 M180 125 V240" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>`;
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
       }
 
       function renderWordCaption(text) {
         const parts = (text || "").match(/\S+\s*/g) || [];
-        return parts.map((part, wordIndex) => {
+        return parts.map((part, wi) => {
           const word = part.trim();
-          const trailingSpace = part.slice(word.length);
-          const safeWord = word.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-          const numberClass = /\$?[\d,]+(?:\.\d+)?%?/.test(word) ? " is-number" : "";
-          return `<span class="caption-word${numberClass}" data-word-index="${wordIndex}">${safeWord}</span>${trailingSpace ? " " : ""}`;
+          const numCls = /\$?[\d,]+(?:\.\d+)?%?/.test(word) ? " is-number" : "";
+          return `<span class="caption-word${numCls}" data-wi="${wi}">${esc(word)}</span>${part.length > word.length ? " " : ""}`;
         }).join("");
       }
 
+      function buildVisual(sc, idx) {
+        const comp = sc.component || "hero_stage";
+        if (comp === "bar_chart" && Array.isArray(sc.bars) && sc.bars.length) {
+          const rows = sc.bars.slice(0, 3).map((b, bi) => {
+            const c = ["blue", "amber", "emerald"].includes(b.color) ? b.color : (bi === 1 ? "amber" : "blue");
+            const pct = Math.max(12, Math.min(100, Number(b.pct) || 60));
+            return `<div class="bar-row">
+              <div class="bar-meta"><span class="bar-label">${esc(b.label)}</span><span class="bar-val c-${c}">${esc(b.value)}</span></div>
+              <div class="bar-track"><div class="bar-fill c-${c}" style="width:${pct}%"></div></div>
+            </div>`;
+          }).join("");
+          return `<div class="bar-chart">${rows}</div>`;
+        }
+        if (comp === "checklist_card" && Array.isArray(sc.items) && sc.items.length) {
+          const items = sc.items.slice(0, 3).map(it => `<div class="check-item"><span class="check-dot">✓</span><span>${esc(it)}</span></div>`).join("");
+          const pills = (sc.pills || []).slice(0, 3).map(p => `<span class="step-pill">${esc(p)}</span>`).join("");
+          return `<div class="check-card">${items}</div>${pills ? `<div class="pills-row">${pills}</div>` : ""}`;
+        }
+        if (comp === "clock_gauge") {
+          const isDark = sc.theme !== "light";
+          const face = isDark ? "#0d1629" : "#ffffff";
+          const stroke = isDark ? "#334155" : "#cbd5e1";
+          const pl = sc.pillLeft || "Before";
+          const pr = sc.pillRight || "After";
+          return `<div class="clock-wrap">
+            <svg class="clock-svg" viewBox="0 0 360 360" fill="none">
+              <circle cx="180" cy="180" r="152" fill="${face}" stroke="${stroke}" stroke-width="6"/>
+              <circle class="clock-arc" cx="180" cy="180" r="152" stroke="#60a5fa" stroke-width="10" stroke-linecap="round" stroke-dasharray="955" stroke-dashoffset="955" transform="rotate(-90 180 180)"/>
+              <line class="hr-hand" x1="180" y1="180" x2="180" y2="108" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>
+              <line class="min-hand" x1="180" y1="180" x2="246" y2="180" stroke="${isDark ? '#ffffff' : '#0f172a'}" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="180" cy="180" r="12" fill="#f59e0b"/>
+            </svg>
+            <div class="clock-pills"><span class="cp-left">${esc(pl)}</span><span class="cp-right">${esc(pr)}</span></div>
+          </div>`;
+        }
+        const heroEl = sc.lottieData
+          ? `<div class="hero-lottie" id="lottie-${idx}"></div>`
+          : (sc.heroImg ? `<img class="hero-img" src="${sc.heroImg}" />` : "");
+        const pillEl = sc.pill ? `<div class="hero-pill">${esc(sc.pill)}</div>` : "";
+        return `<div class="hero-box">${heroEl}${pillEl}</div>`;
+      }
+
       const tl = gsap.timeline({ paused: true });
-      tl.to("#gridBg", { x: 68, y: 68, duration: dur, ease: "none" }, 0);
-      tl.to("#orb1", { x: 180, y: -120, duration: dur, ease: "sine.inOut" }, 0);
-      tl.to("#orb2", { x: -160, y: 120, duration: dur, ease: "sine.inOut" }, 0);
-
-      // Floating bokeh particles
-      const bokehLayer = document.getElementById("bokehLayer");
-      const bokehSpecs = [
-        [90, 420, 34], [940, 380, 46], [170, 980, 26], [880, 920, 40], [520, 460, 22],
-        [120, 1420, 38], [930, 1380, 30], [320, 680, 28], [760, 640, 36], [620, 1340, 24]
-      ];
-      bokehSpecs.forEach(([bx, by, bs], bi) => {
-        const b = document.createElement("div");
-        b.className = "bokeh";
-        b.style.cssText = `left:${bx}px;top:${by}px;width:${bs}px;height:${bs}px;opacity:${0.35 + (bi % 3) * 0.15};`;
-        bokehLayer.appendChild(b);
-        tl.to(b, { y: -110 - (bi % 4) * 35, x: (bi % 2 === 0 ? 45 : -45), duration: dur, ease: "sine.inOut" }, 0);
-      });
-
-      // Live sound-wave equalizer in brand pill
-      document.querySelectorAll("#waveBars .wave-bar").forEach((bar, bi) => {
-        const stepDur = 0.22 + (bi % 3) * 0.06;
-        tl.fromTo(bar, { scaleY: 0.28 }, { scaleY: 1.0, duration: stepDur, repeat: Math.ceil(dur / stepDur), yoyo: true, ease: "sine.inOut" }, bi * 0.07);
-      });
-
-      // High-CTR frame-0 cover: brand pill + headline start immediately visible with a crisp punch
-      tl.fromTo("#brandPill", { opacity: 1, y: 0, scale: 1.0 }, { scale: 1.03, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" }, 0.05);
-      tl.fromTo("#headlineText", { opacity: 1, y: 0, scale: 1.0 }, { scale: 1.03, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" }, 0.08);
-
       const layer = document.getElementById("scenes-layer");
       const scenes = D.scenes || [];
+
       scenes.forEach((sc, idx) => {
+        const isDark = sc.theme !== "light";
+        const accentCls = sc.accent === "amber" ? "accent-amber" : "accent-blue";
         const card = document.createElement("div");
-        card.className = "scene-card";
-        let graphicMarkup = "";
-        if (sc.lottieData || sc.heroImg) {
-          const a1 = sc.accent1Img ? `<img class="accent-3d-img accent-left pulse-el" src="${sc.accent1Img}" />` : "";
-          const a2 = sc.accent2Img ? `<img class="accent-3d-img accent-right float-el" src="${sc.accent2Img}" />` : "";
-          const hookRing = idx === 0 ? `<div class="hook-ring"></div>` : "";
-          const statChip = sc.stat ? `<div class="stat-chip">${sc.stat}</div>` : "";
-          const heroCenter = sc.lottieData
-            ? `<div class="hero-lottie" id="lottie-${idx}"></div>`
-            : `<img class="hero-3d-img float-el" src="${sc.heroImg}" />`;
-          graphicMarkup = `
-            <div class="stage-3d-wrap">
-              ${hookRing}
-              <div class="pedestal-beam"></div>
-              <div class="pedestal-disc"></div>
-              <div class="pearl pearl-1 float-el"></div>
-              <div class="pearl pearl-2 pulse-el"></div>
-              <div class="pearl pearl-3 float-el"></div>
-              ${a1}
-              ${heroCenter}
-              ${a2}
-              ${statChip}
+        card.className = `scene-card ${isDark ? "theme-dark" : "theme-light"}`;
+
+        if (sc.component === "big_takeaway") {
+          card.innerHTML = `
+            <div class="top-bar"><span>WealthPulse AI</span><span>${esc(ep)}</span></div>
+            <div class="takeaway-wrap">
+              <div class="takeaway-main">
+                <span class="title-line ${accentCls}">${esc(sc.title1)}</span>
+                <span class="title-line">${esc(sc.title2)}</span>
+              </div>
+              <div class="takeaway-sub">${esc(D.seedComment || "Save this & Follow @WealthPulseAI")}</div>
             </div>
+            <div class="sub-pill"><div class="sub-inner">${renderWordCaption(sc.text || "")}</div></div>
           `;
         } else {
-          graphicMarkup = fallbackSvg();
+          card.innerHTML = `
+            <div class="top-bar"><span>WealthPulse AI</span><span>${esc(ep)}</span></div>
+            <div class="scene-title">
+              <span class="title-line">${esc(sc.title1)}</span>
+              <span class="title-line ${accentCls}">${esc(sc.title2)}</span>
+            </div>
+            <div class="visual-stage">${buildVisual(sc, idx)}</div>
+            <div class="sub-pill"><div class="sub-inner">${renderWordCaption(sc.text || "")}</div></div>
+          `;
         }
-        card.innerHTML = `
-          <div class="graphic-wrap"><div class="graphic-3d">${graphicMarkup}</div></div>
-          <div class="sentence-caption">${renderWordCaption(sc.text || "")}</div>
-        `;
         layer.appendChild(card);
 
-        const st = Math.max(0.12, Number(sc.start) || 0);
-        const en = Math.min(dur - 0.3, Number(sc.end) || (st + 3.0));
+        const st = Math.max(0.0, Number(sc.start) || 0);
+        const en = Math.min(dur - 0.15, Number(sc.end) || (st + 3.0));
         const sd = Math.max(0.6, en - st);
 
-        // Varied cinematic transitions per scene (Scene 0 starts fully visible at t=0 for high-CTR cover thumbnail)
-        const mode = idx % 3;
+        // Scene 0 starts visible at t=0 for crisp thumbnail cover
         if (idx === 0) {
-          gsap.set(card, { opacity: 1, x: 0, y: 0, scale: 1 });
+          gsap.set(card, { opacity: 1 });
         } else {
-          const enterFrom = mode === 0 ? { opacity: 0, y: 50, scale: 0.78 } : mode === 1 ? { opacity: 0, x: 110, scale: 0.94 } : { opacity: 0, x: -110, scale: 0.94 };
-          tl.fromTo(card, enterFrom, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.4)" }, st);
+          tl.fromTo(card, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, st);
         }
 
-        const hookEl = card.querySelector(".hook-ring");
-        if (hookEl) {
-          tl.fromTo(hookEl, { scale: 0.45, opacity: 0.85 }, { scale: 1.5, opacity: 0, duration: 0.9, ease: "power2.out" }, st + 0.05);
+        // Animate title lines
+        const tLines = card.querySelectorAll(".title-line");
+        if (tLines.length && idx > 0) {
+          tl.fromTo(tLines, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.38, stagger: 0.08, ease: "power3.out" }, st + 0.05);
         }
 
-        const heroImgEl = card.querySelector(".hero-3d-img");
-        if (heroImgEl && idx > 0) {
-          tl.fromTo(heroImgEl, { scale: 0.45, y: 70 }, { scale: 1, y: 0, duration: 0.55, ease: "back.out(1.6)" }, st + 0.05);
+        // Animate component-specific motion
+        const bars = card.querySelectorAll(".bar-fill");
+        if (bars.length) {
+          tl.to(bars, { scaleX: 1, duration: 0.65, stagger: 0.16, ease: "power3.out" }, st + 0.15);
         }
-        const lottieContainer = card.querySelector(".hero-lottie");
-        if (sc.lottieData && lottieContainer && window.lottie) {
-          const anim = window.lottie.loadAnimation({
-            container: lottieContainer, renderer: "svg", loop: true, autoplay: false, animationData: sc.lottieData,
-          });
+        const checks = card.querySelectorAll(".check-item, .step-pill");
+        if (checks.length) {
+          tl.fromTo(checks, { opacity: 0, y: 20, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, stagger: 0.14, ease: "back.out(1.4)" }, st + 0.15);
+        }
+        const arc = card.querySelector(".clock-arc");
+        if (arc) tl.to(arc, { strokeDashoffset: 180, duration: Math.min(2.2, sd * 0.75), ease: "power2.inOut" }, st + 0.15);
+        const minH = card.querySelector(".min-hand");
+        if (minH) tl.to(minH, { rotation: 270, svgOrigin: "180 180", duration: sd, ease: "none" }, st);
+
+        const lottieEl = card.querySelector(".hero-lottie");
+        if (sc.lottieData && lottieEl && window.lottie) {
+          const anim = window.lottie.loadAnimation({ container: lottieEl, renderer: "svg", loop: true, autoplay: false, animationData: sc.lottieData });
           const totalFrames = Math.max(1, (sc.lottieData.op || 60) - (sc.lottieData.ip || 0));
-          const lottieDur = Math.max(1.2, totalFrames / (sc.lottieData.fr || 30));
-          const loops = Math.max(1, sd / lottieDur);
+          const loops = Math.max(1, sd / Math.max(1.2, totalFrames / (sc.lottieData.fr || 30)));
           const proxy = { p: 0 };
           anim.goToAndStop(0, true);
           tl.to(proxy, { p: loops, duration: sd, ease: "none", onUpdate: () => anim.goToAndStop((proxy.p % 1) * totalFrames, true) }, st);
-          if (idx > 0) {
-            tl.fromTo(lottieContainer, { scale: 0.45, y: 70 }, { scale: 1, y: 0, duration: 0.55, ease: "back.out(1.6)" }, st + 0.05);
-          }
         }
 
-        // Live animated stat counter badge (Scene 0 starts visible for cover thumbnail)
-        const statEl = card.querySelector(".stat-chip");
-        if (statEl && sc.stat) {
-          if (idx === 0) {
-            gsap.set(statEl, { opacity: 1, scale: 1, y: 0 });
-            tl.to(statEl, { scale: 1.08, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" }, st + 0.1);
-          } else {
-            tl.fromTo(statEl, { opacity: 0, scale: 0.4, y: -24 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.7)" }, st + 0.14);
-            const m = String(sc.stat).match(/^([^0-9]*)([0-9,]+(?:\.[0-9]+)?)(.*)$/);
-            if (m) {
-              const prefix = m[1], targetNum = parseFloat(m[2].replace(/,/g, "")), suffix = m[3];
-              const hasDec = m[2].includes(".");
-              const counter = { v: 0 };
-              tl.to(counter, {
-                v: targetNum, duration: Math.min(0.85, sd * 0.45), ease: "power2.out",
-                onUpdate: () => {
-                  const formatted = hasDec ? counter.v.toFixed(1) : Math.round(counter.v).toLocaleString("en-US");
-                  statEl.textContent = prefix + formatted + suffix;
-                }
-              }, st + 0.16);
-            }
-          }
-        }
-
-        const g3d = card.querySelector(".graphic-3d");
-        if (g3d) tl.fromTo(g3d, { scale: 0.94 }, { scale: 1.02, duration: sd, ease: "sine.inOut" }, st);
-
+        // Voice-synced karaoke captions inside compact black pill
         const words = card.querySelectorAll(".caption-word");
         if (words.length) {
           if (Array.isArray(sc.words) && sc.words.length === words.length) {
@@ -224,56 +159,24 @@
               const ws = Math.max(st, Number(sc.words[wi].start) || st);
               const we = Math.max(ws + 0.14, Number(sc.words[wi].end) || (ws + 0.25));
               const isNum = wEl.classList.contains("is-number");
-              tl.fromTo(wEl, { opacity: 0, y: 10, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.12, ease: "back.out(1.6)" }, Math.max(st, ws - 0.04));
-              tl.to(wEl, { scale: 1.09, backgroundColor: pal.activeBg, color: isNum ? "#e11d48" : pal.accent, duration: 0.08, ease: "power2.out" }, ws);
-              tl.to(wEl, { scale: 1.0, backgroundColor: "rgba(0,0,0,0)", color: isNum ? "#e11d48" : "#1e1b4b", duration: 0.14, ease: "power2.out" }, we);
+              tl.fromTo(wEl, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.1, ease: "power2.out" }, Math.max(st, ws - 0.04));
+              tl.to(wEl, { color: isNum ? "#fbbf24" : "#60a5fa", duration: 0.06 }, ws);
+              tl.to(wEl, { color: isNum ? "#fbbf24" : "#ffffff", duration: 0.12 }, we);
             });
           } else {
-            const revealDuration = 0.12;
-            const available = Math.max(0.45, Math.min(sd - 0.45, sd * 0.72));
-            const step = words.length > 1 ? Math.min(0.12, Math.max(0.045, (available - revealDuration) / (words.length - 1))) : 0;
-            tl.fromTo(words, { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: revealDuration, stagger: step, ease: "back.out(1.5)" }, st + 0.12);
+            const step = Math.min(0.11, Math.max(0.04, (sd * 0.7) / Math.max(1, words.length)));
+            tl.fromTo(words, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.1, stagger: step }, st + 0.1);
           }
         }
 
-        const floatEls = card.querySelectorAll(".float-el");
-        if (floatEls.length) tl.to(floatEls, { y: -16, duration: 0.7, repeat: Math.max(2, Math.floor(sd / 0.8)), yoyo: true, ease: "sine.inOut" }, st + 0.1);
-        const pulseEls = card.querySelectorAll(".pulse-el");
-        if (pulseEls.length) tl.to(pulseEls, { scale: 1.12, transformOrigin: "center center", duration: 0.6, repeat: Math.max(2, Math.floor(sd / 0.7)), yoyo: true, ease: "sine.inOut" }, st + 0.1);
-
         if (idx < scenes.length - 1) {
-          const exitAt = Math.max(st + 0.3, en - 0.28);
-          const exitTo = mode === 0 ? { opacity: 0, y: -36, scale: 0.95 } : mode === 1 ? { opacity: 0, x: -90, scale: 0.95 } : { opacity: 0, x: 90, scale: 0.95 };
-          tl.to(card, { ...exitTo, duration: 0.28, ease: "power2.in" }, exitAt);
-          tl.set(card, { opacity: 0, visibility: "hidden" }, exitAt + 0.28);
+          const exitAt = Math.max(st + 0.3, en - 0.22);
+          tl.to(card, { opacity: 0, duration: 0.22, ease: "power2.in" }, exitAt);
+          tl.set(card, { visibility: "hidden" }, exitAt + 0.22);
         }
       });
 
-      const ctaStart = Math.max(0, dur - 2.6);
-      if (D.callout && D.callout.value) {
-        document.getElementById("calloutBadge").textContent = (D.callout.label || "KEY TAKEAWAY").toUpperCase();
-        document.getElementById("calloutValue").textContent = D.callout.value;
-        const subEl = document.getElementById("calloutSub");
-        subEl.textContent = D.callout.sub || "";
-        subEl.style.display = D.callout.sub ? "block" : "none";
-        const cStart = Math.max(3.2, dur * 0.35);
-        const cEnd = Math.min(ctaStart - 0.6, cStart + 4.5);
-        if (cEnd > cStart + 1.0) {
-          tl.fromTo("#calloutBanner", { opacity: 0, y: -24, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "back.out(1.5)" }, cStart);
-          tl.to("#calloutBanner", { opacity: 0, y: -18, scale: 0.95, duration: 0.32, ease: "power2.in" }, cEnd);
-        }
-      }
-
-      const qEl = document.getElementById("ctaQuestion");
-      if (D.seedComment) {
-        qEl.textContent = D.seedComment;
-      } else {
-        qEl.style.display = "none";
-      }
-      tl.fromTo("#ctaWrap", { opacity: 0, y: 44, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.6)" }, ctaStart);
-      tl.to("#ctaIcon", { y: -8, scale: 1.15, duration: 0.35, repeat: 4, yoyo: true, ease: "sine.inOut" }, ctaStart + 0.3);
       tl.to("#progressFill", { scaleX: 1, duration: dur, ease: "none" }, 0);
-
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;
       tl.seek(0);
