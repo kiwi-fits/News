@@ -253,43 +253,51 @@ def _call_gemini_json(prompt: str):
     """Calls Gemini (via google.genai or REST API fallback) in native JSON mode."""
     if not GEMINI_API_KEY:
         return None
-    models = ("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash")
+    models = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
     for model_name in models:
-        raw = ""
-        try:
+        for attempt in range(2):
+            raw = ""
             try:
-                import google.genai as genai
-                client = genai.Client(api_key=GEMINI_API_KEY)
-                resp = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                    config={"response_mime_type": "application/json"},
-                )
-                raw = (resp.text or "").strip()
-            except ImportError:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
-                r = requests.post(
-                    url,
-                    json={
-                        "contents": [{"parts": [{"text": prompt}]}],
-                        "generationConfig": {"responseMimeType": "application/json"},
-                    },
-                    timeout=30,
-                )
-                if r.status_code != 200:
+                try:
+                    import google.genai as genai
+                    client = genai.Client(api_key=GEMINI_API_KEY)
+                    resp = client.models.generate_content(
+                        model=model_name,
+                        contents=prompt,
+                        config={"response_mime_type": "application/json"},
+                    )
+                    raw = (resp.text or "").strip()
+                except ImportError:
+                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+                    r = requests.post(
+                        url,
+                        json={
+                            "contents": [{"parts": [{"text": prompt}]}],
+                            "generationConfig": {"responseMimeType": "application/json"},
+                        },
+                        timeout=30,
+                    )
+                    if r.status_code == 503 and attempt == 0:
+                        time.sleep(2)
+                        continue
+                    if r.status_code != 200:
+                        break
+                    cands = r.json().get("candidates") or []
+                    parts = (cands[0].get("content") or {}).get("parts") or [] if cands else []
+                    raw = "".join(p.get("text", "") for p in parts).strip()
+                if not raw:
+                    break
+                if "```" in raw:
+                    raw = raw.split("```")[1]
+                    if raw.startswith("json"):
+                        raw = raw[4:]
+                return json.loads(raw.strip())
+            except Exception as e:
+                print(f"Notice: Gemini model {model_name} notice: {redact_url_secrets(e)}")
+                if "503" in str(e) and attempt == 0:
+                    time.sleep(2)
                     continue
-                cands = r.json().get("candidates") or []
-                parts = (cands[0].get("content") or {}).get("parts") or [] if cands else []
-                raw = "".join(p.get("text", "") for p in parts).strip()
-            if not raw:
-                continue
-            if "```" in raw:
-                raw = raw.split("```")[1]
-                if raw.startswith("json"):
-                    raw = raw[4:]
-            return json.loads(raw.strip())
-        except Exception as e:
-            print(f"Notice: Gemini model {model_name} notice: {redact_url_secrets(e)}")
+                break
     return None
 
 
@@ -405,25 +413,36 @@ def _download_fluent_3d(name: str, dest_dir: str, fallback_name: str = "Sparkles
     return ""
 
 
-def _pick_fluent_3d_for_sentences(sentences: list[str]) -> list[dict]:
-    """Asks Gemini to pick the exact Microsoft Fluent 3D hero + 2 accent objects for every sentence."""
+def _get_recent_wealth_heroes(last_n_videos: int = 3) -> list[str]:
+    """Returns hero icon names used in the last N videos so consecutive reels stay visually fresh."""
+    hist = _load_json(WEALTH_HISTORY_FILE, [])[:last_n_videos]
+    recent = []
+    for h in hist:
+        for name in (h.get("heroes") or []):
+            if isinstance(name, str) and name not in recent:
+                recent.append(name)
+    return recent
+
+
+def _pick_fluent_3d_for_sentences(sentences: list[str], avoid_heroes: list[str] | None = None) -> list[dict]:
+    """Asks Gemini to pick fresh, varied animated emoji + Microsoft Fluent 3D objects for every sentence."""
     if not GEMINI_API_KEY or not sentences:
         return [{} for _ in sentences]
     numbered = "\n".join(f"{i + 1}. {s}" for i, s in enumerate(sentences))
+    avoid_line = (
+        f"IMPORTANT: Do NOT reuse any of these recently used icons from previous videos: {', '.join(avoid_heroes[:18])}.\n"
+        if avoid_heroes else ""
+    )
     prompt = (
-        "You are a 3D motion director selecting animated emoji + official Microsoft Fluent Emoji 3D illustrations for a short video.\n"
-        "For EACH numbered sentence below, choose:\n"
-        '- "emoji": a single standard Unicode emoji character matching the concrete subject of that sentence '
-        '(examples: "🏠", "🐘", "🚀", "💰", "📈", "🤖", "💻", "📱", "⏰", "☕", "🚗", "💡", "💳", "🏦", "🏆", "🛡️", '
-        '"💎", "📅", "🧠", "🎯", "💸", "🌱", "👑", "🪙", "💼", "🔥", "⏳").\n'
-        '- "hero": the exact official Microsoft Fluent Emoji name matching the concrete subject of that sentence '
-        '(examples: "House", "Elephant", "Rocket", "Money bag", "Chart increasing", "Robot", "Laptop", "Mobile phone", '
-        '"Alarm clock", "Hot beverage", "Automobile", "Light bulb", "Credit card", "Bank", "Trophy", "Shield", '
-        '"Gem stone", "Calendar", "Brain", "Direct hit", "Money with wings", "Bar chart", "Seedling", "Crown", '
-        '"Coin", "Briefcase", "Books", "Fire", "Hourglass not done", "Shopping cart", "Key", "Locked").\n'
-        '- "accent1": a complementary mini 3D Fluent Emoji (e.g. "Star", "Sparkles", "Coin", "Fire", "High voltage", "Gem stone").\n'
+        "You are a creative 3D motion director selecting animated emoji + official Microsoft Fluent Emoji 3D illustrations for a short video.\n"
+        "For EACH numbered sentence below, pick a fresh, concrete, visually distinct object matching the exact meaning of that sentence.\n"
+        f"{avoid_line}"
+        "Choose:\n"
+        '- "emoji": a single standard Unicode emoji character matching the concrete subject (be creative & varied: e.g. "🏠", "🚗", "☕", "🧭", "🎯", "🔋", "🧠", "⚡", "🌍", "🔑", "🪴", "🏆", "💎", "📚", "🛡️", "🧲", "🔭", "⚖️", "🛒", "✈️", "🕰️", "💡", "🧩", "🌊").\n'
+        '- "hero": the exact official Microsoft Fluent Emoji name matching that emoji (e.g. "House", "Automobile", "Hot beverage", "Compass", "Direct hit", "Battery", "Brain", "High voltage", "Globe showing Americas", "Key", "Potted plant", "Trophy", "Gem stone", "Books", "Shield", "Magnet", "Telescope", "Balance scale", "Shopping cart", "Airplane", "Mantelpiece clock", "Light bulb", "Puzzle piece", "Water wave").\n'
+        '- "accent1": a complementary mini 3D Fluent Emoji (varied: e.g. "Star", "Sparkles", "Fire", "High voltage", "Gem stone", "Four leaf clover", "Crown").\n'
         '- "accent2": a second complementary mini 3D Fluent Emoji.\n'
-        "Avoid repeating the same hero or emoji in the same video.\n"
+        "Never repeat the same hero or emoji within the same video.\n"
         "Return ONLY a JSON array of objects with exact length matching the sentences.\n\n"
         f"Sentences:\n{numbered}"
     )
@@ -982,7 +1001,8 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
     aligned_timings = _align_sentence_word_timings(raw_sents, word_timings, total_dur)
     scenes = []
 
-    fluent_picks = _pick_fluent_3d_for_sentences(raw_sents)
+    recent_heroes = _get_recent_wealth_heroes(last_n_videos=3)
+    fluent_picks = _pick_fluent_3d_for_sentences(raw_sents, avoid_heroes=recent_heroes)
     fallback_map = {
         "buckets": "Money bag", "mobile": "Mobile phone", "ai": "Robot",
         "laptop": "Laptop", "chart": "Chart increasing", "wallet": "Credit card",
@@ -991,12 +1011,15 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
 
     prev_graphic = None
     used_heroes = set()
-    unique_pool = (
-        "Money bag", "Chart increasing", "Rocket", "Coin", "Robot", "Laptop",
-        "Alarm clock", "Light bulb", "Credit card", "Bank", "Shield", "Trophy",
-        "Gem stone", "Brain", "Briefcase", "Seedling", "Crown", "Direct hit",
-        "Calendar", "Books",
-    )
+    recent_lower = {h.lower() for h in recent_heroes}
+    unique_pool = [
+        "Compass", "Direct hit", "Telescope", "Potted plant", "Gem stone", "Trophy",
+        "Key", "Magnet", "Balance scale", "Puzzle piece", "Crown", "Books",
+        "Briefcase", "Battery", "Light bulb", "Brain", "Shield", "Calendar",
+        "House", "Automobile", "Airplane", "Hot beverage", "Bank", "Coin",
+        "Money bag", "Chart increasing", "Rocket", "Robot", "Laptop", "Alarm clock",
+    ]
+    random.shuffle(unique_pool)
     for idx, sent in enumerate(raw_sents):
         cur_t, end_t, timed_words = aligned_timings[idx]
         low = sent.lower()
@@ -1040,8 +1063,9 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
         pick = fluent_picks[idx] if idx < len(fluent_picks) else {}
         fb_hero = fallback_map.get(graphic, "Rocket")
         raw_hero = (pick.get("hero") or fb_hero).strip()
-        if raw_hero.lower() in used_heroes:
-            raw_hero = next((u for u in unique_pool if u.lower() not in used_heroes), fb_hero)
+        if raw_hero.lower() in used_heroes or (not pick.get("hero") and raw_hero.lower() in recent_lower):
+            raw_hero = next((u for u in unique_pool if u.lower() not in used_heroes and u.lower() not in recent_lower), None) \
+                or next((u for u in unique_pool if u.lower() not in used_heroes), fb_hero)
         used_heroes.add(raw_hero.lower())
 
         acc1_name = (pick.get("accent1") or "Star").strip()
@@ -1060,6 +1084,7 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
         scenes.append({
             "stat": stat_val,
             "graphic": graphic,
+            "heroName": raw_hero,
             "lottieData": lottie_data,
             "heroImg": hero_img,
             "accent1Img": acc1_img,
@@ -1074,7 +1099,8 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
 
 def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str, headline: str, out_video: str,
                                    word_timings: list[dict] | None = None, callout: tuple[str, str, str] | None = None,
-                                   script: str = "", pillar: str = "ai_tools", seed_comment: str = "") -> str | None:
+                                   script: str = "", pillar: str = "ai_tools", seed_comment: str = "",
+                                   used_heroes_out: list[str] | None = None) -> str | None:
     """
     Renders a studio-grade animated 9:16 WealthPulse AI motion-graphics reel using Hyperframes
     with a dedicated animated Lottie/3D scene for every sentence, then muxes voiceover + BGM + SFX.
@@ -1086,6 +1112,8 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
     total_dur = max(8.0, round(duration + 0.35, 2))
     assets_dir = os.path.join(hf_dir, "assets")
     scenes = _build_sentence_scenes(script, word_timings, total_dur, assets_dir=assets_dir)
+    if used_heroes_out is not None:
+        used_heroes_out.extend(s.get("heroName") for s in scenes if s.get("heroName"))
 
     callout_obj = None
     if callout and len(callout) >= 2 and str(callout[1] or "").strip():
@@ -1441,9 +1469,11 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
             story.get("callout_value", ""),
             story.get("callout_sub", ""),
         )
+        used_heroes: list[str] = []
         hf_out = render_wealth_reel_hyperframes(
             audio_mp3, dur, pinfo["badge"], headline, out_video,
-            word_timings=word_timings, callout=callout, script=script, pillar=chosen_pillar, seed_comment=seed_comment
+            word_timings=word_timings, callout=callout, script=script, pillar=chosen_pillar,
+            seed_comment=seed_comment, used_heroes_out=used_heroes
         )
         if not hf_out:
             clips = fetch_fintech_videos(chosen_pillar, count=2)
@@ -1484,6 +1514,7 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
                 "pillar": chosen_pillar,
                 "headline": headline,
                 "voice": chosen_voice,
+                "heroes": used_heroes,
                 "fb_video_id": fb.get("video_id"),
                 "fb_reel_url": fb.get("url"),
                 "youtube_video_id": yt.get("video_id") if yt else None,
