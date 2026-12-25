@@ -380,15 +380,44 @@ def compose_ai_news_reel(visual_path, voice_audio_path, voice_duration, headline
     fps = 25
     total_frames = int(total_duration * fps)
 
-    is_multi_image = isinstance(visual_path, (list, tuple)) and len(visual_path) > 1
+    _VID_EXTS = ('.mp4', '.mov', '.webm', '.mkv', '.m4v')
+    is_list = isinstance(visual_path, (list, tuple)) and len(visual_path) > 1
+    is_multi_video = bool(is_list and all(str(p).lower().endswith(_VID_EXTS) for p in visual_path if p))
+    is_multi_image = bool(is_list and not is_multi_video)
     single_path = visual_path[0] if (isinstance(visual_path, (list, tuple)) and visual_path) else visual_path
-    is_video = bool(not is_multi_image and single_path and str(single_path).lower().endswith(('.mp4', '.mov', '.webm', '.mkv', '.m4v')))
+    is_video = bool(not is_list and single_path and str(single_path).lower().endswith(_VID_EXTS))
 
     extra_inputs = ["-i", overlay_png, "-i", voice_audio_path, "-i", BG_AUDIO_PATH]
     if sub_playlist:
         extra_inputs.extend(["-f", "concat", "-safe", "0", "-i", sub_playlist])
 
-    if is_video:
+    if is_multi_video:
+        valid_videos = [p for p in visual_path if p and os.path.exists(p)]
+        n = len(valid_videos)
+        seg_dur = total_duration / max(1, n)
+        input_args = []
+        filter_parts = []
+        concat_inputs = ""
+        for i, vp in enumerate(valid_videos):
+            input_args.extend(["-stream_loop", "-1", "-t", f"{seg_dur:.2f}", "-i", vp])
+            fade = ",fade=t=in:st=0:d=0.35" if i > 0 else ""
+            filter_parts.append(
+                f"[{i}:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+                f"fps={fps},setsar=1,eq=contrast=1.05:saturation=1.06{fade}[v{i}];"
+            )
+            concat_inputs += f"[v{i}]"
+        filter_parts.append(f"{concat_inputs}concat=n={n}:v=1:a=0[vcomp];")
+        overlay_idx = n
+        voice_idx = n + 1
+        bg_audio_idx = n + 2
+        sub_idx = n + 3
+        base_v_filter = "".join(filter_parts)
+        if sub_playlist:
+            base_v_filter += f"[vcomp][{overlay_idx}:v]overlay=0:0[vwith_top];[vwith_top][{sub_idx}:v]overlay=0:0[vout];"
+        else:
+            base_v_filter += f"[vcomp][{overlay_idx}:v]overlay=0:0[vout];"
+
+    elif is_video:
         input_args = ["-stream_loop", "-1", "-i", single_path]
         overlay_idx = 1
         voice_idx = 2

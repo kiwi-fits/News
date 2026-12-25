@@ -511,6 +511,112 @@ def fetch_pixabay_jesus_video(query="jesus christ", min_duration=5, headline="",
     return None
 
 
+_NEWS_CATEGORY_QUERIES = {
+    "breaking": ["city traffic", "news studio", "city skyline", "police lights"],
+    "local": ["tropical city", "city street", "highway traffic", "urban life"],
+    "world": ["world globe", "city skyline", "airport travel", "international city"],
+    "politics": ["parliament building", "government city", "press conference", "city hall"],
+    "economy": ["stock market", "gold coins", "business finance", "city skyscrapers"],
+    "sports": ["cricket stadium", "sports arena", "stadium crowd", "athlete training"],
+    "science": ["space earth", "science laboratory", "modern technology", "futuristic tech"],
+    "history": ["ancient temple", "historic architecture", "old library", "world heritage"],
+}
+
+
+def _get_news_broll_queries(title: str, summary: str = "", category: str = "breaking") -> list[str]:
+    """Translates a Tamil breaking news story into 3 short English Pixabay video search queries."""
+    from config import GEMINI_API_KEY
+    if GEMINI_API_KEY and title:
+        prompt = (
+            "You are a TV news B-roll editor.\n"
+            f"News Title: {title}\nSummary: {(summary or '')[:220]}\nCategory: {category}\n\n"
+            "Return ONLY a JSON array of 3 short 2-3 word English stock-video search queries "
+            "(generic, visual, real-world footage that exists on Pixabay, e.g. "
+            '["highway traffic", "ambulance road", "rain storm street"]).'
+        )
+        for model_name in ("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash"):
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+                r = _session.post(
+                    url,
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {"responseMimeType": "application/json"},
+                    },
+                    timeout=15,
+                )
+                if r.status_code != 200:
+                    continue
+                cands = r.json().get("candidates") or []
+                parts = (cands[0].get("content") or {}).get("parts") or [] if cands else []
+                raw = "".join(p.get("text", "") for p in parts).strip()
+                if "```" in raw:
+                    raw = raw.split("```")[1]
+                    if raw.startswith("json"):
+                        raw = raw[4:]
+                parsed = json.loads(raw.strip())
+                if isinstance(parsed, list):
+                    clean = [str(q).strip() for q in parsed if isinstance(q, str) and len(str(q).strip()) >= 3]
+                    if clean:
+                        return clean[:3]
+            except Exception:
+                continue
+    return list(_NEWS_CATEGORY_QUERIES.get((category or "breaking").lower(), _NEWS_CATEGORY_QUERIES["breaking"]))
+
+
+def fetch_news_broll_videos(title: str, summary: str = "", category: str = "breaking", count: int = 3) -> list[str]:
+    """Fetches 2-3 unique copyright-free HD Pixabay B-roll video clips matching a breaking news story."""
+    api_key = PIXABAY_API_KEY.strip() if PIXABAY_API_KEY else os.getenv("PIXABAY_API_KEY", "").strip()
+    if not api_key:
+        return []
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    seen = set(_load_seen_ids())
+    queries = _get_news_broll_queries(title, summary, category)
+    fallback_qs = _NEWS_CATEGORY_QUERIES.get((category or "breaking").lower(), _NEWS_CATEGORY_QUERIES["breaking"])
+    for fq in fallback_qs:
+        if fq not in queries:
+            queries.append(fq)
+
+    clips = []
+    for q in queries:
+        if len(clips) >= count:
+            break
+        try:
+            url = f"https://pixabay.com/api/videos/?key={api_key}&q={quote_plus(q)}&order=popular&safesearch=true&per_page=20"
+            resp = _session.get(url, timeout=12)
+            if resp.status_code != 200:
+                continue
+            hits = [h for h in resp.json().get("hits", []) if h.get("duration", 0) >= 4 and f"nv_{h.get('id')}" not in seen]
+            random.shuffle(hits)
+            for h in hits[:4]:
+                vids = h.get("videos", {})
+                tv = vids.get("medium") or vids.get("large") or vids.get("small")
+                if not tv or not tv.get("url"):
+                    continue
+                vid_id = h["id"]
+                out_p = os.path.join(OUTPUT_DIR, f"news_broll_{vid_id}_{int(time.time())}.mp4")
+                vr = _session.get(tv["url"], stream=True, timeout=25)
+                if vr.status_code == 200:
+                    with open(out_p, "wb") as f:
+                        for ch in vr.iter_content(1024 * 512):
+                            if ch:
+                                f.write(ch)
+                    if os.path.getsize(out_p) > 20000:
+                        chash = _file_sha256(out_p)
+                        if chash not in seen:
+                            _save_seen_id(f"nv_{vid_id}")
+                            _save_seen_id(chash)
+                            seen.add(f"nv_{vid_id}")
+                            seen.add(chash)
+                            clips.append(out_p)
+                            print(f"🎬 News B-Roll Video Retrieved ({q}): ID {vid_id} -> {os.path.basename(out_p)}")
+                            break
+                        os.remove(out_p)
+        except Exception as e:
+            print(f"Notice: Pixabay news B-roll notice ({q}): {redact_url_secrets(e)}")
+    return clips
+
+
 if __name__ == "__main__":
     import sys
     test_q = sys.argv[1] if len(sys.argv) > 1 else "jesus"

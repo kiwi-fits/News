@@ -8,6 +8,7 @@ from voice_generator import generate_tamil_voiceover
 from reel_composer import compose_ai_news_reel
 from fb_publisher import publish_reel_to_facebook
 from media_extractor import extract_media_urls, download_authentic_image, download_authentic_video, create_ambient_vertical_canvas
+from pixabay_fetcher import fetch_news_broll_videos
 from config import (
     OUTPUT_DIR, SEEN_ARTICLES_FILE, FB_PAGE_ID, FB_ACCESS_TOKEN,
     REJECTED_ARTICLES_FILE, REJECTED_TTL_SECONDS, NEWS_DAILY_TARGET,
@@ -511,7 +512,23 @@ def create_ai_news_reel_for_article(article, auto_publish=False, publish_to_yout
         except Exception as ve:
             print(f"Notice: Video clip download: {ve}")
 
-    # 1b. Check for authentic news photos (Collect and use MULTIPLE photos!)
+    # 1b. Video-First: Fetch 2-3 real moving HD Pixabay B-roll clips matching the breaking news story
+    if not visual_path:
+        try:
+            broll_clips = fetch_news_broll_videos(
+                raw_title,
+                summary=article.get("summary", ""),
+                category=article.get("category", "breaking"),
+                count=3,
+            )
+            if broll_clips:
+                visual_path = broll_clips if len(broll_clips) > 1 else broll_clips[0]
+                media_type = f"{len(broll_clips)}_videos"
+                print(f"🎬 Prepared {len(broll_clips)} real moving HD video clip(s) for Reel!")
+        except Exception as be:
+            print(f"Notice: News B-roll video fetch notice: {be}")
+
+    # 1c. Fallback: Check for authentic news photos only if no video clips were found
     collected_canvases = []
     photo_urls = media_urls.get("image_urls") or []
     if not photo_urls and (media_urls.get("image_url") or media_urls.get("image")):
