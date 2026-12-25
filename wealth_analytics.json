@@ -1,16 +1,24 @@
 {
-  "updated_at": "2026-12-25 04:01:03",
-  "top_pillar": "ai_tools",
+  "updated_at": "2026-12-25 07:01:38",
+  "top_pillar": "money_habits",
   "top_hooks": [
-    "Of course AI can’t make GTA VI",
     "Congress could take another crack at improving the U.S. retiremen",
-    "Claude just flat out refused my math"
+    "Claude just flat out refused my math",
+    "AI bots are gaslighting our daily routines"
   ],
   "pillar_scores": {
-    "ai_tools": 60.0,
+    "ai_tools": 19.6,
     "money_habits": 60.0
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "AI bots are gaslighting our daily routines",
+      "score": 21,
+      "views": 1,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "A friendship pendant now costs one thousand dollars",
@@ -82,14 +90,6 @@
       "views": 2,
       "likes": 0,
       "comments": 0
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "OpenAI claims to have solved another prestigious Millennium Prize",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
     }
   ]
 }
