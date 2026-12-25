@@ -1,16 +1,24 @@
 {
-  "updated_at": "2026-12-25 17:01:12",
+  "updated_at": "2026-12-26 04:01:38",
   "top_pillar": "money_habits",
   "top_hooks": [
     "Claude just flat out refused my math",
     "AI bots are gaslighting our daily routines",
-    "Anthropic AI agents are running the show"
+    "Claude just bought your index fund"
   ],
   "pillar_scores": {
     "money_habits": 20.0,
     "ai_tools": 19.7
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "Claude just bought your index fund",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "money_habits",
       "headline": "The 3-Bucket Money Rule That Beats 50/30/20",
@@ -62,22 +70,14 @@
     {
       "pillar": "ai_tools",
       "headline": "Claude just flat out refused my math",
-      "score": 33,
-      "views": 13,
+      "score": 34,
+      "views": 14,
       "likes": 0,
       "comments": 1
     },
     {
       "pillar": "ai_tools",
       "headline": "Anthropic AI agents are running the show",
-      "score": 21,
-      "views": 1,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Sam Altman wants a new federal AI agency",
       "score": 20,
       "views": 0,
       "likes": 0,
@@ -85,7 +85,7 @@
     },
     {
       "pillar": "ai_tools",
-      "headline": "3 Free AI Prompts That Save 5 Hours Every Week",
+      "headline": "Sam Altman wants a new federal AI agency",
       "score": 20,
       "views": 0,
       "likes": 0,
