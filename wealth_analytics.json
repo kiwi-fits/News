@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25 10:01:09",
+  "updated_at": "2026-12-25 13:01:12",
   "top_pillar": "money_habits",
   "top_hooks": [
     "Claude just flat out refused my math",
@@ -11,6 +11,14 @@
     "ai_tools": 19.7
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "States just unlocked fourteen thousand dollars",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "money_habits",
       "headline": "Christmas movies secretly expose a massive insurance trap",
@@ -78,14 +86,6 @@
     {
       "pillar": "money_habits",
       "headline": "The 3-Bucket Money Rule That Beats 50/30/20",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "money_habits",
-      "headline": "IRS just blocked tax refunds for millions",
       "score": 20,
       "views": 0,
       "likes": 0,
