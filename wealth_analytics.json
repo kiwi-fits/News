@@ -1,16 +1,24 @@
 {
-  "updated_at": "2026-12-25 07:01:38",
+  "updated_at": "2026-12-25 10:01:09",
   "top_pillar": "money_habits",
   "top_hooks": [
-    "Congress could take another crack at improving the U.S. retiremen",
     "Claude just flat out refused my math",
-    "AI bots are gaslighting our daily routines"
+    "AI bots are gaslighting our daily routines",
+    "Anthropic AI agents are running the show"
   ],
   "pillar_scores": {
-    "ai_tools": 19.6,
-    "money_habits": 60.0
+    "money_habits": 20.0,
+    "ai_tools": 19.7
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "Christmas movies secretly expose a massive insurance trap",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "AI bots are gaslighting our daily routines",
@@ -30,8 +38,8 @@
     {
       "pillar": "ai_tools",
       "headline": "Claude just flat out refused my math",
-      "score": 32,
-      "views": 12,
+      "score": 33,
+      "views": 13,
       "likes": 0,
       "comments": 1
     },
@@ -82,14 +90,6 @@
       "views": 0,
       "likes": 0,
       "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "In India, astrology apps have overtaken dating apps, with a boost",
-      "score": 2,
-      "views": 2,
-      "likes": 0,
-      "comments": 0
     }
   ]
 }
