@@ -1,5 +1,24 @@
 [
   {
+    "timestamp": "2026-12-26 15:06:13",
+    "pillar": "ai_tools",
+    "headline": "OpenAI agents just refused to make money",
+    "voice": "en-US-AvaMultilingualNeural",
+    "heroes": [
+      "Battery",
+      "Laptop",
+      "Alarm clock",
+      "Compass",
+      "House",
+      "Puzzle piece",
+      "Telescope"
+    ],
+    "fb_video_id": "1714940143473019",
+    "fb_reel_url": "https://www.facebook.com/reel/1714940143473019/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-26 13:03:10",
     "pillar": "ai_tools",
     "headline": "Why top AI researchers are pace quitting",
@@ -318,14 +337,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1206776821808799/",
     "youtube_video_id": "dYiRREW45N0",
     "youtube_url": "https://youtube.com/shorts/dYiRREW45N0"
-  },
-  {
-    "timestamp": "2026-12-19 13:01:56",
-    "pillar": "ai_tools",
-    "headline": "a16z star Martin Casado on why we shouldn’t fear an AI security a",
-    "fb_video_id": "1937092830786629",
-    "fb_reel_url": "https://www.facebook.com/reel/1937092830786629/",
-    "youtube_video_id": "v62-4x7exQo",
-    "youtube_url": "https://youtube.com/shorts/v62-4x7exQo"
   }
 ]

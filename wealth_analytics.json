@@ -1,16 +1,24 @@
 {
-  "updated_at": "2026-12-26 13:01:29",
+  "updated_at": "2026-12-26 15:01:03",
   "top_pillar": "ai_tools",
   "top_hooks": [
+    "Why top AI researchers are pace quitting",
     "SpaceX is launching AI servers into orbit",
-    "Meta insiders admit AI steals from creators",
-    "Jensen Huang just broke the founder rule"
+    "Meta insiders admit AI steals from creators"
   ],
   "pillar_scores": {
     "ai_tools": 20.0,
     "money_habits": 20.0
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "Why top AI researchers are pace quitting",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "SpaceX is launching AI servers into orbit",
@@ -78,14 +86,6 @@
     {
       "pillar": "ai_tools",
       "headline": "AI bots are gaslighting our daily routines",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "A friendship pendant now costs one thousand dollars",
       "score": 20,
       "views": 0,
       "likes": 0,
