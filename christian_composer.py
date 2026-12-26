@@ -174,15 +174,6 @@ def create_christian_word_subtitles(words, width=VIDEO_WIDTH, height=VIDEO_HEIGH
                 outline=(235, 195, 85, 240),
                 width=2
             )
-            if datetime.now().month == 12:
-                cap_path = os.path.join(BASE_DIR, "assets", "christmas_cap.png")
-                if os.path.exists(cap_path):
-                    cap_img = Image.open(cap_path).convert("RGBA")
-                    cap_img.thumbnail((115, 115), Image.Resampling.LANCZOS)
-                    cap_img = cap_img.rotate(30, expand=True, resample=Image.Resampling.BICUBIC)
-                    cap_x = max(0, int(pill_x) - 34)
-                    cap_y = max(0, int(pill_y) - 52)
-                    frame_img.paste(cap_img, (cap_x, cap_y), cap_img)
 
             # Safe-zone CTA pill just above the CC box, larger font
             cta_text = "Share It. Good News Arrives Soon!"
@@ -465,10 +456,9 @@ def compose_christian_reel(visual_path, voice_audio_path, voice_duration, headli
     else:
         bg_music = os.path.join(audio_dir, "news_bg.mp3")
 
-    is_december = datetime.now().month == 12
-    christmas_frame = get_christmas_frame_overlay() if is_december else None
-    christmas_snow = get_christmas_snow_overlay() if is_december else None
-    christmas_bell = get_christmas_bell_sprite() if is_december else None
+    christmas_frame = None
+    christmas_snow = None
+    christmas_bell = None
 
     category_mood_filters = {
         "promise": "colorbalance=rs=0.06:gs=0.03:bs=-0.04,eq=contrast=1.04:saturation=1.08",
