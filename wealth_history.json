@@ -1,5 +1,23 @@
 [
   {
+    "timestamp": "2026-12-26 17:04:04",
+    "pillar": "ai_tools",
+    "headline": "ChatGPT just took over your to do list",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "heroes": [
+      "Brain",
+      "Calendar",
+      "Magnet",
+      "Airplane",
+      "Automobile",
+      "Bank"
+    ],
+    "fb_video_id": "1712103470659325",
+    "fb_reel_url": "https://www.facebook.com/reel/1712103470659325/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-26 15:06:13",
     "pillar": "ai_tools",
     "headline": "OpenAI agents just refused to make money",
@@ -328,14 +346,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1155853410665967/",
     "youtube_video_id": "Lcs417yRjzM",
     "youtube_url": "https://youtube.com/shorts/Lcs417yRjzM"
-  },
-  {
-    "timestamp": "2026-12-19 15:01:27",
-    "pillar": "money_habits",
-    "headline": "Private equity has eyed 401(k)s for years. A new Labor Department",
-    "fb_video_id": "1206776821808799",
-    "fb_reel_url": "https://www.facebook.com/reel/1206776821808799/",
-    "youtube_video_id": "dYiRREW45N0",
-    "youtube_url": "https://youtube.com/shorts/dYiRREW45N0"
   }
 ]
