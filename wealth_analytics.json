@@ -1,16 +1,24 @@
 {
-  "updated_at": "2026-12-26 07:01:20",
+  "updated_at": "2026-12-26 10:01:00",
   "top_pillar": "ai_tools",
   "top_hooks": [
     "Claude just flat out refused my math",
     "AI bots are gaslighting our daily routines",
-    "Jensen Huang just broke the founder rule"
+    "Meta insiders admit AI steals from creators"
   ],
   "pillar_scores": {
-    "ai_tools": 21.7,
+    "ai_tools": 21.5,
     "money_habits": 20.0
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "Meta insiders admit AI steals from creators",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "Jensen Huang just broke the founder rule",
@@ -80,14 +88,6 @@
       "headline": "Claude just flat out refused my math",
       "score": 34,
       "views": 14,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Anthropic AI agents are running the show",
-      "score": 20,
-      "views": 0,
       "likes": 0,
       "comments": 1
     }
