@@ -444,6 +444,9 @@ def _direct_playbook_scenes(sentences: list[str], avoid_heroes: list[str] | None
         '- "title2": short punchy 2-4 word accent headline line\n'
         '- "accent": "blue" or "amber"\n'
         '- "component": pick the BEST fit (use at least 4 DIFFERENT components across the video!):\n'
+        '    * "line_chart": compounding growth curve — include "points": [{"x": "Yr 1", "y": "$1.8K"}, {"x": "Yr 10", "y": "$30K"}, {"x": "Yr 20", "y": "$100K"}] (3 points)\n'
+        '    * "donut_chart": ring breakdown — include "center": "100%", "slices": [{"label": "Needs", "pct": 50, "color": "blue"}, {"label": "Wealth", "pct": 20, "color": "emerald"}, {"label": "Fun", "pct": 30, "color": "amber"}]\n'
+        '    * "ui_mockup": realistic UI card — include "uiType": "prompt" or "alert", "uiTitle": "AI Prompt" (or "Auto-Transfer"), "uiBody": short 5-10 word prompt or message, "uiBadge": "+$150 ✓" (or "RUN ↵")\n'
         '    * "big_number": giant animated stat hero — include "number": "$100,000" (or "10x", "80%"), "label": short 2-4 word caption\n'
         '    * "vs_split": side-by-side comparison — include "leftTitle": "Old Way", "leftText": "3-5 words", "rightTitle": "Smart Way", "rightText": "3-5 words"\n'
         '    * "flow_steps": 3-step connected flow diagram — include "steps": ["Step 1", "Step 2", "Step 3"] (3 short 2-3 word labels)\n'
@@ -1077,8 +1080,19 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
                 or next((u for u in unique_pool if u.lower() not in used_heroes), fb_hero)
         used_heroes.add(raw_hero.lower())
 
-        comp = (pick.get("component") or "").strip().lower()
-        valid_comps = ("bar_chart", "checklist_card", "clock_gauge", "hero_stage", "big_takeaway", "vs_split", "big_number", "flow_steps", "quote_callout")
+        raw_comp = pick.get("component")
+        if isinstance(raw_comp, dict):
+            comp = str(raw_comp.get("type") or raw_comp.get("name") or "").strip().lower()
+            for k, v in raw_comp.items():
+                if k not in pick or not pick.get(k):
+                    pick[k] = v
+        else:
+            comp = str(raw_comp or "").strip().lower()
+        valid_comps = (
+            "bar_chart", "checklist_card", "clock_gauge", "hero_stage", "big_takeaway",
+            "vs_split", "big_number", "flow_steps", "quote_callout",
+            "line_chart", "donut_chart", "ui_mockup",
+        )
         if comp not in valid_comps:
             if idx == len(raw_sents) - 1:
                 comp = "big_takeaway"
@@ -1128,6 +1142,13 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
             "steps": pick.get("steps") or [],
             "quote": (pick.get("quote") or "").strip(),
             "tag": (pick.get("tag") or "KEY INSIGHT").strip(),
+            "points": pick.get("points") or [],
+            "center": (pick.get("center") or "100%").strip(),
+            "slices": pick.get("slices") or [],
+            "uiType": (pick.get("uiType") or "prompt").strip().lower(),
+            "uiTitle": (pick.get("uiTitle") or "AI Assistant").strip(),
+            "uiBody": (pick.get("uiBody") or "").strip(),
+            "uiBadge": (pick.get("uiBadge") or "ACTIVE ✓").strip(),
             "heroName": raw_hero,
             "lottieData": lottie_data,
             "heroImg": hero_img,
