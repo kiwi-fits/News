@@ -1,5 +1,22 @@
 [
   {
+    "timestamp": "2026-12-27 04:03:13",
+    "pillar": "ai_tools",
+    "headline": "OpenAI's rogue AI just got engaged",
+    "voice": "en-US-BrianMultilingualNeural",
+    "heroes": [
+      "Direct hit",
+      "Light bulb",
+      "Books",
+      "Rocket",
+      "Money bag"
+    ],
+    "fb_video_id": "4273842546257509",
+    "fb_reel_url": "https://www.facebook.com/reel/4273842546257509/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-26 17:04:04",
     "pillar": "ai_tools",
     "headline": "ChatGPT just took over your to do list",
@@ -337,14 +354,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1134768506224931/",
     "youtube_video_id": "jmPpqMHZdaQ",
     "youtube_url": "https://youtube.com/shorts/jmPpqMHZdaQ"
-  },
-  {
-    "timestamp": "2026-12-19 17:01:26",
-    "pillar": "money_habits",
-    "headline": "Cyberattacks disrupt unemployment claims and payments. Here’s whe",
-    "fb_video_id": "1155853410665967",
-    "fb_reel_url": "https://www.facebook.com/reel/1155853410665967/",
-    "youtube_video_id": "Lcs417yRjzM",
-    "youtube_url": "https://youtube.com/shorts/Lcs417yRjzM"
   }
 ]

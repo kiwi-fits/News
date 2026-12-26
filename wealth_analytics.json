@@ -1,16 +1,24 @@
 {
-  "updated_at": "2026-12-26 17:01:04",
+  "updated_at": "2026-12-27 04:01:29",
   "top_pillar": "ai_tools",
   "top_hooks": [
+    "ChatGPT just took over your to do list",
     "OpenAI agents just refused to make money",
-    "Why top AI researchers are pace quitting",
-    "SpaceX is launching AI servers into orbit"
+    "Why top AI researchers are pace quitting"
   ],
   "pillar_scores": {
     "ai_tools": 20.0,
     "money_habits": 20.0
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "ChatGPT just took over your to do list",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "OpenAI agents just refused to make money",
@@ -78,14 +86,6 @@
     {
       "pillar": "money_habits",
       "headline": "States just unlocked fourteen thousand dollars",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "money_habits",
-      "headline": "Christmas movies secretly expose a massive insurance trap",
       "score": 20,
       "views": 0,
       "likes": 0,
