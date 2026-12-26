@@ -129,6 +129,61 @@ html, body {
 .takeaway-main { font-size: 86px; font-weight: 900; line-height: 1.12; letter-spacing: -0.025em; }
 .takeaway-sub { font-size: 40px; font-weight: 700; opacity: 0.82; }
 
+/* 6. Giant Animated Stat Hero */
+.big-num-wrap { display: flex; flex-direction: column; align-items: center; gap: 26px; text-align: center; }
+.big-num-val { font-size: 168px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: #60a5fa; }
+.theme-light .big-num-val { color: #2563eb; }
+.big-num-lbl {
+  padding: 18px 42px; border-radius: 999px; font-size: 38px; font-weight: 800;
+  background: rgba(96, 165, 250, 0.16); border: 2px solid rgba(96, 165, 250, 0.45);
+}
+
+/* 7. Side-by-Side VS Comparison Cards */
+.vs-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.vs-card {
+  border-radius: 30px; padding: 44px 32px; display: flex; flex-direction: column; gap: 20px;
+  box-shadow: 0 24px 54px rgba(15, 23, 42, 0.16);
+}
+.vs-left { background: rgba(239, 68, 68, 0.14); border: 3px solid rgba(239, 68, 68, 0.55); }
+.vs-right { background: rgba(16, 185, 129, 0.16); border: 3px solid rgba(16, 185, 129, 0.65); }
+.vs-head { font-size: 36px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }
+.vs-left .vs-head { color: #f87171; }
+.theme-light .vs-left .vs-head { color: #dc2626; }
+.vs-right .vs-head { color: #34d399; }
+.theme-light .vs-right .vs-head { color: #059669; }
+.vs-body { font-size: 40px; font-weight: 800; line-height: 1.25; }
+
+/* 8. Connected 3-Step Flow Diagram */
+.flow-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.flow-node {
+  width: 100%; padding: 34px 40px; border-radius: 26px; font-size: 42px; font-weight: 800;
+  display: flex; align-items: center; gap: 24px;
+  background: rgba(255, 255, 255, 0.09); border: 2px solid rgba(96, 165, 250, 0.45);
+}
+.theme-light .flow-node { background: #ffffff; border-color: #bfdbfe; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.10); }
+.flow-num {
+  width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+  background: #3b82f6; color: #ffffff; font-size: 32px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+}
+.flow-arrow { font-size: 40px; font-weight: 900; color: #fbbf24; line-height: 1; }
+
+/* 9. Editorial Proof / Quote Card */
+.quote-card {
+  width: 100%; border-radius: 30px; padding: 52px 46px;
+  background: rgba(255, 255, 255, 0.08); border-left: 12px solid #fbbf24;
+  display: flex; flex-direction: column; gap: 24px;
+}
+.theme-light .quote-card { background: #ffffff; box-shadow: 0 24px 55px rgba(15, 23, 42, 0.12); }
+.quote-tag { font-size: 26px; font-weight: 900; letter-spacing: 0.12em; color: #fbbf24; text-transform: uppercase; }
+.theme-light .quote-tag { color: #ea580c; }
+.quote-txt { font-size: 46px; font-weight: 800; line-height: 1.3; }
+
+/* Editorial Dark Palette Variants */
+.pal-slate_emerald .scene-card.theme-dark { background: radial-gradient(circle at 50% 20%, #102a26 0%, #0b1c19 55%, #071210 100%); }
+.pal-indigo_coral .scene-card.theme-dark { background: radial-gradient(circle at 50% 20%, #241b4b 0%, #161130 55%, #0d0a1f 100%); }
+.pal-obsidian_amber .scene-card.theme-dark { background: radial-gradient(circle at 50% 20%, #261d12 0%, #16110b 55%, #0c0906 100%); }
+
 /* Compact Rounded Black Subtitle Pill */
 .sub-pill {
   position: absolute; bottom: 135px; left: 76px; right: 76px;

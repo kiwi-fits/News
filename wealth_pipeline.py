@@ -435,20 +435,24 @@ def _direct_playbook_scenes(sentences: list[str], avoid_heroes: list[str] | None
     )
     prompt = (
         "You are an editorial motion-graphics director (like 'The Management Playbook' viral explainers).\n"
-        "For EACH numbered sentence below, design a clean, punchy visual scene.\n"
+        "For EACH numbered sentence below, design a visually distinct scene—NEVER repeat the same component back-to-back.\n"
         f"{avoid_line}"
         "Return ONLY a JSON array with exact length matching the sentences. Each object must have:\n"
-        '- "theme": "dark" or "light" (alternate cleanly across scenes; start with "dark")\n'
-        '- "title1": short punchy 2-4 word top headline line (e.g. "Twice as many", "How many", "What stays")\n'
-        '- "title2": short punchy 2-4 word accent headline line (e.g. "orders tomorrow?", "shirts a day?", "the same?")\n'
+        '- "theme": "dark" or "light" (alternate cleanly across scenes)\n'
+        '- "transition": vary across ["slide_left", "slide_right", "zoom_in", "wipe_up", "pop_scale"]\n'
+        '- "title1": short punchy 2-4 word top headline line\n'
+        '- "title2": short punchy 2-4 word accent headline line\n'
         '- "accent": "blue" or "amber"\n'
-        '- "component": choose the BEST fit from:\n'
-        '    * "bar_chart" (great for numbers, percentages, budgets, comparisons, growth): include "bars": [{"label": "Needs", "value": "50%", "pct": 50, "color": "blue"}, ...] (2-3 items)\n'
-        '    * "checklist_card" (great for rules, steps, habits, tips): include "items": ["Automate 20%", "Zero tracking"] (2-3 short items) and optional "pills": ["Step 1", "Step 2", "Step 3"]\n'
-        '    * "clock_gauge" (great for time, years, hours, patience, compounding): include "pillLeft": "Working", "pillRight": "Compounding"\n'
-        '    * "hero_stage" (great for concrete objects/hooks): include "emoji" (1 Unicode emoji), "hero" (exact Microsoft Fluent Emoji name), and "pill": short 1-2 word badge\n'
-        '    * "big_takeaway" (ONLY for the final closing sentence): bold full-screen 2-tone takeaway.\n'
-        "Use a rich mix of bar_chart, checklist_card, clock_gauge, and hero_stage across the video (at least 1 bar_chart or checklist_card).\n\n"
+        '- "component": pick the BEST fit (use at least 4 DIFFERENT components across the video!):\n'
+        '    * "big_number": giant animated stat hero — include "number": "$100,000" (or "10x", "80%"), "label": short 2-4 word caption\n'
+        '    * "vs_split": side-by-side comparison — include "leftTitle": "Old Way", "leftText": "3-5 words", "rightTitle": "Smart Way", "rightText": "3-5 words"\n'
+        '    * "flow_steps": 3-step connected flow diagram — include "steps": ["Step 1", "Step 2", "Step 3"] (3 short 2-3 word labels)\n'
+        '    * "bar_chart": horizontal bars — include "bars": [{"label": "Needs", "value": "50%", "pct": 50, "color": "blue"}, ...] (2-3 items)\n'
+        '    * "checklist_card": white shadow card with checkmarks — include "items": ["Short point 1", "Short point 2"] and optional "pills": ["Day 1", "Day 2", "Day 3"]\n'
+        '    * "clock_gauge": precision clock arc — include "pillLeft": "Before", "pillRight": "After"\n'
+        '    * "quote_callout": editorial proof/insight card — include "quote": "8-14 word punchy insight", "tag": "KEY INSIGHT"\n'
+        '    * "hero_stage": animated Lottie/3D subject — include "emoji" (1 Unicode emoji), "hero" (exact Microsoft Fluent Emoji name), "pill": short 1-2 word badge\n'
+        '    * "big_takeaway": (ONLY for the final closing sentence) bold full-screen 2-tone takeaway.\n\n'
         f"Sentences:\n{numbered}"
     )
     res = _call_gemini_json(prompt)
@@ -1074,15 +1078,21 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
         used_heroes.add(raw_hero.lower())
 
         comp = (pick.get("component") or "").strip().lower()
-        if comp not in ("bar_chart", "checklist_card", "clock_gauge", "hero_stage", "big_takeaway"):
+        valid_comps = ("bar_chart", "checklist_card", "clock_gauge", "hero_stage", "big_takeaway", "vs_split", "big_number", "flow_steps", "quote_callout")
+        if comp not in valid_comps:
             if idx == len(raw_sents) - 1:
                 comp = "big_takeaway"
+            elif stat_val:
+                comp = "big_number"
             elif graphic in ("clock",):
                 comp = "clock_gauge"
             elif graphic in ("buckets", "chart"):
                 comp = "bar_chart"
             else:
                 comp = "hero_stage"
+
+        transitions = ("slide_left", "zoom_in", "slide_right", "wipe_up", "pop_scale")
+        trans = pick.get("transition") if pick.get("transition") in transitions else transitions[idx % len(transitions)]
 
         theme = pick.get("theme") if pick.get("theme") in ("dark", "light") else ("dark" if idx % 2 == 0 else "light")
         accent = pick.get("accent") if pick.get("accent") in ("blue", "amber") else ("blue" if idx % 2 == 0 else "amber")
@@ -1098,6 +1108,7 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
             "stat": stat_val,
             "graphic": graphic,
             "component": comp,
+            "transition": trans,
             "theme": theme,
             "accent": accent,
             "title1": t1,
@@ -1108,6 +1119,15 @@ def _build_sentence_scenes(script: str, word_timings: list[dict] | None, total_d
             "pill": (pick.get("pill") or stat_val or "").strip(),
             "pillLeft": (pick.get("pillLeft") or "").strip(),
             "pillRight": (pick.get("pillRight") or "").strip(),
+            "number": (pick.get("number") or stat_val or "10x").strip(),
+            "label": (pick.get("label") or "").strip(),
+            "leftTitle": (pick.get("leftTitle") or "Old Way").strip(),
+            "leftText": (pick.get("leftText") or "").strip(),
+            "rightTitle": (pick.get("rightTitle") or "Smart Way").strip(),
+            "rightText": (pick.get("rightText") or "").strip(),
+            "steps": pick.get("steps") or [],
+            "quote": (pick.get("quote") or "").strip(),
+            "tag": (pick.get("tag") or "KEY INSIGHT").strip(),
             "heroName": raw_hero,
             "lottieData": lottie_data,
             "heroImg": hero_img,
@@ -1146,9 +1166,11 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         }
 
     ep_num = f"{(len(_load_json(WEALTH_HISTORY_FILE, [])) + 1):02d}"
+    palette_name = random.choice(["navy_blue", "slate_emerald", "indigo_coral", "obsidian_amber"])
     reel_payload = {
         "duration": total_dur,
         "episode": ep_num,
+        "palette": palette_name,
         "pillar": pillar,
         "badge": badge,
         "headline": headline,

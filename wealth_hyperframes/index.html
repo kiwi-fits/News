@@ -18,7 +18,9 @@
       const D = window.REEL_DATA || {};
       const dur = Math.max(8, Number(D.duration) || 25);
       const ep = D.episode || "01";
-      document.getElementById("root").setAttribute("data-duration", String(dur));
+      const rootEl = document.getElementById("root");
+      rootEl.setAttribute("data-duration", String(dur));
+      if (D.palette) rootEl.classList.add("pal-" + D.palette);
 
       function esc(s) {
         return String(s || "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -35,6 +37,29 @@
 
       function buildVisual(sc, idx) {
         const comp = sc.component || "hero_stage";
+        if (comp === "big_number") {
+          return `<div class="big-num-wrap">
+            <div class="big-num-val" data-target="${esc(sc.number || sc.stat || '10x')}">${esc(sc.number || sc.stat || '10x')}</div>
+            ${sc.label ? `<div class="big-num-lbl">${esc(sc.label)}</div>` : ""}
+          </div>`;
+        }
+        if (comp === "vs_split") {
+          return `<div class="vs-grid">
+            <div class="vs-card vs-left"><div class="vs-head">✕ ${esc(sc.leftTitle || "Old Way")}</div><div class="vs-body">${esc(sc.leftText || "Manual & slow")}</div></div>
+            <div class="vs-card vs-right"><div class="vs-head">✓ ${esc(sc.rightTitle || "Smart Way")}</div><div class="vs-body">${esc(sc.rightText || "Automated & fast")}</div></div>
+          </div>`;
+        }
+        if (comp === "flow_steps" && Array.isArray(sc.steps) && sc.steps.length) {
+          return `<div class="flow-wrap">${sc.steps.slice(0, 3).map((stxt, si) =>
+            `${si > 0 ? '<div class="flow-arrow">↓</div>' : ''}<div class="flow-node"><span class="flow-num">${si + 1}</span><span>${esc(stxt)}</span></div>`
+          ).join("")}</div>`;
+        }
+        if (comp === "quote_callout") {
+          return `<div class="quote-card">
+            <div class="quote-tag">${esc(sc.tag || "KEY INSIGHT")}</div>
+            <div class="quote-txt">“${esc(sc.quote || sc.text || "")}”</div>
+          </div>`;
+        }
         if (comp === "bar_chart" && Array.isArray(sc.bars) && sc.bars.length) {
           const rows = sc.bars.slice(0, 3).map((b, bi) => {
             const c = ["blue", "amber", "emerald"].includes(b.color) ? b.color : (bi === 1 ? "amber" : "blue");
@@ -114,11 +139,17 @@
         const en = Math.min(dur - 0.15, Number(sc.end) || (st + 3.0));
         const sd = Math.max(0.6, en - st);
 
-        // Scene 0 starts visible at t=0 for crisp thumbnail cover
+        // Scene 0 starts visible at t=0 for crisp thumbnail cover; varied transitions for subsequent scenes
         if (idx === 0) {
           gsap.set(card, { opacity: 1 });
         } else {
-          tl.fromTo(card, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, st);
+          const tr = sc.transition || "slide_left";
+          const fromVars = tr === "slide_left" ? { opacity: 0, x: 110 }
+            : tr === "slide_right" ? { opacity: 0, x: -110 }
+            : tr === "zoom_in" ? { opacity: 0, scale: 0.86 }
+            : tr === "pop_scale" ? { opacity: 0, scale: 1.08 }
+            : { opacity: 0, y: 60 };
+          tl.fromTo(card, fromVars, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.36, ease: "power3.out" }, st);
         }
 
         // Animate title lines
@@ -128,6 +159,31 @@
         }
 
         // Animate component-specific motion
+        const bigNumEl = card.querySelector(".big-num-val");
+        if (bigNumEl) {
+          const rawNum = bigNumEl.getAttribute("data-target") || "";
+          const m = rawNum.match(/^([^0-9]*)([0-9,]+(?:\.[0-9]+)?)(.*)$/);
+          if (m) {
+            const pref = m[1], tgt = parseFloat(m[2].replace(/,/g, "")), suf = m[3], dec = m[2].includes(".");
+            const c = { v: 0 };
+            tl.to(c, { v: tgt, duration: Math.min(0.9, sd * 0.45), ease: "power2.out", onUpdate: () => {
+              bigNumEl.textContent = pref + (dec ? c.v.toFixed(1) : Math.round(c.v).toLocaleString("en-US")) + suf;
+            }}, st + 0.12);
+          }
+        }
+        const vsL = card.querySelector(".vs-left"), vsR = card.querySelector(".vs-right");
+        if (vsL && vsR) {
+          tl.fromTo(vsL, { opacity: 0, x: -70 }, { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.4)" }, st + 0.12);
+          tl.fromTo(vsR, { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.4, ease: "back.out(1.4)" }, st + 0.28);
+        }
+        const flowNodes = card.querySelectorAll(".flow-node, .flow-arrow");
+        if (flowNodes.length) {
+          tl.fromTo(flowNodes, { opacity: 0, y: 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, stagger: 0.12, ease: "back.out(1.4)" }, st + 0.12);
+        }
+        const quoteCard = card.querySelector(".quote-card");
+        if (quoteCard) {
+          tl.fromTo(quoteCard, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" }, st + 0.14);
+        }
         const bars = card.querySelectorAll(".bar-fill");
         if (bars.length) {
           tl.to(bars, { scaleX: 1, duration: 0.65, stagger: 0.16, ease: "power3.out" }, st + 0.15);
