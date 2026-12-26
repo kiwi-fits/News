@@ -1,5 +1,23 @@
 [
   {
+    "timestamp": "2026-12-26 13:03:10",
+    "pillar": "ai_tools",
+    "headline": "Why top AI researchers are pace quitting",
+    "voice": "en-US-EmmaMultilingualNeural",
+    "heroes": [
+      "Chart increasing",
+      "Microscope",
+      "Mobile phone",
+      "Robot",
+      "Crown",
+      "Shield"
+    ],
+    "fb_video_id": "1152227757793522",
+    "fb_reel_url": "https://www.facebook.com/reel/1152227757793522/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-26 10:03:16",
     "pillar": "ai_tools",
     "headline": "SpaceX is launching AI servers into orbit",
@@ -309,12 +327,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1937092830786629/",
     "youtube_video_id": "v62-4x7exQo",
     "youtube_url": "https://youtube.com/shorts/v62-4x7exQo"
-  },
-  {
-    "timestamp": "2026-12-19 11:42:27",
-    "pillar": "ai_tools",
-    "headline": "ChatGPT’s Skydive voice control is now on Windows",
-    "fb_video_id": "2325127891607652",
-    "fb_reel_url": "https://www.facebook.com/reel/2325127891607652/"
   }
 ]
