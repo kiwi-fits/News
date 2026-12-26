@@ -1,16 +1,24 @@
 {
-  "updated_at": "2026-12-26 04:01:38",
-  "top_pillar": "money_habits",
+  "updated_at": "2026-12-26 07:01:20",
+  "top_pillar": "ai_tools",
   "top_hooks": [
     "Claude just flat out refused my math",
     "AI bots are gaslighting our daily routines",
-    "Claude just bought your index fund"
+    "Jensen Huang just broke the founder rule"
   ],
   "pillar_scores": {
-    "money_habits": 20.0,
-    "ai_tools": 19.7
+    "ai_tools": 21.7,
+    "money_habits": 20.0
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "Jensen Huang just broke the founder rule",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "money_habits",
       "headline": "Claude just bought your index fund",
@@ -78,14 +86,6 @@
     {
       "pillar": "ai_tools",
       "headline": "Anthropic AI agents are running the show",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Sam Altman wants a new federal AI agency",
       "score": 20,
       "views": 0,
       "likes": 0,
