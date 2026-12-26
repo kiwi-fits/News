@@ -1,0 +1,67 @@
+name: Weekly Channel Insights & Auto-Strategy Engine
+
+on:
+  schedule:
+    # Every Sunday at 11:00 PM IST (17:30 UTC)
+    - cron: '30 17 * * 0'
+  workflow_dispatch:
+
+concurrency:
+  group: weekly-insights-engine
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  analyze-weekly-insights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: "Asia/Kolkata"
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 5
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip --quiet
+          pip install -r requirements.txt --quiet
+
+      - name: Run Weekly Insights & Strategy Analyzer
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
+          CHRISTIAN_FB_ACCESS_TOKEN: ${{ secrets.CHRISTIAN_FB_ACCESS_TOKEN }}
+          WEALTH_FB_ACCESS_TOKEN: ${{ secrets.WEALTH_FB_ACCESS_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          NEWS_YOUTUBE_CLIENT_ID: ${{ secrets.NEWS_YOUTUBE_CLIENT_ID }}
+          NEWS_YOUTUBE_CLIENT_SECRET: ${{ secrets.NEWS_YOUTUBE_CLIENT_SECRET }}
+          NEWS_YOUTUBE_REFRESH_TOKEN: ${{ secrets.NEWS_YOUTUBE_REFRESH_TOKEN }}
+          WEALTH_YOUTUBE_CLIENT_ID: ${{ secrets.WEALTH_YOUTUBE_CLIENT_ID }}
+          WEALTH_YOUTUBE_CLIENT_SECRET: ${{ secrets.WEALTH_YOUTUBE_CLIENT_SECRET }}
+          WEALTH_YOUTUBE_REFRESH_TOKEN: ${{ secrets.WEALTH_YOUTUBE_REFRESH_TOKEN }}
+        run: python3 weekly_insights.py
+
+      - name: Commit Weekly Strategy & Report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add weekly_strategy.json weekly_insights_report.md 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "📊 Weekly Insights & Auto-Strategy Update [skip ci]"
+            git pull --rebase origin main || true
+            git push origin HEAD:main || true
+          fi

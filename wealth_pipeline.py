@@ -48,6 +48,7 @@ from pixabay_fetcher import _load_seen_ids, _save_seen_id, _file_sha256
 WEALTH_SEEN_FILE = os.path.join(BASE_DIR, "wealth_seen_topics.json")
 WEALTH_HISTORY_FILE = os.path.join(BASE_DIR, "wealth_history.json")
 WEALTH_ANALYTICS_FILE = os.path.join(BASE_DIR, "wealth_analytics.json")
+WEEKLY_STRATEGY_FILE = os.path.join(BASE_DIR, "weekly_strategy.json")
 
 WEALTH_VOICES = (
     "en-US-AndrewMultilingualNeural",
@@ -465,16 +466,17 @@ def _direct_playbook_scenes(sentences: list[str], avoid_heroes: list[str] | None
     return [{} for _ in sentences]
 
 
-def generate_wealth_script(pillar: str, title: str, context: str, top_hooks: list[str] | None = None) -> dict:
+def generate_wealth_script(pillar: str, title: str, context: str, top_hooks: list[str] | None = None, strategy_hint: str = "") -> dict:
     """Generates a punchy 35–45s script, caption, and debate seed comment using Gemini (with fallback)."""
     if GEMINI_API_KEY:
         hook_hint = (
             f"Our highest-performing past hooks were: {top_hooks[:3]}. Match their curiosity and punchiness while keeping this topic completely fresh.\n"
             if top_hooks else ""
         )
+        strat_block = f"Weekly Insights Strategy: {strategy_hint}\n" if strategy_hint else ""
         prompt = (
             f"You are the writer for 'WealthPulse AI', a global Personal Finance & AI Tools short-video channel.\n"
-            f"Topic: {title}\nContext: {context}\nPillar: {pillar}\n{hook_hint}\n"
+            f"Topic: {title}\nContext: {context}\nPillar: {pillar}\n{hook_hint}{strat_block}\n"
             f"Return ONLY valid JSON with these keys:\n"
             f'- "headline": short punchy 5-8 word hook title\n'
             f'- "script": 85-105 words of crisp, energetic spoken English (write ALL numbers, percentages, and dollar amounts as digits like $5, 50%, $100,000, 3x; no emojis, no markdown, educational only, ends with "Save this and follow WealthPulse AI.")\n'
@@ -1509,12 +1511,19 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
             return {"success": True, "skipped": True}
 
     analytics = _load_json(WEALTH_ANALYTICS_FILE, {}) if dry_run else refresh_wealth_analytics()
-    top_pillar = analytics.get("top_pillar") if isinstance(analytics, dict) else None
-    top_hooks = analytics.get("top_hooks") if isinstance(analytics, dict) else None
+    weekly_strat = (_load_json(WEEKLY_STRATEGY_FILE, {}) or {}).get("wealth") or {}
+    strat_pillars = weekly_strat.get("top_pillars") or []
+    top_pillar = (strat_pillars[0] if strat_pillars else None) or (analytics.get("top_pillar") if isinstance(analytics, dict) else None)
+    top_hooks = (weekly_strat.get("top_hooks") or []) or (analytics.get("top_hooks") if isinstance(analytics, dict) else None)
+    strategy_hint = " ".join(filter(None, [
+        weekly_strat.get("winning_hook_formula", ""),
+        weekly_strat.get("avoid_angles", ""),
+        "; ".join(weekly_strat.get("content_directives") or []),
+    ])).strip()
 
     chosen_pillar, raw_title, ctx = fetch_fresh_topic(pillar, top_pillar=top_pillar)
     pinfo = PILLARS.get(chosen_pillar, PILLARS["ai_tools"])
-    story = generate_wealth_script(chosen_pillar, raw_title, ctx, top_hooks=top_hooks)
+    story = generate_wealth_script(chosen_pillar, raw_title, ctx, top_hooks=top_hooks, strategy_hint=strategy_hint)
     headline = story["headline"]
     script = story["script"]
     caption = story["caption"]

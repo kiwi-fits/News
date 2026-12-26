@@ -1,0 +1,75 @@
+{
+  "updated_at": "2026-12-26 11:18:50",
+  "metrics_summary": {
+    "wealth": {
+      "posts_analyzed": 25,
+      "total_views": 593,
+      "total_likes": 3,
+      "total_comments": 24
+    },
+    "christian": {
+      "posts_analyzed": 10,
+      "total_views": 0,
+      "total_likes": 7,
+      "total_comments": 10
+    },
+    "news": {
+      "posts_analyzed": 25,
+      "total_views": 0,
+      "total_likes": 0,
+      "total_comments": 24
+    }
+  },
+  "wealth": {
+    "top_pillars": [
+      "ai_tools",
+      "money_habits"
+    ],
+    "winning_hook_formula": "Use provocative statements about AI capabilities or limitations paired with recognizable cultural touchstones like popular media.",
+    "avoid_angles": "Avoid vague or overly broad listicles and corporate whistleblower reports that fail to grab immediate attention.",
+    "content_directives": [
+      "Focus tightly on AI tools and practical money habits that drove the vast majority of views.",
+      "Incorporate trending topics or major entertainment references in the hook to boost initial click-through rates.",
+      "Keep technical AI critiques conversational and relatable to avoid drops in viewer retention."
+    ],
+    "top_hooks": [
+      "Of course AI can’t make GTA VI",
+      "Congress could take another crack at improving the U.S. retiremen",
+      "Claude just flat out refused my math"
+    ]
+  },
+  "christian": {
+    "top_pillars": [
+      "general"
+    ],
+    "winning_hook_formula": "Focus on emotional comfort, daily series milestones, and comforting biblical promises that resonate with spiritual seekers.",
+    "avoid_angles": "Avoid overly dense theological texts without an immediate emotional or personal hook.",
+    "content_directives": [
+      "Structure spiritual content into structured daily series (e.g., Day X of Y) to build habit-forming viewership.",
+      "Lead with deeply empathetic, encouraging phrases about hope, peace, and joy.",
+      "Test shorter, punchier text overlays to see if engagement converts to higher visibility."
+    ],
+    "top_hooks": [
+      "God holds your weary hand and floods your quiet night with unshakeable hope.",
+      "God turns your heavy sorrows into songs of joy this holy season.",
+      "Day 3 of 7: Peace I leave with you; My peace I give to you, not as the world gives"
+    ]
+  },
+  "news": {
+    "top_pillars": [
+      "general"
+    ],
+    "winning_hook_formula": "Lead with high-urgency breaking news headlines involving natural disasters, safety alerts, or geopolitical tensions.",
+    "avoid_angles": "Avoid mundane local crime or minor infractions that fail to drive broad audience interest.",
+    "content_directives": [
+      "Highlight immediate safety warnings, alerts, and natural events prominently in the first three seconds.",
+      "Keep headlines concise and clear to maximize readability on fast-scrolling feeds.",
+      "Pair regional updates with broader context to increase appeal across wider audiences."
+    ],
+    "top_hooks": [
+      "இந்தோனேசியாவில் 5.5 ரிக்டர் அளவில் நிலநடுக்கம்இந்தோனேசியாவின் சுலவேசி தீவில் உள்ள மினஹாசா ",
+      "இந்தோனேசியாவில் சக்திவாய்ந்த நிலநடுக்கம்: சுனாமி எச்சரிக்கை இல்லை!",
+      "சுனாமி நினைவு தினம்: கண்ணீரில் நനையும் பெரலிய ரயில் பயணம்!"
+    ]
+  }
+}
