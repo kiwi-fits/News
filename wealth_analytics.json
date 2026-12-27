@@ -1,17 +1,26 @@
 {
-  "updated_at": "2026-12-27 15:01:07",
-  "top_pillar": "mindset",
+  "updated_at": "2026-12-27 17:00:58",
+  "top_pillar": "investing",
   "top_hooks": [
+    "ChatGPT says skip the morning coffee",
     "Even AI cannot fix lifestyle inflation",
-    "ChatGPT caves faster than your ex",
-    "Even AI cannot protect your crypto wallet"
+    "ChatGPT caves faster than your ex"
   ],
   "pillar_scores": {
+    "investing": 20.0,
     "mindset": 20.0,
     "ai_tools": 20.0,
     "money_habits": 20.0
   },
   "posts": [
+    {
+      "pillar": "investing",
+      "headline": "ChatGPT says skip the morning coffee",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "mindset",
       "headline": "Even AI cannot fix lifestyle inflation",
@@ -79,14 +88,6 @@
     {
       "pillar": "ai_tools",
       "headline": "Meta insiders admit AI steals from creators",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Jensen Huang just broke the founder rule",
       "score": 20,
       "views": 0,
       "likes": 0,

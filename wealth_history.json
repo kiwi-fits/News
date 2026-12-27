@@ -1,5 +1,24 @@
 [
   {
+    "timestamp": "2026-12-27 17:02:33",
+    "pillar": "money_habits",
+    "headline": "GTA VI graphics took years, your budget shouldn't",
+    "voice": "en-US-AvaMultilingualNeural",
+    "heroes": [
+      "Books",
+      "Robot",
+      "Battery",
+      "Bank",
+      "Crown",
+      "Shield",
+      "Light bulb"
+    ],
+    "fb_video_id": "2393122161464618",
+    "fb_reel_url": "https://www.facebook.com/reel/2393122161464618/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-27 15:03:06",
     "pillar": "investing",
     "headline": "ChatGPT says skip the morning coffee",
@@ -385,14 +404,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1604273691719763/",
     "youtube_video_id": "Fy7W89lGDhU",
     "youtube_url": "https://youtube.com/shorts/Fy7W89lGDhU"
-  },
-  {
-    "timestamp": "2026-12-20 15:01:07",
-    "pillar": "ai_tools",
-    "headline": "Our favorite Installer things of 2026",
-    "fb_video_id": "1510960591001346",
-    "fb_reel_url": "https://www.facebook.com/reel/1510960591001346/",
-    "youtube_video_id": "g4OYJW0OopI",
-    "youtube_url": "https://youtube.com/shorts/g4OYJW0OopI"
   }
 ]
