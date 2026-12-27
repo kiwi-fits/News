@@ -1,5 +1,23 @@
 [
   {
+    "timestamp": "2026-12-27 10:02:57",
+    "pillar": "ai_tools",
+    "headline": "ChatGPT caves faster than your ex",
+    "voice": "en-US-EmmaMultilingualNeural",
+    "heroes": [
+      "House",
+      "Puzzle piece",
+      "Alarm clock",
+      "Credit card",
+      "Compass",
+      "Hot beverage"
+    ],
+    "fb_video_id": "1690054412798759",
+    "fb_reel_url": "https://www.facebook.com/reel/1690054412798759/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-27 07:04:12",
     "pillar": "ai_tools",
     "headline": "Even AI cannot protect your crypto wallet",
@@ -354,14 +372,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1692967108989410/",
     "youtube_video_id": "2VQ3s_zLqNQ",
     "youtube_url": "https://youtube.com/shorts/2VQ3s_zLqNQ"
-  },
-  {
-    "timestamp": "2026-12-20 07:01:17",
-    "pillar": "ai_tools",
-    "headline": "FAA whistleblower says AI rollout is leaving air traffic controll",
-    "fb_video_id": "2261794507716976",
-    "fb_reel_url": "https://www.facebook.com/reel/2261794507716976/",
-    "youtube_video_id": "XyubGFkyXxs",
-    "youtube_url": "https://youtube.com/shorts/XyubGFkyXxs"
   }
 ]

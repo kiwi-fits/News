@@ -1,16 +1,24 @@
 {
-  "updated_at": "2026-12-27 07:00:58",
+  "updated_at": "2026-12-27 10:01:18",
   "top_pillar": "ai_tools",
   "top_hooks": [
+    "Even AI cannot protect your crypto wallet",
     "OpenAI's rogue AI just got engaged",
-    "ChatGPT just took over your to do list",
-    "OpenAI agents just refused to make money"
+    "ChatGPT just took over your to do list"
   ],
   "pillar_scores": {
     "ai_tools": 20.0,
     "money_habits": 20.0
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "Even AI cannot protect your crypto wallet",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "OpenAI's rogue AI just got engaged",
@@ -78,14 +86,6 @@
     {
       "pillar": "money_habits",
       "headline": "The 3-Bucket Money Rule That Beats 50/30/20",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "The Rabbit R1 just got resurrected",
       "score": 20,
       "views": 0,
       "likes": 0,
