@@ -1,5 +1,25 @@
 [
   {
+    "timestamp": "2026-12-27 15:03:06",
+    "pillar": "investing",
+    "headline": "ChatGPT says skip the morning coffee",
+    "voice": "en-US-BrianMultilingualNeural",
+    "heroes": [
+      "Magnet",
+      "coin",
+      "Laptop",
+      "Calendar",
+      "Direct hit",
+      "Money bag",
+      "Rocket",
+      "Trophy"
+    ],
+    "fb_video_id": "1206929075120575",
+    "fb_reel_url": "https://www.facebook.com/reel/1206929075120575/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-27 13:03:30",
     "pillar": "mindset",
     "headline": "Even AI cannot fix lifestyle inflation",
@@ -374,14 +394,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1510960591001346/",
     "youtube_video_id": "g4OYJW0OopI",
     "youtube_url": "https://youtube.com/shorts/g4OYJW0OopI"
-  },
-  {
-    "timestamp": "2026-12-20 13:01:26",
-    "pillar": "money_habits",
-    "headline": "Congress could take another crack at improving the U.S. retiremen",
-    "fb_video_id": "2469411740533547",
-    "fb_reel_url": "https://www.facebook.com/reel/2469411740533547/",
-    "youtube_video_id": "cNpzasg4_vM",
-    "youtube_url": "https://youtube.com/shorts/cNpzasg4_vM"
   }
 ]

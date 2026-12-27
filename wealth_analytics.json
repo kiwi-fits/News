@@ -1,16 +1,25 @@
 {
-  "updated_at": "2026-12-27 13:01:01",
-  "top_pillar": "ai_tools",
+  "updated_at": "2026-12-27 15:01:07",
+  "top_pillar": "mindset",
   "top_hooks": [
+    "Even AI cannot fix lifestyle inflation",
     "ChatGPT caves faster than your ex",
-    "Even AI cannot protect your crypto wallet",
-    "OpenAI's rogue AI just got engaged"
+    "Even AI cannot protect your crypto wallet"
   ],
   "pillar_scores": {
+    "mindset": 20.0,
     "ai_tools": 20.0,
     "money_habits": 20.0
   },
   "posts": [
+    {
+      "pillar": "mindset",
+      "headline": "Even AI cannot fix lifestyle inflation",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "ChatGPT caves faster than your ex",
@@ -78,14 +87,6 @@
     {
       "pillar": "ai_tools",
       "headline": "Jensen Huang just broke the founder rule",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "money_habits",
-      "headline": "Claude just bought your index fund",
       "score": 20,
       "views": 0,
       "likes": 0,
