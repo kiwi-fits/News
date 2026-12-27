@@ -1,5 +1,23 @@
 [
   {
+    "timestamp": "2026-12-28 04:03:13",
+    "pillar": "ai_tools",
+    "headline": "Geopolitics just changed your portfolio strategy",
+    "voice": "en-US-EmmaMultilingualNeural",
+    "heroes": [
+      "Mobile phone",
+      "Alarm clock",
+      "Compass",
+      "Puzzle piece",
+      "Balance scale",
+      "Gem stone"
+    ],
+    "fb_video_id": "1719582249913946",
+    "fb_reel_url": "https://www.facebook.com/reel/1719582249913946/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-27 17:02:33",
     "pillar": "money_habits",
     "headline": "GTA VI graphics took years, your budget shouldn't",
@@ -395,14 +413,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1809588516790169/",
     "youtube_video_id": "L-IiSqfEVdE",
     "youtube_url": "https://youtube.com/shorts/L-IiSqfEVdE"
-  },
-  {
-    "timestamp": "2026-12-20 17:01:33",
-    "pillar": "ai_tools",
-    "headline": "Is Anthropic restricting AI research for safety — or to ‘kneecap’",
-    "fb_video_id": "1604273691719763",
-    "fb_reel_url": "https://www.facebook.com/reel/1604273691719763/",
-    "youtube_video_id": "Fy7W89lGDhU",
-    "youtube_url": "https://youtube.com/shorts/Fy7W89lGDhU"
   }
 ]

@@ -1,18 +1,26 @@
 {
-  "updated_at": "2026-12-27 17:00:58",
-  "top_pillar": "investing",
+  "updated_at": "2026-12-28 04:00:56",
+  "top_pillar": "money_habits",
   "top_hooks": [
+    "GTA VI graphics took years, your budget shouldn't",
     "ChatGPT says skip the morning coffee",
-    "Even AI cannot fix lifestyle inflation",
-    "ChatGPT caves faster than your ex"
+    "Even AI cannot fix lifestyle inflation"
   ],
   "pillar_scores": {
+    "money_habits": 23.3,
     "investing": 20.0,
     "mindset": 20.0,
-    "ai_tools": 20.0,
-    "money_habits": 20.0
+    "ai_tools": 20.0
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "GTA VI graphics took years, your budget shouldn't",
+      "score": 30,
+      "views": 0,
+      "likes": 1,
+      "comments": 1
+    },
     {
       "pillar": "investing",
       "headline": "ChatGPT says skip the morning coffee",
@@ -80,14 +88,6 @@
     {
       "pillar": "ai_tools",
       "headline": "SpaceX is launching AI servers into orbit",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Meta insiders admit AI steals from creators",
       "score": 20,
       "views": 0,
       "likes": 0,
