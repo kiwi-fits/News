@@ -1,75 +1,75 @@
 {
-  "updated_at": "2026-12-26 11:18:50",
+  "updated_at": "2026-12-28 03:00:29",
   "metrics_summary": {
     "wealth": {
       "posts_analyzed": 25,
-      "total_views": 593,
-      "total_likes": 3,
-      "total_comments": 24
+      "total_views": 0,
+      "total_likes": 1,
+      "total_comments": 25
     },
     "christian": {
       "posts_analyzed": 10,
       "total_views": 0,
-      "total_likes": 7,
-      "total_comments": 10
+      "total_likes": 13,
+      "total_comments": 13
     },
     "news": {
       "posts_analyzed": 25,
       "total_views": 0,
       "total_likes": 0,
-      "total_comments": 24
+      "total_comments": 25
     }
   },
   "wealth": {
     "top_pillars": [
-      "ai_tools",
-      "money_habits"
+      "money_habits",
+      "investing"
     ],
-    "winning_hook_formula": "Use provocative statements about AI capabilities or limitations paired with recognizable cultural touchstones like popular media.",
-    "avoid_angles": "Avoid vague or overly broad listicles and corporate whistleblower reports that fail to grab immediate attention.",
+    "winning_hook_formula": "Combine pop-culture references like video games with practical budgeting advice to capture initial curiosity.",
+    "avoid_angles": "Avoid generic repetitive listicles about free AI prompts that fail to drive engagement.",
     "content_directives": [
-      "Focus tightly on AI tools and practical money habits that drove the vast majority of views.",
-      "Incorporate trending topics or major entertainment references in the hook to boost initial click-through rates.",
-      "Keep technical AI critiques conversational and relatable to avoid drops in viewer retention."
+      "Incorporate trending entertainment and gaming analogies into financial tips.",
+      "Drive community interaction in the comments to boost engagement metrics.",
+      "Keep hooks punchy and relatable to everyday financial struggles."
     ],
     "top_hooks": [
-      "Of course AI can’t make GTA VI",
-      "Congress could take another crack at improving the U.S. retiremen",
-      "Claude just flat out refused my math"
+      "GTA VI graphics took years, your budget shouldn't",
+      "ChatGPT says skip the morning coffee",
+      "Even AI cannot fix lifestyle inflation"
     ]
   },
   "christian": {
     "top_pillars": [
       "general"
     ],
-    "winning_hook_formula": "Focus on emotional comfort, daily series milestones, and comforting biblical promises that resonate with spiritual seekers.",
-    "avoid_angles": "Avoid overly dense theological texts without an immediate emotional or personal hook.",
+    "winning_hook_formula": "Use athletic and competitive metaphors combined with comforting spiritual promises.",
+    "avoid_angles": "Avoid overly dense descriptive phrases that lack a strong emotional or motivational trigger.",
     "content_directives": [
-      "Structure spiritual content into structured daily series (e.g., Day X of Y) to build habit-forming viewership.",
-      "Lead with deeply empathetic, encouraging phrases about hope, peace, and joy.",
-      "Test shorter, punchier text overlays to see if engagement converts to higher visibility."
+      "Lean into athletic perseverance and championship analogies to build resilience.",
+      "Maintain a comforting yet empowering tone for daily devotionals.",
+      "Focus on direct calls to rest and spiritual victory."
     ],
     "top_hooks": [
-      "God holds your weary hand and floods your quiet night with unshakeable hope.",
-      "God turns your heavy sorrows into songs of joy this holy season.",
-      "Day 3 of 7: Peace I leave with you; My peace I give to you, not as the world gives"
+      "Day 5 of 7: Come to Me, all you who are weary, and I will give you rest",
+      "Like an athlete pushing through final fatigue, God renews your unyielding strength today.",
+      "Even the most complex equations of your life are perfectly solved in His grace."
     ]
   },
   "news": {
     "top_pillars": [
       "general"
     ],
-    "winning_hook_formula": "Lead with high-urgency breaking news headlines involving natural disasters, safety alerts, or geopolitical tensions.",
-    "avoid_angles": "Avoid mundane local crime or minor infractions that fail to drive broad audience interest.",
+    "winning_hook_formula": "Lead with high-stakes local incidents, arrests, and community conflicts to spark immediate commentary.",
+    "avoid_angles": "Avoid dry economic updates and sports celebrity gossip that fail to generate comment activity.",
     "content_directives": [
-      "Highlight immediate safety warnings, alerts, and natural events prominently in the first three seconds.",
-      "Keep headlines concise and clear to maximize readability on fast-scrolling feeds.",
-      "Pair regional updates with broader context to increase appeal across wider audiences."
+      "Focus on breaking local news, legal updates, and regional controversies.",
+      "Frame headlines to encourage active discussion in the comments section.",
+      "Keep regional reporting direct and focused on major community events."
     ],
     "top_hooks": [
-      "இந்தோனேசியாவில் 5.5 ரிக்டர் அளவில் நிலநடுக்கம்இந்தோனேசியாவின் சுலவேசி தீவில் உள்ள மினஹாசா ",
-      "இந்தோனேசியாவில் சக்திவாய்ந்த நிலநடுக்கம்: சுனாமி எச்சரிக்கை இல்லை!",
-      "சுனாமி நினைவு தினம்: கண்ணீரில் நനையும் பெரலிய ரயில் பயணம்!"
+      "மகனை பாடசாலையில் சேர்க்கச் சென்ற தாயிடம் அத்துமீறிய அதிபர் கைது!",
+      "அதி சொகுசு காரில் போதைப்பொருள் விநியோகம்: 'டொக்டர்' கைது!",
+      "நாமல் ராஜபக்சவின் விடுதலைக்காக களமிறங்கும் மதத்தலைவர்கள்: நூறு சர்வமத வழிபாடுகளுக்கு ஏற்பா"
     ]
   }
 }
