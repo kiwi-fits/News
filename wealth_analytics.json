@@ -1,18 +1,26 @@
 {
-  "updated_at": "2026-12-28 07:01:08",
+  "updated_at": "2026-12-28 10:01:09",
   "top_pillar": "money_habits",
   "top_hooks": [
     "GTA VI graphics took years, your budget shouldn't",
-    "Geopolitics just changed your portfolio strategy",
-    "ChatGPT says skip the morning coffee"
+    "Google nerfed Gemini so hackers lose",
+    "Geopolitics just changed your portfolio strategy"
   ],
   "pillar_scores": {
     "ai_tools": 20.0,
-    "money_habits": 23.3,
+    "money_habits": 25.0,
     "investing": 20.0,
     "mindset": 20.0
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "Google nerfed Gemini so hackers lose",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "Geopolitics just changed your portfolio strategy",
@@ -80,14 +88,6 @@
     {
       "pillar": "ai_tools",
       "headline": "OpenAI agents just refused to make money",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Why top AI researchers are pace quitting",
       "score": 20,
       "views": 0,
       "likes": 0,
