@@ -1,18 +1,27 @@
 {
-  "updated_at": "2026-12-28 13:01:16",
+  "updated_at": "2026-12-28 15:01:28",
   "top_pillar": "money_habits",
   "top_hooks": [
     "GTA VI graphics took years, your budget shouldn't",
-    "AI hack just froze millions of accounts",
-    "Google nerfed Gemini so hackers lose"
+    "3 AI Skills Companies Are Paying For Right Now",
+    "AI hack just froze millions of accounts"
   ],
   "pillar_scores": {
+    "side_hustle": 20.0,
     "ai_tools": 20.0,
     "money_habits": 30.0,
     "investing": 20.0,
     "mindset": 20.0
   },
   "posts": [
+    {
+      "pillar": "side_hustle",
+      "headline": "3 AI Skills Companies Are Paying For Right Now",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "AI hack just froze millions of accounts",
@@ -80,14 +89,6 @@
     {
       "pillar": "ai_tools",
       "headline": "OpenAI's rogue AI just got engaged",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "ChatGPT just took over your to do list",
       "score": 20,
       "views": 0,
       "likes": 0,
