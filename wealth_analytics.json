@@ -1,18 +1,26 @@
 {
-  "updated_at": "2026-12-28 10:01:09",
+  "updated_at": "2026-12-28 13:01:16",
   "top_pillar": "money_habits",
   "top_hooks": [
     "GTA VI graphics took years, your budget shouldn't",
-    "Google nerfed Gemini so hackers lose",
-    "Geopolitics just changed your portfolio strategy"
+    "AI hack just froze millions of accounts",
+    "Google nerfed Gemini so hackers lose"
   ],
   "pillar_scores": {
     "ai_tools": 20.0,
-    "money_habits": 25.0,
+    "money_habits": 30.0,
     "investing": 20.0,
     "mindset": 20.0
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "AI hack just froze millions of accounts",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "Google nerfed Gemini so hackers lose",
@@ -80,14 +88,6 @@
     {
       "pillar": "ai_tools",
       "headline": "ChatGPT just took over your to do list",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "OpenAI agents just refused to make money",
       "score": 20,
       "views": 0,
       "likes": 0,

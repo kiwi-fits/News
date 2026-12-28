@@ -1,5 +1,24 @@
 [
   {
+    "timestamp": "2026-12-28 13:03:26",
+    "pillar": "side_hustle",
+    "headline": "3 AI Skills Companies Are Paying For Right Now",
+    "voice": "en-US-AvaMultilingualNeural",
+    "heroes": [
+      "Laptop",
+      "Light bulb",
+      "Calendar",
+      "Robot",
+      "Books",
+      "Trophy",
+      "Direct hit"
+    ],
+    "fb_video_id": "1708188413987937",
+    "fb_reel_url": "https://www.facebook.com/reel/1708188413987937/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-28 10:03:33",
     "pillar": "ai_tools",
     "headline": "AI hack just froze millions of accounts",
@@ -424,14 +443,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1694743195425596/",
     "youtube_video_id": "QmesbsCjzr0",
     "youtube_url": "https://youtube.com/shorts/QmesbsCjzr0"
-  },
-  {
-    "timestamp": "2026-12-21 10:01:17",
-    "pillar": "ai_tools",
-    "headline": "In India, astrology apps have overtaken dating apps, with a boost",
-    "fb_video_id": "1154475344006353",
-    "fb_reel_url": "https://www.facebook.com/reel/1154475344006353/",
-    "youtube_video_id": "FIHs6hVjPhE",
-    "youtube_url": "https://youtube.com/shorts/FIHs6hVjPhE"
   }
 ]
