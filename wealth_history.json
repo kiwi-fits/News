@@ -1,5 +1,25 @@
 [
   {
+    "timestamp": "2026-12-28 17:03:32",
+    "pillar": "ai_tools",
+    "headline": "Level up your time like GTA VI",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "heroes": [
+      "Alarm clock",
+      "Balance scale",
+      "Coin",
+      "Battery",
+      "Compass",
+      "Gem stone",
+      "Crown",
+      "Bank"
+    ],
+    "fb_video_id": "1862376665100322",
+    "fb_reel_url": "https://www.facebook.com/reel/1862376665100322/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-28 13:03:26",
     "pillar": "side_hustle",
     "headline": "3 AI Skills Companies Are Paying For Right Now",
@@ -433,15 +453,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/2802550760160226/",
     "youtube_video_id": "_wDPZ3ep_0A",
     "youtube_url": "https://youtube.com/shorts/_wDPZ3ep_0A"
-  },
-  {
-    "timestamp": "2026-12-23 13:03:42",
-    "pillar": "money_habits",
-    "headline": "IRS just blocked tax refunds for millions",
-    "voice": "en-US-EmmaMultilingualNeural",
-    "fb_video_id": "1694743195425596",
-    "fb_reel_url": "https://www.facebook.com/reel/1694743195425596/",
-    "youtube_video_id": "QmesbsCjzr0",
-    "youtube_url": "https://youtube.com/shorts/QmesbsCjzr0"
   }
 ]
