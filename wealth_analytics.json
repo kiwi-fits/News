@@ -1,19 +1,27 @@
 {
-  "updated_at": "2026-12-28 17:01:26",
+  "updated_at": "2026-12-29 04:00:57",
   "top_pillar": "money_habits",
   "top_hooks": [
     "GTA VI graphics took years, your budget shouldn't",
-    "3 AI Skills Companies Are Paying For Right Now",
-    "AI hack just froze millions of accounts"
+    "Level up your time like GTA VI",
+    "3 AI Skills Companies Are Paying For Right Now"
   ],
   "pillar_scores": {
-    "side_hustle": 20.0,
     "ai_tools": 20.0,
+    "side_hustle": 20.0,
     "money_habits": 30.0,
     "investing": 20.0,
     "mindset": 20.0
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "Level up your time like GTA VI",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "side_hustle",
       "headline": "3 AI Skills Companies Are Paying For Right Now",
@@ -81,14 +89,6 @@
     {
       "pillar": "ai_tools",
       "headline": "Even AI cannot protect your crypto wallet",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "OpenAI's rogue AI just got engaged",
       "score": 20,
       "views": 0,
       "likes": 0,

@@ -1,5 +1,23 @@
 [
   {
+    "timestamp": "2026-12-29 04:03:14",
+    "pillar": "money_habits",
+    "headline": "Cuba flight chaos dodged your insurance",
+    "voice": "en-US-EmmaMultilingualNeural",
+    "heroes": [
+      "Key",
+      "House",
+      "Hot beverage",
+      "Credit card",
+      "Automobile",
+      "Telescope"
+    ],
+    "fb_video_id": "40925304847084047",
+    "fb_reel_url": "https://www.facebook.com/reel/40925304847084047/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-28 17:03:32",
     "pillar": "ai_tools",
     "headline": "Level up your time like GTA VI",
@@ -443,15 +461,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1712216497274967/",
     "youtube_video_id": "axeOvRR5ulM",
     "youtube_url": "https://youtube.com/shorts/axeOvRR5ulM"
-  },
-  {
-    "timestamp": "2026-12-23 15:05:21",
-    "pillar": "money_habits",
-    "headline": "The 3-Bucket Money Rule That Beats 50/30/20",
-    "voice": "en-US-AvaMultilingualNeural",
-    "fb_video_id": "2802550760160226",
-    "fb_reel_url": "https://www.facebook.com/reel/2802550760160226/",
-    "youtube_video_id": "_wDPZ3ep_0A",
-    "youtube_url": "https://youtube.com/shorts/_wDPZ3ep_0A"
   }
 ]
