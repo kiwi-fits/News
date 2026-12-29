@@ -1,5 +1,22 @@
 [
   {
+    "timestamp": "2026-12-29 15:03:29",
+    "pillar": "ai_tools",
+    "headline": "Trump lets tough AI chip bill pass",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "heroes": [
+      "Mobile phone",
+      "Gem stone",
+      "Bank",
+      "Alarm clock",
+      "Direct hit"
+    ],
+    "fb_video_id": "2227417637853218",
+    "fb_reel_url": "https://www.facebook.com/reel/2227417637853218/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-29 13:02:43",
     "pillar": "ai_tools",
     "headline": "AI skipped the apocalypse for cybersecurity jobs",
@@ -467,15 +484,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1205094661955892/",
     "youtube_video_id": "XrtkC_iNKgc",
     "youtube_url": "https://youtube.com/shorts/XrtkC_iNKgc"
-  },
-  {
-    "timestamp": "2026-12-24 07:03:47",
-    "pillar": "ai_tools",
-    "headline": "Sam Altman wants a new federal AI agency",
-    "voice": "en-US-EmmaMultilingualNeural",
-    "fb_video_id": "1728022265588245",
-    "fb_reel_url": "https://www.facebook.com/reel/1728022265588245/",
-    "youtube_video_id": "68Cqm_cUG6I",
-    "youtube_url": "https://youtube.com/shorts/68Cqm_cUG6I"
   }
 ]

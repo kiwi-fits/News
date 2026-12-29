@@ -1,19 +1,27 @@
 {
-  "updated_at": "2026-12-29 13:00:56",
+  "updated_at": "2026-12-29 15:01:25",
   "top_pillar": "money_habits",
   "top_hooks": [
     "GTA VI graphics took years, your budget shouldn't",
-    "Leveling up needs more than 401k",
-    "Cuba flight chaos dodged your insurance"
+    "AI skipped the apocalypse for cybersecurity jobs",
+    "Leveling up needs more than 401k"
   ],
   "pillar_scores": {
-    "money_habits": 23.3,
     "ai_tools": 20.0,
+    "money_habits": 23.3,
     "side_hustle": 20.0,
     "investing": 20.0,
     "mindset": 20.0
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "AI skipped the apocalypse for cybersecurity jobs",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "money_habits",
       "headline": "Leveling up needs more than 401k",
@@ -81,14 +89,6 @@
     {
       "pillar": "investing",
       "headline": "ChatGPT says skip the morning coffee",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "mindset",
-      "headline": "Even AI cannot fix lifestyle inflation",
       "score": 20,
       "views": 0,
       "likes": 0,
