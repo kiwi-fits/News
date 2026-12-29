@@ -1,5 +1,23 @@
 [
   {
+    "timestamp": "2026-12-29 13:02:43",
+    "pillar": "ai_tools",
+    "headline": "AI skipped the apocalypse for cybersecurity jobs",
+    "voice": "en-US-AvaMultilingualNeural",
+    "heroes": [
+      "Robot",
+      "Books",
+      "Laptop",
+      "Puzzle piece",
+      "safety vest",
+      "Calendar"
+    ],
+    "fb_video_id": "1187268880462126",
+    "fb_reel_url": "https://www.facebook.com/reel/1187268880462126/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-29 10:03:35",
     "pillar": "money_habits",
     "headline": "Leveling up needs more than 401k",
@@ -459,15 +477,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1728022265588245/",
     "youtube_video_id": "68Cqm_cUG6I",
     "youtube_url": "https://youtube.com/shorts/68Cqm_cUG6I"
-  },
-  {
-    "timestamp": "2026-12-24 04:04:12",
-    "pillar": "ai_tools",
-    "headline": "3 Free AI Prompts That Save 5 Hours Every Week",
-    "voice": "en-US-AvaMultilingualNeural",
-    "fb_video_id": "1877101431084722",
-    "fb_reel_url": "https://www.facebook.com/reel/1877101431084722/",
-    "youtube_video_id": "y3Tyu4j6lAM",
-    "youtube_url": "https://youtube.com/shorts/y3Tyu4j6lAM"
   }
 ]

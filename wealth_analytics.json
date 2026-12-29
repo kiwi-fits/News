@@ -1,19 +1,27 @@
 {
-  "updated_at": "2026-12-29 10:00:54",
+  "updated_at": "2026-12-29 13:00:56",
   "top_pillar": "money_habits",
   "top_hooks": [
     "GTA VI graphics took years, your budget shouldn't",
-    "Cuba flight chaos dodged your insurance",
-    "Level up your time like GTA VI"
+    "Leveling up needs more than 401k",
+    "Cuba flight chaos dodged your insurance"
   ],
   "pillar_scores": {
-    "money_habits": 25.0,
+    "money_habits": 23.3,
     "ai_tools": 20.0,
     "side_hustle": 20.0,
     "investing": 20.0,
     "mindset": 20.0
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "Leveling up needs more than 401k",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "money_habits",
       "headline": "Cuba flight chaos dodged your insurance",
@@ -81,14 +89,6 @@
     {
       "pillar": "mindset",
       "headline": "Even AI cannot fix lifestyle inflation",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "ChatGPT caves faster than your ex",
       "score": 20,
       "views": 0,
       "likes": 0,
