@@ -1,19 +1,27 @@
 {
-  "updated_at": "2026-12-29 04:00:57",
+  "updated_at": "2026-12-29 07:01:25",
   "top_pillar": "money_habits",
   "top_hooks": [
     "GTA VI graphics took years, your budget shouldn't",
-    "Level up your time like GTA VI",
-    "3 AI Skills Companies Are Paying For Right Now"
+    "Cuba flight chaos dodged your insurance",
+    "Level up your time like GTA VI"
   ],
   "pillar_scores": {
+    "money_habits": 25.0,
     "ai_tools": 20.0,
     "side_hustle": 20.0,
-    "money_habits": 30.0,
     "investing": 20.0,
     "mindset": 20.0
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "Cuba flight chaos dodged your insurance",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "Level up your time like GTA VI",
@@ -81,14 +89,6 @@
     {
       "pillar": "ai_tools",
       "headline": "ChatGPT caves faster than your ex",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Even AI cannot protect your crypto wallet",
       "score": 20,
       "views": 0,
       "likes": 0,
