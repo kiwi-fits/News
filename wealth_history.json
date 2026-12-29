@@ -1,5 +1,24 @@
 [
   {
+    "timestamp": "2026-12-29 17:02:59",
+    "pillar": "ai_tools",
+    "headline": "3 Free AI Prompts That Save 5 Hours Every Week",
+    "voice": "en-US-EmmaMultilingualNeural",
+    "heroes": [
+      "Lightning",
+      "Automobile",
+      "Coin",
+      "Light bulb",
+      "Briefcase",
+      "House",
+      "Potted plant"
+    ],
+    "fb_video_id": "1955717062459451",
+    "fb_reel_url": "https://www.facebook.com/reel/1955717062459451/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-29 15:03:29",
     "pillar": "ai_tools",
     "headline": "Trump lets tough AI chip bill pass",
@@ -474,15 +493,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1676005400936698/",
     "youtube_video_id": "QliUwDp9j18",
     "youtube_url": "https://youtube.com/shorts/QliUwDp9j18"
-  },
-  {
-    "timestamp": "2026-12-24 10:04:43",
-    "pillar": "ai_tools",
-    "headline": "Anthropic AI agents are running the show",
-    "voice": "en-US-AvaMultilingualNeural",
-    "fb_video_id": "1205094661955892",
-    "fb_reel_url": "https://www.facebook.com/reel/1205094661955892/",
-    "youtube_video_id": "XrtkC_iNKgc",
-    "youtube_url": "https://youtube.com/shorts/XrtkC_iNKgc"
   }
 ]

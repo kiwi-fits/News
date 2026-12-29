@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-29 15:01:25",
+  "updated_at": "2026-12-29 17:00:57",
   "top_pillar": "money_habits",
   "top_hooks": [
     "GTA VI graphics took years, your budget shouldn't",
-    "AI skipped the apocalypse for cybersecurity jobs",
-    "Leveling up needs more than 401k"
+    "Trump lets tough AI chip bill pass",
+    "AI skipped the apocalypse for cybersecurity jobs"
   ],
   "pillar_scores": {
     "ai_tools": 20.0,
@@ -14,6 +14,14 @@
     "mindset": 20.0
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "Trump lets tough AI chip bill pass",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "AI skipped the apocalypse for cybersecurity jobs",
@@ -84,14 +92,6 @@
       "score": 30,
       "views": 0,
       "likes": 1,
-      "comments": 1
-    },
-    {
-      "pillar": "investing",
-      "headline": "ChatGPT says skip the morning coffee",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
       "comments": 1
     }
   ]
