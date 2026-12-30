@@ -1,5 +1,23 @@
 [
   {
+    "timestamp": "2026-12-30 15:03:39",
+    "pillar": "money_habits",
+    "headline": "3 AI Prompts That Cut Waste",
+    "voice": "en-US-EmmaMultilingualNeural",
+    "heroes": [
+      "Hot beverage",
+      "Shield",
+      "Mobile phone",
+      "Rocket",
+      "Brain",
+      "Automobile"
+    ],
+    "fb_video_id": "1943494263728267",
+    "fb_reel_url": "https://www.facebook.com/reel/1943494263728267/",
+    "youtube_video_id": "5hNR3DvvGOg",
+    "youtube_url": "https://youtube.com/shorts/5hNR3DvvGOg"
+  },
+  {
     "timestamp": "2026-12-30 13:08:12",
     "pillar": "money_habits",
     "headline": "Cut Your Grocery Bill By 30 Percent",
@@ -518,15 +536,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/2275433596347915/",
     "youtube_video_id": "2zBoeub1Y2Q",
     "youtube_url": "https://youtube.com/shorts/2zBoeub1Y2Q"
-  },
-  {
-    "timestamp": "2026-12-25 10:04:57",
-    "pillar": "money_habits",
-    "headline": "States just unlocked fourteen thousand dollars",
-    "voice": "en-US-AvaMultilingualNeural",
-    "fb_video_id": "1725775612269284",
-    "fb_reel_url": "https://www.facebook.com/reel/1725775612269284/",
-    "youtube_video_id": "AK-pdvvc3bg",
-    "youtube_url": "https://youtube.com/shorts/AK-pdvvc3bg"
   }
 ]
