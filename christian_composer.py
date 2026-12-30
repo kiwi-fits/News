@@ -582,7 +582,7 @@ def compose_christian_reel_hyperframes(visual_path, voice_audio_path, voice_dura
             ["npx", "--yes", "hyperframes@0.10.58", "render", "--output", raw_hf_mp4],
             cwd=hf_dir,
             check=True,
-            timeout=300,
+            timeout=600,
         )
         if not (os.path.exists(raw_hf_mp4) and os.path.getsize(raw_hf_mp4) > 50000):
             return None

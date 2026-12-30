@@ -179,7 +179,7 @@ def render_tamil_news_bulletin(stories_data: list[dict], out_video: str) -> str 
         print(f"📺 Rendering 2-Hour Tamil News Bulletin with Hyperframes ({total_dur:.1f}s, {len(hf_stories)} stories)...")
         subprocess.run(
             ["npx", "--yes", "hyperframes@0.10.58", "render", "--output", raw_hf_mp4],
-            cwd=hf_dir, check=True, timeout=300
+            cwd=hf_dir, check=True, timeout=600
         )
 
         if os.path.exists(BG_AUDIO_PATH) and os.path.getsize(BG_AUDIO_PATH) > 50000:
@@ -206,7 +206,7 @@ def render_tamil_news_bulletin(stories_data: list[dict], out_video: str) -> str 
         return out_video if (os.path.exists(out_video) and os.path.getsize(out_video) > 50000) else None
 
 
-def run_tamil_news_bulletin(max_stories: int = 4, dry_run: bool = False) -> dict:
+def run_tamil_news_bulletin(max_stories: int = 3, dry_run: bool = False) -> dict:
     picked = collect_fresh_bulletin_stories(max_stories=max_stories)
     if not picked:
         print("Notice: No fresh breaking Tamil news stories available for this 2-hour bulletin.")
@@ -321,7 +321,7 @@ def run_tamil_news_bulletin(max_stories: int = 4, dry_run: bool = False) -> dict
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="2-Hour Tamil Breaking News Bulletin Publisher")
-    parser.add_argument("--max-stories", type=int, default=4)
+    parser.add_argument("--max-stories", type=int, default=3)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     res = run_tamil_news_bulletin(max_stories=args.max_stories, dry_run=args.dry_run)
