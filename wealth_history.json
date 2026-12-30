@@ -1,5 +1,24 @@
 [
   {
+    "timestamp": "2026-12-31 04:03:51",
+    "pillar": "investing",
+    "headline": "Build a dividend portfolio using AI",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "heroes": [
+      "Chart increasing",
+      "Magnet",
+      "Books",
+      "Bank",
+      "Battery",
+      "Trophy",
+      "Key"
+    ],
+    "fb_video_id": "1706152944524571",
+    "fb_reel_url": "https://www.facebook.com/reel/1706152944524571/",
+    "youtube_video_id": "q2PNaV2G3O8",
+    "youtube_url": "https://youtube.com/shorts/q2PNaV2G3O8"
+  },
+  {
     "timestamp": "2026-12-30 17:02:52",
     "pillar": "money_habits",
     "headline": "Cut Your Grocery Bill Using ChatGPT",
@@ -534,15 +553,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1843603006892429/",
     "youtube_video_id": "TjOTRDz07bA",
     "youtube_url": "https://youtube.com/shorts/TjOTRDz07bA"
-  },
-  {
-    "timestamp": "2026-12-25 15:03:13",
-    "pillar": "money_habits",
-    "headline": "The 3-Bucket Money Rule That Beats 50/30/20",
-    "voice": "en-US-AvaMultilingualNeural",
-    "fb_video_id": "3576994369146565",
-    "fb_reel_url": "https://www.facebook.com/reel/3576994369146565/",
-    "youtube_video_id": "G40AtZZyq0E",
-    "youtube_url": "https://youtube.com/shorts/G40AtZZyq0E"
   }
 ]
