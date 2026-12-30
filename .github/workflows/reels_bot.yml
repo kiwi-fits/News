@@ -129,6 +129,25 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
+      - name: Set up Node.js (for Hyperframes News Bulletin)
+        if: steps.check_mac.outputs.should_run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Hyperframes Browser & npm
+        if: steps.check_mac.outputs.should_run == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/puppeteer
+            ~/.cache/ms-playwright
+            ~/.cache/hyperframes
+            ~/.npm
+          key: ${{ runner.os }}-hyperframes-0.10.58
+          restore-keys: |
+            ${{ runner.os }}-hyperframes-
+
       - name: Ensure System Media Tools & Fonts
         if: steps.check_mac.outputs.should_run == 'true'
         run: |
@@ -152,6 +171,7 @@ jobs:
         if: steps.check_mac.outputs.should_run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
           ENABLE_YOUTUBE_NEWS_PUBLISH: ${{ secrets.ENABLE_YOUTUBE_NEWS_PUBLISH }}
@@ -176,8 +196,8 @@ jobs:
           if [ "$YOUTUBE" = "true" ]; then
             ARGS="$ARGS --youtube"
           fi
-          echo "📰 Executing Newsroom Pipeline: $ARGS"
-          python run_cli.py $ARGS
+          echo "📺 Executing 2-Hour Tamil Breaking News Bulletin (Hyperframes)..."
+          python3 news_bulletin_pipeline.py --max-stories 4 || python run_cli.py $ARGS
 
       - name: Auto-Reply to YouTube Comments with AI
         if: steps.check_mac.outputs.should_run == 'true'
@@ -205,6 +225,7 @@ jobs:
           # Clean up rendered video binaries from runner disk
           rm -rf generated/* || true
 
+          git checkout -- news_hyperframes/index.html news_hyperframes/reel_data.js 2>/dev/null || true
           git add seen_articles.json reels_history.json mac_heartbeat.json evergreen_state.json rejected_articles.json news_seen_topics.json fb_block_state.json replied_comments.json long_form_state.json analytics_state.json pending_uploads.json youtube_quota_state.json 2>/dev/null || true
 
           if git diff --staged --quiet; then

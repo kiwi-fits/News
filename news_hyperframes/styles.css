@@ -1,0 +1,111 @@
+@font-face {
+  font-family: "NotoSansTamil";
+  src: url("./fonts/NotoSansTamil-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+}
+:root {
+  --font: "NotoSansTamil", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --red: #e11d48;
+  --gold: #fbbf24;
+  --navy: #080d1a;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 1080px; height: 1920px; overflow: hidden;
+  background: var(--navy); font-family: var(--font); color: #ffffff;
+}
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+
+/* Top Broadcast Story-Progress Dots Bar (Top Safe Zone) */
+.dots-header {
+  position: absolute; top: 88px; left: 56px; right: 56px; z-index: 30;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.story-dots-row { display: flex; align-items: center; gap: 14px; width: 100%; }
+.news-dot {
+  flex: 1; height: 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25); overflow: hidden; position: relative;
+}
+.news-dot-fill {
+  position: absolute; inset: 0; border-radius: 999px;
+  background: linear-gradient(90deg, #fbbf24, #f43f5e);
+  transform-origin: left center; transform: scaleX(0);
+}
+.brand-row { display: flex; justify-content: space-between; align-items: center; }
+.live-badge {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: var(--red); color: #ffffff;
+  padding: 12px 26px; border-radius: 12px;
+  font-size: 26px; font-weight: 700;
+  box-shadow: 0 10px 28px rgba(225, 29, 72, 0.45);
+}
+.live-dot { width: 14px; height: 14px; border-radius: 50%; background: #ffffff; }
+.brand-name {
+  font-size: 28px; font-weight: 700; color: #f8fafc;
+  background: rgba(8, 13, 26, 0.72); padding: 10px 22px; border-radius: 12px;
+  border: 2px solid rgba(251, 191, 36, 0.45);
+}
+
+/* Per-Story Scenes */
+#scenes-layer { position: absolute; inset: 0; z-index: 10; }
+.story-scene { position: absolute; inset: 0; opacity: 0; }
+.bg-media {
+  position: absolute; inset: -30px; width: 1140px; height: 1980px;
+  object-fit: cover; z-index: 1;
+}
+.story-scrim {
+  position: absolute; inset: 0; z-index: 2;
+  background: linear-gradient(180deg, rgba(8,13,26,0.80) 0%, rgba(8,13,26,0.16) 28%, rgba(8,13,26,0.34) 55%, rgba(8,13,26,0.92) 78%, rgba(6,10,20,0.98) 100%);
+}
+
+/* Phase 1: Safe-Zone Headline Stage (clears right icons & bottom UI) */
+.headline-stage {
+  position: absolute; left: 60px; right: 130px; bottom: 330px; z-index: 16;
+  display: flex; flex-direction: column; gap: 22px;
+}
+.story-counter {
+  align-self: flex-start;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0b1222;
+  padding: 10px 26px; border-radius: 12px;
+  font-size: 28px; font-weight: 700;
+  box-shadow: 0 10px 26px rgba(251, 191, 36, 0.32);
+}
+.story-headline {
+  font-size: 56px; font-weight: 700; line-height: 1.32; color: #ffffff;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.88);
+}
+.headline-bar {
+  width: 200px; height: 8px; border-radius: 6px;
+  background: linear-gradient(90deg, var(--gold), var(--red));
+  transform-origin: left center; transform: scaleX(0);
+}
+
+/* Phase 2: Safe-Zone Subtitle Box (arrives smoothly after headline fades out) */
+.subtitle-stage {
+  position: absolute; left: 60px; right: 130px; bottom: 320px; z-index: 17;
+  opacity: 0;
+}
+.sub-box {
+  background: rgba(10, 15, 28, 0.90);
+  border: 2px solid rgba(251, 191, 36, 0.45);
+  border-left: 10px solid var(--gold);
+  border-radius: 22px; padding: 28px 32px;
+  font-size: 38px; font-weight: 700; line-height: 1.45; color: #f8fafc;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.52);
+}
+.w-tok { display: inline-block; opacity: 0; padding: 0 4px; }
+
+/* Bottom Broadcast Ticker Bar */
+.ticker-bar {
+  position: absolute; left: 0; right: 0; bottom: 130px; height: 76px; z-index: 28;
+  background: linear-gradient(90deg, #9f1239, #e11d48);
+  display: flex; align-items: center; overflow: hidden;
+  border-top: 3px solid var(--gold); border-bottom: 2px solid rgba(255,255,255,0.2);
+}
+.ticker-tag {
+  background: var(--gold); color: #0b1222; height: 100%;
+  padding: 0 26px; display: flex; align-items: center;
+  font-size: 26px; font-weight: 700; flex-shrink: 0; z-index: 2;
+}
+.ticker-track { white-space: nowrap; font-size: 28px; font-weight: 700; color: #ffffff; padding-left: 28px; }
