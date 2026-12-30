@@ -1,19 +1,26 @@
 {
-  "updated_at": "2026-12-30 10:01:10",
+  "updated_at": "2026-12-30 13:01:45",
   "top_pillar": "money_habits",
   "top_hooks": [
     "GTA VI graphics took years, your budget shouldn't",
-    "Meta says humans will stop working forever",
-    "Level up your retirement with free cash"
+    "3 Free AI Prompts To Slash Grocery Bills",
+    "Meta says humans will stop working forever"
   ],
   "pillar_scores": {
+    "money_habits": 22.0,
     "ai_tools": 18.8,
-    "money_habits": 22.5,
     "side_hustle": 20.0,
-    "investing": 20.0,
-    "mindset": 20.0
+    "investing": 20.0
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "3 Free AI Prompts To Slash Grocery Bills",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "Meta says humans will stop working forever",
@@ -81,14 +88,6 @@
     {
       "pillar": "side_hustle",
       "headline": "3 AI Skills Companies Are Paying For Right Now",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "AI hack just froze millions of accounts",
       "score": 20,
       "views": 0,
       "likes": 0,

@@ -1,5 +1,25 @@
 [
   {
+    "timestamp": "2026-12-30 13:08:12",
+    "pillar": "money_habits",
+    "headline": "Cut Your Grocery Bill By 30 Percent",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "heroes": [
+      "Compass",
+      "Laptop",
+      "Potted plant",
+      "House",
+      "Coin",
+      "Direct hit",
+      "Light bulb",
+      "Gem stone"
+    ],
+    "fb_video_id": "1219094910804132",
+    "fb_reel_url": "https://www.facebook.com/reel/1219094910804132/",
+    "youtube_video_id": "icfWQ7Jt0os",
+    "youtube_url": "https://youtube.com/shorts/icfWQ7Jt0os"
+  },
+  {
     "timestamp": "2026-12-30 10:03:04",
     "pillar": "money_habits",
     "headline": "3 Free AI Prompts To Slash Grocery Bills",
@@ -508,15 +528,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1725775612269284/",
     "youtube_video_id": "AK-pdvvc3bg",
     "youtube_url": "https://youtube.com/shorts/AK-pdvvc3bg"
-  },
-  {
-    "timestamp": "2026-12-25 07:04:30",
-    "pillar": "money_habits",
-    "headline": "Christmas movies secretly expose a massive insurance trap",
-    "voice": "en-US-EmmaMultilingualNeural",
-    "fb_video_id": "2041681359850683",
-    "fb_reel_url": "https://www.facebook.com/reel/2041681359850683/",
-    "youtube_video_id": "2s_J6xVKytA",
-    "youtube_url": "https://youtube.com/shorts/2s_J6xVKytA"
   }
 ]
