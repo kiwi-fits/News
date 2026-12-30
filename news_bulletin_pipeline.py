@@ -50,13 +50,30 @@ def _ffprobe_dur(path: str) -> float:
         return 0.0
 
 
+def _score_tamil_hook_strength(art: dict) -> int:
+    """Ranks Tamil news stories so the most urgent / human-interest story leads as Story #1."""
+    text = f"{art.get('title', '')} {art.get('summary', '')}".lower()
+    score = 0
+    high_impact = (
+        "அதிர்ச்சி", "நெகிழ்ச்சி", "எச்சரிக்கை", "அவசர", "விபத்து", "தீடீர்", "திடீர்",
+        "விலை", "குறைப்பு", "உயர்வு", "மழை", "வெள்ளம்", "கிரிக்கெட்", "மாணவர்", "சிறுவர்",
+        "breaking", "urgent", "shock", "alert", "gold", "fuel", "rain", "cricket",
+    )
+    for kw in high_impact:
+        if kw in text:
+            score += 3
+    if (art.get("category") or "").lower() in ("breaking", "local"):
+        score += 2
+    return score
+
+
 def collect_fresh_bulletin_stories(max_stories: int = 4) -> list[dict]:
-    """Collects top 4-5 fresh, non-duplicate, non-admin Tamil breaking news articles."""
+    """Collects top 4-5 fresh, non-duplicate, non-admin Tamil breaking news articles, hook-ranked."""
     articles = fetch_latest_news() or []
     picked = []
     seen_titles = set()
     for art in articles:
-        if len(picked) >= max_stories:
+        if len(picked) >= max_stories * 2:
             break
         title = (art.get("title") or "").strip()
         if not title or len(title) < 15:
@@ -68,7 +85,8 @@ def collect_fresh_bulletin_stories(max_stories: int = 4) -> list[dict]:
             continue
         seen_titles.add(low)
         picked.append(art)
-    return picked
+    picked.sort(key=_score_tamil_hook_strength, reverse=True)
+    return picked[:max_stories]
 
 
 def render_tamil_news_bulletin(stories_data: list[dict], out_video: str) -> str | None:
@@ -168,6 +186,20 @@ def run_tamil_news_bulletin(max_stories: int = 4, dry_run: bool = False) -> dict
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     stories_data = []
     temp_files = []
+    # 2-Second Opening Teaser so viewers stay to watch all dots fill up
+    teaser_text = f"இன்றைய {len(picked)} முக்கிய செய்திகள்! உடனே பாருங்கள்."
+    t_path, t_dur = generate_tamil_voiceover(teaser_text)
+    if t_path and os.path.exists(t_path):
+        temp_files.append(t_path)
+        stories_data.append({
+            "article": picked[0],
+            "category": "breaking",
+            "headline": f"இன்றைய {len(picked)} முக்கிய செய்திகள்!",
+            "summary": teaser_text,
+            "voice_path": t_path,
+            "duration": max(2.0, min(3.2, float(t_dur or 2.2))),
+            "bg_video": "",
+        })
     for idx, art in enumerate(picked):
         ai = process_story(art)
         hl = strip_channel_names(ai.get("reel_headline") or art.get("title", ""))
@@ -214,7 +246,7 @@ def run_tamil_news_bulletin(max_stories: int = 4, dry_run: bool = False) -> dict
     caption = (
         f"🔴 2 மணி நேர முக்கிய செய்தி தொகுப்பு | செய்தி மையம் AI\n\n"
         f"{bullets}\n\n"
-        f"💬 இதில் உங்களை அதிகம் கவர்ந்த செய்தி எது? 1 முதல் {len(stories_data)} வரை கமெண்ட் செய்யுங்கள்! 👇\n\n"
+        f"💬 இதைப்பற்றி உங்கள் கருத்து என்ன? 1 முதல் {len(stories_data)} வரை கீழே கமெண்ட் செய்யுங்கள்! 👇\n\n"
         f"#TamilNews #SriLankaNews #BreakingNews #SeithiMaiyamAI #TamilReels"
     )
 
@@ -224,7 +256,7 @@ def run_tamil_news_bulletin(max_stories: int = 4, dry_run: bool = False) -> dict
 
     fb_res = publish_reel_to_facebook(video_path=rendered, headline=main_headline, caption=caption)
     if fb_res.get("success") and fb_res.get("video_id"):
-        post_news_seed_comment(fb_res["video_id"], engagement_question=f"இதில் உங்களை அதிகம் கவர்ந்த செய்தி எது? (1-{len(stories_data)}) 👇", headline=main_headline)
+        post_news_seed_comment(fb_res["video_id"], engagement_question=f"இதைப்பற்றி உங்கள் கருத்து என்ன? கீழே கமெண்ட் செய்யுங்கள்! (1-{len(stories_data)}) 👇", headline=main_headline)
 
     yt_res = None
     if ENABLE_YOUTUBE_NEWS_PUBLISH and is_youtube_configured("news"):

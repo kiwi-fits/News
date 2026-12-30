@@ -103,18 +103,20 @@ def _fetch_yt_stats(video_ids: list[str], access_token: str | None) -> dict[str,
     return out
 
 
-def _fetch_fb_post_stats(video_id: str, access_token: str, own_page_id: str = "") -> tuple[int, int]:
-    """Fetches FB likes and real viewer comments (excluding our own Page's seed/auto-reply comments)."""
+def _fetch_fb_post_stats(video_id: str, access_token: str, own_page_id: str = "") -> tuple[int, int, int]:
+    """Fetches FB Reels plays/views, likes, and real viewer comments (excluding our own Page's comments)."""
     if not (video_id and access_token):
-        return 0, 0
+        return 0, 0, 0
+    views, likes, viewer_comments = 0, 0, 0
     try:
         r = requests.get(
             f"https://graph.facebook.com/v21.0/{video_id}",
-            params={"fields": "likes.summary(true),comments.limit(25){from}", "access_token": access_token},
+            params={"fields": "views,likes.summary(true),comments.limit(25){from}", "access_token": access_token},
             timeout=8,
         )
         if r.status_code == 200:
             d = r.json()
+            views = int(d.get("views", 0) or 0)
             likes = int(((d.get("likes") or {}).get("summary") or {}).get("total_count", 0) or 0)
             raw_comments = (d.get("comments") or {}).get("data") or []
             own_id = str(own_page_id or "").strip()
@@ -122,10 +124,25 @@ def _fetch_fb_post_stats(video_id: str, access_token: str, own_page_id: str = ""
                 1 for c in raw_comments
                 if not own_id or str(((c.get("from") or {}).get("id") or "")).strip() != own_id
             )
-            return likes, viewer_comments
     except Exception:
         pass
-    return 0, 0
+    if views == 0:
+        try:
+            ri = requests.get(
+                f"https://graph.facebook.com/v21.0/{video_id}/video_insights",
+                params={"metric": "blue_reels_play_count,fb_reels_total_plays,total_video_views", "access_token": access_token},
+                timeout=8,
+            )
+            if ri.status_code == 200:
+                for item in (ri.json().get("data") or []):
+                    vals = item.get("values") or []
+                    if vals:
+                        v = vals[0].get("value", 0)
+                        if isinstance(v, (int, float)) and int(v) > views:
+                            views = int(v)
+        except Exception:
+            pass
+    return views, likes, viewer_comments
 
 
 def _is_within_days(ts_str: str, days: int = 7) -> bool:
@@ -168,7 +185,8 @@ def collect_channel_metrics(
             yt_c = yt_map[yt_id]["comments"]
             comments += max(0, yt_c - 1) if has_yt_seed_comment else yt_c
         if fb_id and fb_token:
-            fl, fc = _fetch_fb_post_stats(str(fb_id), fb_token, own_page_id=fb_page_id)
+            fv, fl, fc = _fetch_fb_post_stats(str(fb_id), fb_token, own_page_id=fb_page_id)
+            views += fv
             likes += fl
             comments += fc
 

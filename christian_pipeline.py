@@ -168,7 +168,9 @@ def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_s
         series_day = (_dt.date.today().timetuple().tm_yday % 7) + 1
         headline = f"Day {series_day} of 7: {headline}"
     caption = (story.get("caption") or format_christian_caption(story, cat)).strip()
-    if cat["id"].lower() == "promise" and "pause" not in caption.lower():
+    if "amen" not in caption.lower():
+        caption = f"🙏 Type AMEN below if you claim this blessing today! ❤️\n\n{caption}"
+    elif cat["id"].lower() == "promise" and "pause" not in caption.lower():
         caption = f"✨ Pause & claim this promise today! Type AMEN below 🙏\n\n{caption}"
     visual_prompts = story.get("visual_prompts", [])
 

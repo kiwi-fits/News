@@ -77,10 +77,11 @@ def generate_jesus_thought() -> dict:
             '- "theme": short 2-word uppercase label (e.g. "GOD\'S PROMISE", "STRONG TOWER", "DAILY PEACE")\n'
             '- "thought": 12 to 22 words of direct, heartfelt Bible-based encouragement (plain English, no emojis, no quotes around it)\n'
             '- "verse_ref": exact matching Bible verse reference (e.g. "Proverbs 18:10", "Isaiah 41:10", "Psalm 23:1")\n'
+            '- "latam_line": short 1-line Spanish/Portuguese summary (max 58 chars, e.g. "Dios te guarda hoy • Deus cuida de você hoje")\n'
             '- "caption": warm English 2-line Facebook caption inviting readers to type AMEN, followed by a 1-line Spanish translation (starting with 🇪🇸) and a 1-line Portuguese translation (starting with 🇧🇷), plus 6 hashtags including #JesusHearsYou #DailyBlessing #JesusLovesYou #DiosTeBendiga #DeusTeAbençoe #Amen\n'
             '- "seed_comment": 1-line warm engagement comment in English + Spanish/Portuguese asking viewers to type AMEN / AMÉN / AMÉM'
         )
-        for model_name in ("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash"):
+        for model_name in ("gemini-3.5-flash-lite", "gemini-3.8-flash"):
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
                 r = requests.post(
@@ -108,6 +109,7 @@ def generate_jesus_thought() -> dict:
                         data["thought"] = thought_txt
                         data["theme"] = (data.get("theme") or "DAILY BLESSING").upper()[:24]
                         data["verse_ref"] = (data.get("verse_ref") or "Psalm 23:1").strip()
+                        data["latam_line"] = (data.get("latam_line") or "Dios está contigo hoy • Deus está com você hoje").strip()[:64]
                         return data
             except Exception as e:
                 print(f"Notice: Gemini thought notice ({model_name}): {redact_url_secrets(e)}")
@@ -118,6 +120,7 @@ def generate_jesus_thought() -> dict:
         "theme": theme,
         "thought": thought,
         "verse_ref": verse_ref,
+        "latam_line": "Dios está contigo hoy • Deus está com você hoje",
         "caption": (
             f"✨ {thought}\n\n"
             f"🙏 Type AMEN if you receive this blessing today!\n"
@@ -170,7 +173,7 @@ def _load_font(size: int, serif: bool = False):
     return ImageFont.load_default()
 
 
-def render_jesus_thought_poster(bg_path: str, theme: str, thought: str, verse_ref: str, out_path: str) -> str:
+def render_jesus_thought_poster(bg_path: str, theme: str, thought: str, verse_ref: str, out_path: str, latam_line: str = "") -> str:
     """Renders a 1080x1080 (1:1) studio-grade Jesus Thought poster PNG."""
     W = H = 1080
     base = Image.open(bg_path).convert("RGB")
@@ -250,11 +253,18 @@ def render_jesus_thought_poster(bg_path: str, theme: str, thought: str, verse_re
     draw.text((rx, vy), ref_txt, font=f_ref, fill=(252, 211, 77, 255))
     draw.line([(rx + rw + 18, vy + 18), (rx + rw + 70, vy + 18)], fill=(251, 191, 36, 200), width=3)
 
+    # Optional 1-line Spanish/Portuguese subtitle inside the poster for LATAM scroll-stop
+    sub_latam = (latam_line or "Dios está contigo hoy • Deus está com você hoje").strip()
+    if sub_latam:
+        f_latam = _load_font(22, serif=False)
+        lb2 = draw.textbbox((0, 0), sub_latam, font=f_latam)
+        draw.text(((W - (lb2[2] - lb2[0])) // 2, vy + 46), sub_latam, font=f_latam, fill=(253, 230, 138, 225))
+
     # Bottom subtle engagement prompt
     f_foot = _load_font(26, serif=False)
     foot_txt = 'Type "AMEN" if you trust Jesus today'
     fb = draw.textbbox((0, 0), foot_txt, font=f_foot)
-    draw.text(((W - (fb[2] - fb[0])) // 2, H - 96), foot_txt, font=f_foot, fill=(226, 232, 240, 230))
+    draw.text(((W - (fb[2] - fb[0])) // 2, H - 86), foot_txt, font=f_foot, fill=(226, 232, 240, 235))
 
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     canvas.convert("RGB").save(out_path, "PNG", optimize=True)
@@ -272,7 +282,10 @@ def run_jesus_thought_cycle(dry_run: bool = False, force: bool = False) -> dict:
     bg_path = fetch_free_jesus_square_bg()
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     out_png = os.path.join(OUTPUT_DIR, f"jesus_thought_{int(time.time())}.png")
-    render_jesus_thought_poster(bg_path, data["theme"], data["thought"], data["verse_ref"], out_png)
+    render_jesus_thought_poster(
+        bg_path, data["theme"], data["thought"], data["verse_ref"], out_png,
+        latam_line=data.get("latam_line", ""),
+    )
 
     print(f"✝️ Rendered 1:1 Jesus Thought Poster: {out_png}")
     print(f"   Theme: {data['theme']} | Verse: {data['verse_ref']}")

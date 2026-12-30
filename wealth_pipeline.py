@@ -239,42 +239,19 @@ def _generate_fresh_playbook_topic(pillar: str, seen: set) -> tuple[str, str, st
 
 
 def fetch_fresh_topic(pillar_override: str | None = None, top_pillar: str | None = None) -> tuple[str, str, str]:
-    """Returns (pillar, title, context_snippet): 80% actionable Money/AI Playbooks, 20% live RSS."""
+    """Returns (pillar, title, context_snippet): 100% actionable Money/AI Playbooks (zero generic tech gossip)."""
     seen = set(_load_json(WEALTH_SEEN_FILE, []))
 
-    # 1. 80% of the time: generate a fresh, save-worthy actionable Money/AI Playbook (proven higher engagement than RSS gossip)
-    if random.random() < 0.80:
-        if pillar_override and pillar_override != "auto":
-            target_p = pillar_override
-        elif top_pillar and random.random() < 0.55:
-            target_p = top_pillar
-        else:
-            target_p = random.choice(list(PILLARS.keys()))
-        fresh = _generate_fresh_playbook_topic(target_p, seen)
-        if fresh:
-            return fresh
-
-    # 2. 20% of the time (or fallback): Try live RSS feeds
-    feeds = list(WEALTH_RSS_FEEDS)
-    random.shuffle(feeds)
-    if (not pillar_override or pillar_override == "auto") and top_pillar and random.random() < 0.5:
-        feeds.sort(key=lambda item: 0 if item[0] == top_pillar else 1)
-    for pillar, url in feeds:
-        if pillar_override and pillar_override != "auto" and pillar != pillar_override:
-            continue
-        try:
-            parsed = feedparser.parse(url)
-            for entry in parsed.entries[:8]:
-                title = (entry.get("title") or "").strip()
-                if not title or len(title) < 15:
-                    continue
-                tid = hashlib.sha256(title.lower().encode()).hexdigest()[:12]
-                if tid in seen:
-                    continue
-                summary = (entry.get("summary") or "")[:300]
-                return pillar, title, summary
-        except Exception:
-            continue
+    # 1. 100% actionable Money/AI Playbooks (proven higher engagement & saves than generic RSS news)
+    if pillar_override and pillar_override != "auto":
+        target_p = pillar_override
+    elif top_pillar and random.random() < 0.60:
+        target_p = top_pillar
+    else:
+        target_p = random.choice(["money_habits", "ai_tools", "investing", "side_hustle", "mindset"])
+    fresh = _generate_fresh_playbook_topic(target_p, seen)
+    if fresh:
+        return fresh
 
     # 2. Fallback to evergreen library
     pool = [t for t in EVERGREEN_TOPICS if not pillar_override or pillar_override == "auto" or t[0] == pillar_override]
@@ -1215,6 +1192,27 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
     if used_heroes_out is not None:
         used_heroes_out.extend(s.get("heroName") for s in scenes if s.get("heroName"))
 
+    # Append a 2.0-second "Save This" Cheat-Sheet freeze-frame summary card at the end
+    cheat_items = [
+        (s.get("label") or s.get("text", "")[:34]).strip()
+        for s in scenes[:3]
+        if (s.get("label") or s.get("text"))
+    ]
+    if cheat_items:
+        end_card_start = total_dur
+        total_dur = round(total_dur + 2.0, 2)
+        scenes.append({
+            "component": "checklist_card",
+            "label": "SAVE THIS CHEAT SHEET",
+            "sub": "Screenshot & Follow @WealthPulseAI",
+            "items": cheat_items,
+            "transition": "zoom",
+            "text": "Save this cheat sheet before you scroll!",
+            "words": [],
+            "start": end_card_start,
+            "end": total_dur,
+        })
+
     callout_obj = None
     if callout and len(callout) >= 2 and str(callout[1] or "").strip():
         callout_obj = {
@@ -1266,7 +1264,7 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
         action_bg = os.path.join(BASE_DIR, "assets", "audio", "wealth_action_bg.mp3")
         bg_music = action_bg if (os.path.exists(action_bg) and os.path.getsize(action_bg) > 50000) else os.path.join(BASE_DIR, "assets", "audio", "news_bg.mp3")
-        sfx_wav = _build_scene_sfx_track([s["start"] for s in scenes[1:]], total_dur, os.path.dirname(out_video))
+        sfx_wav = _build_scene_sfx_track([0.05] + [s["start"] for s in scenes[1:]], total_dur, os.path.dirname(out_video))
         has_bgm = os.path.exists(bg_music) and os.path.getsize(bg_music) > 50000
         has_sfx = bool(sfx_wav and os.path.exists(sfx_wav) and os.path.getsize(sfx_wav) > 1000)
 
