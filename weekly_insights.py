@@ -20,8 +20,11 @@ import requests
 from config import (
     BASE_DIR,
     GEMINI_API_KEY,
+    FB_PAGE_ID,
     FB_ACCESS_TOKEN,
+    CHRISTIAN_FB_PAGE_ID,
     CHRISTIAN_FB_ACCESS_TOKEN,
+    WEALTH_FB_PAGE_ID,
     WEALTH_FB_ACCESS_TOKEN,
     YOUTUBE_CLIENT_ID,
     YOUTUBE_CLIENT_SECRET,
@@ -100,20 +103,26 @@ def _fetch_yt_stats(video_ids: list[str], access_token: str | None) -> dict[str,
     return out
 
 
-def _fetch_fb_post_stats(video_id: str, access_token: str) -> tuple[int, int]:
+def _fetch_fb_post_stats(video_id: str, access_token: str, own_page_id: str = "") -> tuple[int, int]:
+    """Fetches FB likes and real viewer comments (excluding our own Page's seed/auto-reply comments)."""
     if not (video_id and access_token):
         return 0, 0
     try:
         r = requests.get(
             f"https://graph.facebook.com/v21.0/{video_id}",
-            params={"fields": "likes.summary(true),comments.summary(true)", "access_token": access_token},
+            params={"fields": "likes.summary(true),comments.limit(25){from}", "access_token": access_token},
             timeout=8,
         )
         if r.status_code == 200:
             d = r.json()
             likes = int(((d.get("likes") or {}).get("summary") or {}).get("total_count", 0) or 0)
-            comments = int(((d.get("comments") or {}).get("summary") or {}).get("total_count", 0) or 0)
-            return likes, comments
+            raw_comments = (d.get("comments") or {}).get("data") or []
+            own_id = str(own_page_id or "").strip()
+            viewer_comments = sum(
+                1 for c in raw_comments
+                if not own_id or str(((c.get("from") or {}).get("id") or "")).strip() != own_id
+            )
+            return likes, viewer_comments
     except Exception:
         pass
     return 0, 0
@@ -135,6 +144,8 @@ def collect_channel_metrics(
     fb_token: str,
     yt_creds: tuple[str, str, str],
     category_key: str = "pillar",
+    fb_page_id: str = "",
+    has_yt_seed_comment: bool = False,
 ) -> dict:
     hist = _load_json(os.path.join(BASE_DIR, history_file), [])
     recent = [h for h in hist if isinstance(h, dict) and _is_within_days(h.get("timestamp", ""), 7)][:25]
@@ -154,9 +165,10 @@ def collect_channel_metrics(
         if yt_id and yt_id in yt_map:
             views += yt_map[yt_id]["views"]
             likes += yt_map[yt_id]["likes"]
-            comments += yt_map[yt_id]["comments"]
+            yt_c = yt_map[yt_id]["comments"]
+            comments += max(0, yt_c - 1) if has_yt_seed_comment else yt_c
         if fb_id and fb_token:
-            fl, fc = _fetch_fb_post_stats(str(fb_id), fb_token)
+            fl, fc = _fetch_fb_post_stats(str(fb_id), fb_token, own_page_id=fb_page_id)
             likes += fl
             comments += fc
 
@@ -294,6 +306,8 @@ def run_weekly_insights() -> dict:
             WEALTH_FB_ACCESS_TOKEN,
             (WEALTH_YOUTUBE_CLIENT_ID, WEALTH_YOUTUBE_CLIENT_SECRET, WEALTH_YOUTUBE_REFRESH_TOKEN),
             category_key="pillar",
+            fb_page_id=WEALTH_FB_PAGE_ID,
+            has_yt_seed_comment=False,
         ),
         "christian": collect_channel_metrics(
             "Jesus Hears You",
@@ -301,6 +315,8 @@ def run_weekly_insights() -> dict:
             CHRISTIAN_FB_ACCESS_TOKEN,
             (YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN),
             category_key="category",
+            fb_page_id=CHRISTIAN_FB_PAGE_ID,
+            has_yt_seed_comment=True,
         ),
         "news": collect_channel_metrics(
             "Tamil News",
@@ -308,6 +324,8 @@ def run_weekly_insights() -> dict:
             FB_ACCESS_TOKEN,
             (NEWS_YOUTUBE_CLIENT_ID, NEWS_YOUTUBE_CLIENT_SECRET, NEWS_YOUTUBE_REFRESH_TOKEN),
             category_key="category",
+            fb_page_id=FB_PAGE_ID,
+            has_yt_seed_comment=True,
         ),
     }
 
