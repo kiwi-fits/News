@@ -9,6 +9,7 @@ publishes to Facebook Reels + YouTube Shorts.
 """
 
 import argparse
+import io
 import json
 import os
 import re
@@ -16,6 +17,8 @@ import shutil
 import subprocess
 import tempfile
 import time
+import requests
+from PIL import Image
 
 from config import BASE_DIR, OUTPUT_DIR, BG_AUDIO_PATH, ENABLE_YOUTUBE_NEWS_PUBLISH
 from news_fetcher import fetch_latest_news
@@ -89,6 +92,22 @@ def collect_fresh_bulletin_stories(max_stories: int = 4) -> list[dict]:
     return picked[:max_stories]
 
 
+def _download_news_image(url: str, out_path: str) -> str:
+    """Downloads and validates an original news article image as a clean JPEG."""
+    if not url or not str(url).startswith(("http://", "https://")):
+        return ""
+    try:
+        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=12)
+        if r.status_code == 200 and len(r.content) > 8000:
+            img = Image.open(io.BytesIO(r.content)).convert("RGB")
+            if img.width >= 320 and img.height >= 200:
+                img.save(out_path, "JPEG", quality=90)
+                return out_path
+    except Exception:
+        pass
+    return ""
+
+
 def render_tamil_news_bulletin(stories_data: list[dict], out_video: str) -> str | None:
     """Renders the multi-story Tamil News Bulletin with Hyperframes + FFmpeg audio mux."""
     hf_dir = os.path.join(BASE_DIR, "news_hyperframes")
@@ -117,11 +136,18 @@ def render_tamil_news_bulletin(stories_data: list[dict], out_video: str) -> str 
                     shutil.copyfile(st["bg_video"], os.path.join(assets_dir, dst_name))
                     bg_rel = f"./assets/{dst_name}"
 
+                news_img_rel = ""
+                if st.get("news_image") and os.path.exists(st["news_image"]):
+                    img_dst = f"news_img_{idx}.jpg"
+                    shutil.copyfile(st["news_image"], os.path.join(assets_dir, img_dst))
+                    news_img_rel = f"./assets/{img_dst}"
+
                 hf_stories.append({
                     "badge": CATEGORY_BADGES.get((st.get("category") or "breaking").lower(), "முக்கிய செய்தி"),
                     "headline": st["headline"],
                     "summary": st["summary"],
                     "bgVideo": bg_rel,
+                    "newsImage": news_img_rel,
                     "start": round(cur_t, 2),
                     "end": round(cur_t + seg_dur, 2),
                 })
@@ -215,6 +241,10 @@ def run_tamil_news_bulletin(max_stories: int = 4, dry_run: bool = False) -> dict
         bg_vid = broll[0] if broll else ""
         if bg_vid:
             temp_files.append(bg_vid)
+        raw_img_path = os.path.join(OUTPUT_DIR, f"news_orig_{int(time.time())}_{idx}.jpg")
+        news_img = _download_news_image(art.get("image_url", ""), raw_img_path)
+        if news_img:
+            temp_files.append(news_img)
         stories_data.append({
             "article": art,
             "category": art.get("category", "breaking"),
@@ -223,6 +253,7 @@ def run_tamil_news_bulletin(max_stories: int = 4, dry_run: bool = False) -> dict
             "voice_path": v_path,
             "duration": dur,
             "bg_video": bg_vid,
+            "news_image": news_img,
         })
 
     if not stories_data:

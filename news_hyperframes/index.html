@@ -63,9 +63,13 @@
         const bgHtml = stItem.bgVideo
           ? `<video class="bg-media" src="${stItem.bgVideo}" muted playsinline loop preload="auto"></video>`
           : (stItem.bgImage ? `<img class="bg-media" src="${stItem.bgImage}" />` : `<div class="bg-media" style="background:radial-gradient(circle at 50% 30%, #1e293b, #080d1a)"></div>`);
+        const pipHtml = stItem.newsImage
+          ? `<div class="news-pip-card"><img class="news-pip-img" src="${stItem.newsImage}" /><div class="news-pip-tag">செய்திப் படம்</div></div>`
+          : "";
         el.innerHTML = `
           ${bgHtml}
           <div class="story-scrim"></div>
+          ${pipHtml}
           <div class="headline-stage">
             <div class="story-counter">செய்தி ${idx + 1} / ${stories.length} • ${esc(stItem.badge || "முக்கிய செய்தி")}</div>
             <div class="story-headline">${esc(stItem.headline)}</div>
@@ -91,6 +95,15 @@
 
         const bgMedia = el.querySelector(".bg-media");
         if (bgMedia) tl.fromTo(bgMedia, { scale: 1.0 }, { scale: 1.08, duration: sd, ease: "none" }, st);
+
+        const pipCard = el.querySelector(".news-pip-card");
+        const pipImg = el.querySelector(".news-pip-img");
+        if (pipCard) {
+          if (idx > 0) {
+            tl.fromTo(pipCard, { opacity: 0, y: 24, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "power3.out" }, st + 0.04);
+          }
+          if (pipImg) tl.fromTo(pipImg, { scale: 1.0 }, { scale: 1.1, duration: sd, ease: "none" }, st);
+        }
 
         // Phase 1: Headline enters crisply, holds ~2.3s, then fades & lifts out smoothly
         const hStage = el.querySelector(".headline-stage");
