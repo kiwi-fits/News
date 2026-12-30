@@ -416,14 +416,171 @@ def _build_overlay_chain(v_cur, snow_idx, xmas_idx, bell_idx, sub_idx, cta_idx=N
     return "".join(parts)
 
 
+def _build_divine_scenes(headline, subtitles, total_duration):
+    """Groups word timings into crisp 6-12 word devotional scenes for Hyperframes."""
+    import re as _re
+    if subtitles and isinstance(subtitles, list):
+        scenes = []
+        chunk = []
+        for w in subtitles:
+            txt = str(w.get("text") or w.get("word") or "").strip()
+            if not txt:
+                continue
+            chunk.append({
+                "text": txt,
+                "start": round(float(w.get("start", 0.0)), 3),
+                "end": round(float(w.get("end", float(w.get("start", 0.0)) + 0.25)), 3),
+            })
+            ends_sent = txt.endswith((".", "!", "?", ";"))
+            if len(chunk) >= 9 or (ends_sent and len(chunk) >= 4):
+                scenes.append({
+                    "text": " ".join(x["text"] for x in chunk),
+                    "words": chunk,
+                    "start": round(chunk[0]["start"], 2),
+                    "end": round(min(total_duration - 0.2, chunk[-1]["end"] + 0.3), 2),
+                })
+                chunk = []
+        if chunk:
+            scenes.append({
+                "text": " ".join(x["text"] for x in chunk),
+                "words": chunk,
+                "start": round(chunk[0]["start"], 2),
+                "end": round(min(total_duration - 0.2, chunk[-1]["end"] + 0.35), 2),
+            })
+        if scenes:
+            # Ensure non-overlapping boundaries
+            for i in range(len(scenes) - 1):
+                scenes[i]["end"] = max(scenes[i]["start"] + 0.6, min(scenes[i]["end"], scenes[i + 1]["start"]))
+            return scenes
+
+    # Fallback: split headline into 2-3 devotional phrases
+    raw = [s.strip() for s in _re.split(r'(?<=[.!?])\s+', str(headline or "Jesus hears your prayer today.").strip()) if s.strip()]
+    seg = max(2.0, (total_duration - 1.0) / max(1, len(raw)))
+    return [{"text": s, "start": round(i * seg, 2), "end": round((i + 1) * seg, 2)} for i, s in enumerate(raw)]
+
+
+def compose_christian_reel_hyperframes(visual_path, voice_audio_path, voice_duration, headline, verse_reference=None, category="promise", subtitles=None, format_override=None):
+    """
+    Renders a cinematic 9:16 Divine Reel using Hyperframes (rotating across
+    'golden_glow', 'devotional_playbook', and 'heavenly_letter'), then muxes
+    Christopher voiceover + sidechain-ducked devotional BGM.
+    """
+    hf_dir = os.path.join(BASE_DIR, "christian_hyperframes")
+    if not (os.path.isdir(hf_dir) and shutil.which("npx")):
+        return None
+
+    import json as _json
+    import re as _re
+
+    total_dur = max(6.0, round(voice_duration + 0.35, 2))
+    assets_dir = os.path.join(hf_dir, "assets")
+    os.makedirs(assets_dir, exist_ok=True)
+
+    single_path = visual_path[0] if (isinstance(visual_path, (list, tuple)) and visual_path) else visual_path
+    bg_video, bg_image = "", ""
+    if single_path and os.path.exists(single_path):
+        ext = os.path.splitext(single_path)[1].lower()
+        dest_name = f"bg_media{ext or '.jpg'}"
+        dest_path = os.path.join(assets_dir, dest_name)
+        shutil.copyfile(single_path, dest_path)
+        if ext in (".mp4", ".mov", ".webm", ".mkv", ".m4v"):
+            bg_video = f"./assets/{dest_name}"
+        else:
+            bg_image = f"./assets/{dest_name}"
+
+    divine_format = format_override or random.choice(["golden_glow", "devotional_playbook", "heavenly_letter"])
+    scenes = _build_divine_scenes(headline, subtitles, total_dur)
+    payload = {
+        "duration": total_dur,
+        "format": divine_format,
+        "category": str(category or "DAILY PROMISE").upper(),
+        "verseRef": str(verse_reference or "").strip(),
+        "bgVideo": bg_video,
+        "bgImage": bg_image,
+        "scenes": scenes,
+    }
+    with open(os.path.join(hf_dir, "reel_data.js"), "w", encoding="utf-8") as f:
+        f.write("window.REEL_DATA = " + _json.dumps(payload, ensure_ascii=False, indent=2) + ";\n")
+
+    index_html_path = os.path.join(hf_dir, "index.html")
+    if os.path.exists(index_html_path):
+        with open(index_html_path, "r", encoding="utf-8") as f:
+            html_src = f.read()
+        html_src = _re.sub(r'data-duration="[^"]+"', f'data-duration="{total_dur:.2f}"', html_src, count=1)
+        with open(index_html_path, "w", encoding="utf-8") as f:
+            f.write(html_src)
+
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    out_video = os.path.join(OUTPUT_DIR, f"christian_reel_{time.time_ns()}.mp4")
+    raw_hf_mp4 = os.path.join(tempfile.gettempdir(), f"christian_hf_{time.time_ns()}.mp4")
+
+    try:
+        print(f"✨ Rendering Jesus Hears You Divine Reel with Hyperframes ({divine_format}, {total_dur:.1f}s, {len(scenes)} scenes)...")
+        subprocess.run(
+            ["npx", "--yes", "hyperframes@0.10.58", "render", "--output", raw_hf_mp4],
+            cwd=hf_dir,
+            check=True,
+            timeout=300,
+        )
+        if not (os.path.exists(raw_hf_mp4) and os.path.getsize(raw_hf_mp4) > 50000):
+            return None
+
+        ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
+        audio_dir = os.path.join(BASE_DIR, "assets", "audio")
+        bg_tracks = sorted(glob.glob(os.path.join(audio_dir, "christian_bg*.mp3")))
+        bg_music = random.choice(bg_tracks) if bg_tracks else (CHRISTIAN_BG_AUDIO_PATH if os.path.exists(CHRISTIAN_BG_AUDIO_PATH) else "")
+
+        if bg_music and os.path.exists(bg_music) and os.path.getsize(bg_music) > 50000:
+            a_filter = (
+                f"[1:a]volume=1.0,asplit=2[av1][av2];"
+                f"[2:a]volume=0.14,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
+                f"[abg][av1]sidechaincompress=threshold=0.035:ratio=4.0:attack=60:release=350[ducked];"
+                f"[av2][ducked]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
+            )
+            cmd = [
+                ffmpeg, "-y", "-i", raw_hf_mp4, "-i", voice_audio_path, "-stream_loop", "-1", "-i", bg_music,
+                "-filter_complex", a_filter, "-map", "0:v:0", "-map", "[aout]",
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-t", f"{total_dur:.2f}", "-movflags", "+faststart", out_video
+            ]
+        else:
+            cmd = [
+                ffmpeg, "-y", "-i", raw_hf_mp4, "-i", voice_audio_path,
+                "-map", "0:v:0", "-map", "1:a:0",
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                "-t", f"{total_dur:.2f}", "-movflags", "+faststart", out_video
+            ]
+        subprocess.run(cmd, check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return out_video if (os.path.exists(out_video) and os.path.getsize(out_video) > 50000) else None
+    except Exception as e:
+        print(f"Notice: Christian Hyperframes render fallback triggered ({e}); using FFmpeg composer.")
+        return None
+    finally:
+        if os.path.exists(raw_hf_mp4):
+            try:
+                os.remove(raw_hf_mp4)
+            except Exception:
+                pass
+
+
 def compose_christian_reel(visual_path, voice_audio_path, voice_duration, headline, verse_reference=None, category="promise", subtitles=None):
     """
     Composes a broadcast-quality 9:16 vertical Reel for 'Jesus Hears You':
-    - Supports multiple scene images with Ken Burns zoom & smooth transitions
-    - Word-by-word synchronized subtitles with automatic line clearing
-    - Gentle acoustic/piano sidechain ducking
-    - Returns: output_video_path
+    - Uses Hyperframes Divine Reel formats (golden_glow / devotional_playbook / heavenly_letter) first
+    - Automatically falls back to FFmpeg composer if Hyperframes is unavailable
     """
+    hf_out = compose_christian_reel_hyperframes(
+        visual_path=visual_path,
+        voice_audio_path=voice_audio_path,
+        voice_duration=voice_duration,
+        headline=headline,
+        verse_reference=verse_reference,
+        category=category,
+        subtitles=subtitles,
+    )
+    if hf_out:
+        return hf_out
+
     ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     out_video = os.path.join(OUTPUT_DIR, f"christian_reel_{time.time_ns()}.mp4")

@@ -113,6 +113,25 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
+      - name: Set up Node.js (for Hyperframes Divine Reels)
+        if: steps.check_local.outputs.should_run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Hyperframes Browser & npm
+        if: steps.check_local.outputs.should_run == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/puppeteer
+            ~/.cache/ms-playwright
+            ~/.cache/hyperframes
+            ~/.npm
+          key: ${{ runner.os }}-hyperframes-0.10.58
+          restore-keys: |
+            ${{ runner.os }}-hyperframes-
+
       - name: Ensure System Media Tools & Devotional Fonts
         if: steps.check_local.outputs.should_run == 'true'
         run: |
@@ -192,6 +211,7 @@ jobs:
           # Clean up any leftover video binaries
           rm -rf generated/* || true
 
+          git checkout -- christian_hyperframes/index.html christian_hyperframes/reel_data.js 2>/dev/null || true
           git add christian_history.json christian_state.json christian_seen_verses.json pixabay_seen.json replied_comments.json mac_heartbeat.json long_form_state.json analytics_state.json pending_uploads.json youtube_quota_state.json 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "No state changes to commit."

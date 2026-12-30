@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="./reel_data.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14.39" data-width="1080" data-height="1920">
+      <div id="bgHost"></div>
+      <div class="bg-scrim"></div>
+      <div class="light-rays" id="lightRays"></div>
+      <div class="dust-layer" id="dustLayer"></div>
+      <div class="gold-frame"></div>
+
+      <div class="top-header">
+        <div class="brand-pill" id="brandPill">✝ JESUS HEARS YOU</div>
+        <div class="verse-badge" id="verseBadge"></div>
+      </div>
+
+      <div id="scenes-layer"></div>
+
+      <div class="amen-cta" id="amenCta">
+        <div class="amen-main">🙏 Type "AMEN" &amp; Share This Blessing</div>
+        <div class="amen-sub">🇪🇸 AMÉN • 🇧🇷 AMÉM • Follow @JesusHearsYou</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <script>
+      const D = window.REEL_DATA || {};
+      const dur = Math.max(8, Number(D.duration) || 25);
+      const mode = D.format || "golden_glow";
+      const rootEl = document.getElementById("root");
+      rootEl.setAttribute("data-duration", String(dur));
+      rootEl.classList.add("mode-" + mode);
+      document.getElementById("verseBadge").textContent = D.verseRef ? `— ${D.verseRef} —` : "";
+
+      // Mount background video or image
+      const bgHost = document.getElementById("bgHost");
+      if (D.bgVideo) {
+        bgHost.innerHTML = `<video class="bg-media" id="bgMedia" src="${D.bgVideo}" muted playsinline loop preload="auto"></video>`;
+      } else if (D.bgImage) {
+        bgHost.innerHTML = `<img class="bg-media" id="bgMedia" src="${D.bgImage}" />`;
+      }
+
+      const HOLY = new Set(["jesus", "god", "lord", "christ", "peace", "grace", "miracle", "amen", "faith", "love", "hope", "refuge", "strength", "blessing", "prayer", "heals", "heaven"]);
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+      }
+      function renderWords(text) {
+        const parts = (text || "").match(/\S+\s*/g) || [];
+        return parts.map(part => {
+          const w = part.trim();
+          const clean = w.toLowerCase().replace(/[^a-z]/g, "");
+          const cls = HOLY.has(clean) ? " is-holy" : "";
+          return `<span class="w-tok${cls}">${esc(w)}</span>${part.length > w.length ? " " : ""}`;
+        }).join("");
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const bgEl = document.getElementById("bgMedia");
+      if (bgEl) {
+        tl.fromTo(bgEl, { scale: 1.0 }, { scale: 1.12, duration: dur, ease: "none" }, 0);
+      }
+      tl.fromTo("#lightRays", { opacity: 0.55, rotation: -3 }, { opacity: 0.95, rotation: 3, duration: dur, ease: "sine.inOut" }, 0);
+
+      // Drifting golden dust particles
+      const dustLayer = document.getElementById("dustLayer");
+      const pts = [[120, 1500, 18], [300, 1250, 14], [520, 1620, 22], [780, 1380, 16], [940, 1520, 20], [210, 880, 12], [860, 740, 16], [440, 960, 14], [690, 1120, 18], [160, 520, 14]];
+      pts.forEach(([px, py, ps], pi) => {
+        const d = document.createElement("div");
+        d.className = "dust";
+        d.style.cssText = `left:${px}px;top:${py}px;width:${ps}px;height:${ps}px;opacity:${0.4 + (pi % 3) * 0.2};`;
+        dustLayer.appendChild(d);
+        tl.to(d, { y: -420 - (pi % 4) * 90, x: (pi % 2 === 0 ? 55 : -55), duration: dur, ease: "none" }, 0);
+      });
+
+      const layer = document.getElementById("scenes-layer");
+      const scenes = D.scenes || [];
+      scenes.forEach((sc, idx) => {
+        const card = document.createElement("div");
+        card.className = "scene-card";
+        if (mode === "devotional_playbook") {
+          const isDark = idx % 2 === 0;
+          const tag = idx === 0 ? (D.category || "DAILY PROMISE") : (idx === scenes.length - 1 ? "PRAYER & BLESSING" : `REFLECTION 0${idx}`);
+          card.innerHTML = `<div class="playbook-card${isDark ? " is-dark" : ""}"><div class="pb-tag">${esc(tag)}</div><div class="pb-text">${renderWords(sc.text)}</div></div>`;
+        } else if (mode === "heavenly_letter") {
+          const head = idx === 0 ? "A MESSAGE FOR YOU TODAY" : (D.verseRef || "GOD'S PROMISE");
+          card.innerHTML = `<div class="letter-card"><div class="letter-head">${esc(head)}</div><div class="letter-body">${renderWords(sc.text)}</div></div>`;
+        } else {
+          card.innerHTML = `<div class="glow-quote">${renderWords(sc.text)}</div><div class="gold-divider"></div>`;
+        }
+        layer.appendChild(card);
+
+        const st = Math.max(0.0, Number(sc.start) || 0);
+        const en = Math.min(dur - 0.2, Number(sc.end) || (st + 3.5));
+        const sd = Math.max(0.6, en - st);
+
+        if (idx === 0) {
+          gsap.set(card, { opacity: 1 });
+        } else {
+          tl.fromTo(card, { opacity: 0, y: 28, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "power2.out" }, st);
+        }
+
+        const words = card.querySelectorAll(".w-tok");
+        if (words.length) {
+          if (idx === 0) {
+            // Frame-0 cover: first sentence starts clearly visible with soft gold emphasis
+            gsap.set(words, { opacity: 1, y: 0 });
+          } else if (Array.isArray(sc.words) && sc.words.length === words.length) {
+            words.forEach((wEl, wi) => {
+              const ws = Math.max(st, Number(sc.words[wi].start) || st);
+              tl.fromTo(wEl, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, Math.max(st, ws - 0.04));
+            });
+          } else {
+            const step = Math.min(0.14, Math.max(0.05, (sd * 0.72) / Math.max(1, words.length)));
+            tl.fromTo(words, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.16, stagger: step }, st + 0.1);
+          }
+        }
+
+        if (idx < scenes.length - 1) {
+          const exitAt = Math.max(st + 0.3, en - 0.28);
+          tl.to(card, { opacity: 0, y: -22, duration: 0.28, ease: "power2.in" }, exitAt);
+          tl.set(card, { visibility: "hidden" }, exitAt + 0.28);
+        }
+      });
+
+      const ctaStart = Math.max(0, dur - 3.0);
+      tl.fromTo("#amenCta", { opacity: 0, y: 36, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.5)" }, ctaStart);
+      tl.to("#progressFill", { scaleX: 1, duration: dur, ease: "none" }, 0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

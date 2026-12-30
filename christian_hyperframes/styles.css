@@ -1,0 +1,128 @@
+:root {
+  --serif: Georgia, "Liberation Serif", "DejaVu Serif", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Liberation Sans", Arial, sans-serif;
+  --gold: #fcd34d;
+  --gold-deep: #f59e0b;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 1080px; height: 1920px; overflow: hidden;
+  background: #0b0614; font-family: var(--serif); color: #ffffff;
+}
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+
+/* Full-Bleed Background Video / Image Layer */
+.bg-media {
+  position: absolute; inset: -40px; width: 1160px; height: 2000px;
+  object-fit: cover; z-index: 1;
+}
+.bg-scrim {
+  position: absolute; inset: 0; z-index: 2;
+  background: linear-gradient(180deg, rgba(10, 6, 20, 0.52) 0%, rgba(10, 6, 20, 0.28) 38%, rgba(10, 6, 20, 0.78) 78%, rgba(8, 4, 16, 0.94) 100%);
+}
+.mode-devotional_playbook .bg-scrim {
+  background: radial-gradient(circle at 50% 22%, rgba(36, 16, 66, 0.88) 0%, rgba(16, 7, 32, 0.94) 65%, rgba(9, 4, 18, 0.98) 100%);
+}
+.mode-heavenly_letter .bg-scrim {
+  background: radial-gradient(circle at 50% 35%, rgba(28, 16, 46, 0.55) 0%, rgba(10, 6, 20, 0.86) 85%);
+}
+
+/* Heavenly Light Rays + Floating Golden Dust */
+.light-rays {
+  position: absolute; top: -180px; left: 50%; width: 1400px; height: 1100px;
+  transform: translateX(-50%); z-index: 3; pointer-events: none;
+  background: conic-gradient(from 165deg at 50% 0%, transparent 0deg, rgba(252, 211, 77, 0.20) 14deg, transparent 28deg, rgba(254, 240, 138, 0.16) 44deg, transparent 60deg);
+}
+.dust-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+.dust {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(251, 191, 36, 0.35) 55%, rgba(251, 191, 36, 0) 100%);
+}
+
+/* Delicate Golden Frame */
+.gold-frame {
+  position: absolute; inset: 34px; border-radius: 28px; z-index: 6; pointer-events: none;
+  border: 2px solid rgba(252, 211, 77, 0.42);
+}
+
+/* Top Brand Pill */
+.top-header {
+  position: absolute; top: 86px; left: 68px; right: 68px; z-index: 12;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+}
+.brand-pill {
+  font-family: var(--sans); font-size: 26px; font-weight: 800; letter-spacing: 0.12em;
+  color: var(--gold); text-transform: uppercase;
+  background: rgba(16, 8, 30, 0.72); border: 2px solid rgba(252, 211, 77, 0.65);
+  padding: 12px 34px; border-radius: 999px;
+}
+.verse-badge {
+  font-family: var(--sans); font-size: 28px; font-weight: 800; letter-spacing: 0.14em;
+  color: #fef3c7; text-transform: uppercase; opacity: 0.92;
+}
+
+/* Scenes Layer */
+#scenes-layer { position: absolute; inset: 0; z-index: 15; }
+.scene-card {
+  position: absolute; inset: 0; opacity: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 280px 84px 320px; text-align: center;
+}
+
+/* Format 1: Golden Scripture Glow */
+.glow-quote {
+  font-size: 62px; font-weight: 700; line-height: 1.32; color: #ffffff;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.78);
+}
+.gold-divider {
+  width: 240px; height: 4px; border-radius: 4px; margin: 34px auto 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* Format 2: Royal Purple & Warm Cream Devotional Playbook */
+.playbook-card {
+  width: 100%; border-radius: 36px; padding: 62px 54px;
+  background: rgba(253, 248, 240, 0.96); color: #1e1035;
+  border: 3px solid rgba(252, 211, 77, 0.85);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+}
+.playbook-card.is-dark {
+  background: rgba(24, 11, 46, 0.92); color: #ffffff;
+}
+.pb-tag {
+  font-family: var(--sans); font-size: 24px; font-weight: 800; letter-spacing: 0.14em;
+  color: #b45309; text-transform: uppercase; margin-bottom: 24px;
+}
+.playbook-card.is-dark .pb-tag { color: var(--gold); }
+.pb-text { font-size: 54px; font-weight: 700; line-height: 1.34; }
+
+/* Format 3: Heavenly Letter */
+.letter-card {
+  width: 100%; border-radius: 34px; padding: 58px 52px;
+  background: rgba(18, 10, 32, 0.78);
+  border: 2px solid rgba(252, 211, 77, 0.65);
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.48), inset 0 0 40px rgba(252, 211, 77, 0.10);
+}
+.letter-head {
+  font-family: var(--sans); font-size: 26px; font-weight: 800; letter-spacing: 0.12em;
+  color: var(--gold); text-transform: uppercase; margin-bottom: 26px;
+}
+.letter-body { font-size: 54px; font-weight: 700; line-height: 1.36; color: #fffbeb; }
+
+/* Word-Synced Highlighting */
+.w-tok { display: inline-block; opacity: 0; padding: 0 4px; }
+.w-tok.is-holy { color: var(--gold); font-weight: 900; }
+
+/* Closing AMEN CTA Card */
+.amen-cta {
+  position: absolute; bottom: 165px; left: 76px; right: 76px; z-index: 25; opacity: 0;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95));
+  border: 3px solid #fef3c7; border-radius: 32px; padding: 26px 36px;
+  text-align: center; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+}
+.amen-main { font-family: var(--sans); font-size: 38px; font-weight: 900; color: #1a0b2e; }
+.amen-sub { font-family: var(--sans); font-size: 26px; font-weight: 800; color: #fffbeb; margin-top: 8px; }
+
+/* Gold Progress Bar */
+.progress-track { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: rgba(255,255,255,0.18); z-index: 30; }
+.progress-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #f59e0b, #fcd34d, #fef08a); transform-origin: left center; transform: scaleX(0); }
