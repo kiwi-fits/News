@@ -1,75 +1,75 @@
 {
-  "updated_at": "2026-12-28 03:00:29",
+  "updated_at": "2026-12-30 09:30:18",
   "metrics_summary": {
     "wealth": {
       "posts_analyzed": 25,
       "total_views": 0,
-      "total_likes": 1,
-      "total_comments": 25
+      "total_likes": 2,
+      "total_comments": 0
     },
     "christian": {
       "posts_analyzed": 10,
       "total_views": 0,
-      "total_likes": 13,
-      "total_comments": 13
+      "total_likes": 27,
+      "total_comments": 2
     },
     "news": {
       "posts_analyzed": 25,
       "total_views": 0,
       "total_likes": 0,
-      "total_comments": 25
+      "total_comments": 0
     }
   },
   "wealth": {
     "top_pillars": [
       "money_habits",
-      "investing"
+      "ai_tools"
     ],
-    "winning_hook_formula": "Combine pop-culture references like video games with practical budgeting advice to capture initial curiosity.",
-    "avoid_angles": "Avoid generic repetitive listicles about free AI prompts that fail to drive engagement.",
+    "winning_hook_formula": "Use direct, benefit-driven hooks focusing on saved time or practical budgeting results.",
+    "avoid_angles": "Avoid speculative industry news and broad corporate commentary that fail to engage the audience.",
     "content_directives": [
-      "Incorporate trending entertainment and gaming analogies into financial tips.",
-      "Drive community interaction in the comments to boost engagement metrics.",
-      "Keep hooks punchy and relatable to everyday financial struggles."
+      "Focus scripts strictly on actionable financial tips and free AI prompts.",
+      "Keep hook delivery under 3 seconds with a clear value proposition.",
+      "Incorporate relatable comparisons to boost early engagement."
     ],
     "top_hooks": [
+      "3 Free AI Prompts That Save 5 Hours Every Week",
       "GTA VI graphics took years, your budget shouldn't",
-      "ChatGPT says skip the morning coffee",
-      "Even AI cannot fix lifestyle inflation"
+      "Meta says humans will stop working forever"
     ]
   },
   "christian": {
     "top_pillars": [
       "general"
     ],
-    "winning_hook_formula": "Use athletic and competitive metaphors combined with comforting spiritual promises.",
-    "avoid_angles": "Avoid overly dense descriptive phrases that lack a strong emotional or motivational trigger.",
+    "winning_hook_formula": "Lead with comforting scripture verses or vivid metaphors relating everyday stress to divine refuge.",
+    "avoid_angles": "Avoid overly abstract poetic phrasing that lacks a direct emotional anchor.",
     "content_directives": [
-      "Lean into athletic perseverance and championship analogies to build resilience.",
-      "Maintain a comforting yet empowering tone for daily devotionals.",
-      "Focus on direct calls to rest and spiritual victory."
+      "Center every script around well-known, comforting Bible verses.",
+      "Use strong emotional hooks that address immediate feelings of stress or weariness.",
+      "Keep series formatting clear, such as explicit day counters."
     ],
     "top_hooks": [
-      "Day 5 of 7: Come to Me, all you who are weary, and I will give you rest",
-      "Like an athlete pushing through final fatigue, God renews your unyielding strength today.",
-      "Even the most complex equations of your life are perfectly solved in His grace."
+      "The name of the Lord is a strong tower; the righteous run to it and are safe",
+      "Like a tiny mustard seed planted in faith, God grows your quiet prayers into mighty miracl",
+      "When life feels like a high-speed car chase of sudden stress, God is your refuge."
     ]
   },
   "news": {
     "top_pillars": [
       "general"
     ],
-    "winning_hook_formula": "Lead with high-stakes local incidents, arrests, and community conflicts to spark immediate commentary.",
-    "avoid_angles": "Avoid dry economic updates and sports celebrity gossip that fail to generate comment activity.",
+    "winning_hook_formula": "Highlight local human interest stories and urgent community developments with emotional resonance.",
+    "avoid_angles": "Avoid dry administrative updates and standard procedural announcements without a human element.",
     "content_directives": [
-      "Focus on breaking local news, legal updates, and regional controversies.",
-      "Frame headlines to encourage active discussion in the comments section.",
-      "Keep regional reporting direct and focused on major community events."
+      "Prioritize community-centric human interest stories over bureaucratic announcements.",
+      "Frame news headlines to emphasize local impact and emotional curiosity.",
+      "Ensure breaking news hooks immediately state the core event without fluff."
     ],
     "top_hooks": [
-      "மகனை பாடசாலையில் சேர்க்கச் சென்ற தாயிடம் அத்துமீறிய அதிபர் கைது!",
-      "அதி சொகுசு காரில் போதைப்பொருள் விநியோகம்: 'டொக்டர்' கைது!",
-      "நாமல் ராஜபக்சவின் விடுதலைக்காக களமிறங்கும் மதத்தலைவர்கள்: நூறு சர்வமத வழிபாடுகளுக்கு ஏற்பா"
+      "இலங்கை கிரிக்கெட் வீரரின் பணப்பையை மீட்ட இந்தியர்: நெகிழ்ச்சி சம்பவம்!",
+      "பல்கலைக்கழக அனுமதிக்கான விண்ணப்பங்கள் ஜனவரி இரண்டாம் வாரம் ஆரம்பம் - ஆணைக்குழு அறிவிப்பு",
+      "தாய் வெளிநாட்டில்..! ஐஸ்கிரீம் சாப்பிட்ட ஒரே குடும்பத்தை சேர்ந்த சிறுவர்களுக்கு நேர்ந்த வி"
     ]
   }
 }

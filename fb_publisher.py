@@ -227,12 +227,15 @@ def publish_reel_to_facebook(video_path, headline, caption, article_link=None, e
 
 def publish_christian_reel_to_facebook(video_path, headline, caption):
     """
-    Publishes a reel specifically to the 'Jesus Hears You' Facebook Page.
+    Publishes a reel specifically to the 'Jesus Hears You' Facebook Page,
+    appending Spanish & Portuguese engagement lines for LATAM reach.
     """
+    latam_line = "\n\n🇪🇸 Escribe AMÉN si confías en Jesús hoy 🙏\n🇧🇷 Digite AMÉM se você confia em Jesus hoje 🙏"
+    full_caption = caption if ("AMÉN" in (caption or "") or "AMÉM" in (caption or "")) else f"{(caption or '').rstrip()}{latam_line}"
     return publish_reel_to_facebook(
         video_path=video_path,
         headline=headline,
-        caption=caption,
+        caption=full_caption,
         page_id=CHRISTIAN_FB_PAGE_ID,
         access_token=CHRISTIAN_FB_ACCESS_TOKEN
     )

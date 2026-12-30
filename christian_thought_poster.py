@@ -72,13 +72,13 @@ def generate_jesus_thought() -> dict:
     if GEMINI_API_KEY:
         prompt = (
             "You are the writer for 'Jesus Hears You', a warm, comforting Christian Facebook Page.\n"
-            "Write ONE deeply encouraging, shareable daily Christian thought for a 1:1 square image poster.\n"
+            "Write ONE deeply comforting, direct Bible-promise Christian thought for a 1:1 square image poster (direct comforting scripture promises perform best).\n"
             "Return ONLY valid JSON with these exact keys:\n"
-            '- "theme": short 2-word uppercase label (e.g. "MORNING PEACE", "GOD\'S PROMISE", "DAILY GRACE")\n'
-            '- "thought": 12 to 22 words of heartfelt, uplifting Christian encouragement (plain English, no emojis, no quotes around it)\n'
-            '- "verse_ref": matching Bible verse reference (e.g. "Isaiah 41:10", "Psalm 23:1", "Philippians 4:13")\n'
-            '- "caption": warm 2-line Facebook post caption inviting readers to type AMEN, plus 6 hashtags including #JesusHearsYou #DailyBlessing #JesusLovesYou #Faith #BibleVerse #Amen\n'
-            '- "seed_comment": 1-line warm engagement comment asking viewers to type AMEN or share a prayer request'
+            '- "theme": short 2-word uppercase label (e.g. "GOD\'S PROMISE", "STRONG TOWER", "DAILY PEACE")\n'
+            '- "thought": 12 to 22 words of direct, heartfelt Bible-based encouragement (plain English, no emojis, no quotes around it)\n'
+            '- "verse_ref": exact matching Bible verse reference (e.g. "Proverbs 18:10", "Isaiah 41:10", "Psalm 23:1")\n'
+            '- "caption": warm English 2-line Facebook caption inviting readers to type AMEN, followed by a 1-line Spanish translation (starting with 🇪🇸) and a 1-line Portuguese translation (starting with 🇧🇷), plus 6 hashtags including #JesusHearsYou #DailyBlessing #JesusLovesYou #DiosTeBendiga #DeusTeAbençoe #Amen\n'
+            '- "seed_comment": 1-line warm engagement comment in English + Spanish/Portuguese asking viewers to type AMEN / AMÉN / AMÉM'
         )
         for model_name in ("gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.0-flash"):
             try:
@@ -118,8 +118,14 @@ def generate_jesus_thought() -> dict:
         "theme": theme,
         "thought": thought,
         "verse_ref": verse_ref,
-        "caption": f"✨ {thought}\n\nType AMEN if you receive this blessing today! 🙏\n\n#JesusHearsYou #DailyBlessing #JesusLovesYou #Faith #BibleVerse #Amen",
-        "seed_comment": "🙏 Type AMEN below if you trust Jesus with your day! Share a prayer request if you need one.",
+        "caption": (
+            f"✨ {thought}\n\n"
+            f"🙏 Type AMEN if you receive this blessing today!\n"
+            f"🇪🇸 Escribe AMÉN si confías en Jesús hoy 🙏\n"
+            f"🇧🇷 Digite AMÉM se você confia em Jesus hoje 🙏\n\n"
+            f"#JesusHearsYou #DailyBlessing #JesusLovesYou #DiosTeBendiga #DeusTeAbençoe #Amen"
+        ),
+        "seed_comment": "🙏 Type AMEN / AMÉN / AMÉM below if you trust Jesus with your day! ❤️",
     }
 
 

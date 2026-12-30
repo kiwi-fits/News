@@ -473,6 +473,24 @@ def clear_old_pending_news(limit_per_feed=30):
         print(f"⚠️ [News Fresh Start] Error while baselining news feeds: {e}")
         return {"success": False, "error": str(e), "cleared_count": cleared_count}
 
+_DRY_ADMIN_KEYWORDS = (
+    "விண்ணப்பங்கள் கோரப்படுகின்றன",
+    "விண்ணப்பங்கள் ஆரம்பம்",
+    "விண்ணப்பிக்கலாம்",
+    "கால அவகாசம் நீடிப்பு",
+    "பரீட்சை அட்டவணை",
+    "பரீட்சை பெறுபேறு",
+    "அறிவித்தல் வெளியீடு",
+    "வர்த்தமானி அறிவித்தல்",
+)
+
+
+def is_dry_admin_notice(title: str) -> bool:
+    """Filters out dry procedural/administrative notices that get zero social engagement."""
+    t = (title or "").strip()
+    return any(k in t for k in _DRY_ADMIN_KEYWORDS)
+
+
 def create_ai_news_reel_for_article(article, auto_publish=False, publish_to_youtube=None):
     """
     Unified AI News Reel Generation Pipeline:
@@ -485,6 +503,9 @@ def create_ai_news_reel_for_article(article, auto_publish=False, publish_to_yout
     """
     prune_stale_media()
     raw_title = article.get("title", "")
+    if is_dry_admin_notice(raw_title):
+        print(f"⏭️ Skipping dry administrative notice for higher engagement: {raw_title[:60]}")
+        return {"success": False, "error": "SKIPPED_DRY_ADMIN_NOTICE"}
     print(f"🎬 Starting AI Reel Pipeline for: {raw_title[:60]}...")
 
     # Step 1: Media Extraction (Authentic Video Clip or High-Res Image)

@@ -215,11 +215,46 @@ def refresh_wealth_analytics() -> dict:
     return analytics
 
 
+def _generate_fresh_playbook_topic(pillar: str, seen: set) -> tuple[str, str, str] | None:
+    """Generates a fresh, save-worthy Money/AI Playbook topic via Gemini (beats RSS tech gossip)."""
+    if not GEMINI_API_KEY:
+        return None
+    prompt = (
+        f"You are a viral Personal Finance & AI Tools strategist for 'WealthPulse AI'.\n"
+        f"Pillar: {pillar}\n"
+        "Invent ONE ultra-practical, save-worthy 60-second playbook topic (NOT corporate tech gossip).\n"
+        "Examples of winning angles: '3 Free AI Prompts That Save 5 Hours a Week', 'The $5/Day Rule That Builds $100,000', "
+        "'Stop Keeping Cash in a 0.1% Savings Account', 'How to Turn 1 AI Skill Into $500/Week'.\n"
+        "Return ONLY valid JSON with keys:\n"
+        '- "title": punchy 6-10 word curiosity/benefit title\n'
+        '- "context": 2-3 sentences of concrete, actionable numbers/steps for the scriptwriter.'
+    )
+    data = _call_gemini_json(prompt)
+    if isinstance(data, dict) and data.get("title") and data.get("context"):
+        t = str(data["title"]).strip()
+        tid = hashlib.sha256(t.lower().encode()).hexdigest()[:12]
+        if tid not in seen:
+            return pillar, t, str(data["context"]).strip()
+    return None
+
+
 def fetch_fresh_topic(pillar_override: str | None = None, top_pillar: str | None = None) -> tuple[str, str, str]:
-    """Returns (pillar, title, context_snippet) from live RSS feeds or evergreen library."""
+    """Returns (pillar, title, context_snippet): 80% actionable Money/AI Playbooks, 20% live RSS."""
     seen = set(_load_json(WEALTH_SEEN_FILE, []))
 
-    # 1. Try live RSS feeds first (boost top-performing pillar ~50% of the time when auto)
+    # 1. 80% of the time: generate a fresh, save-worthy actionable Money/AI Playbook (proven higher engagement than RSS gossip)
+    if random.random() < 0.80:
+        if pillar_override and pillar_override != "auto":
+            target_p = pillar_override
+        elif top_pillar and random.random() < 0.55:
+            target_p = top_pillar
+        else:
+            target_p = random.choice(list(PILLARS.keys()))
+        fresh = _generate_fresh_playbook_topic(target_p, seen)
+        if fresh:
+            return fresh
+
+    # 2. 20% of the time (or fallback): Try live RSS feeds
     feeds = list(WEALTH_RSS_FEEDS)
     random.shuffle(feeds)
     if (not pillar_override or pillar_override == "auto") and top_pillar and random.random() < 0.5:
@@ -479,7 +514,7 @@ def generate_wealth_script(pillar: str, title: str, context: str, top_hooks: lis
             f"Topic: {title}\nContext: {context}\nPillar: {pillar}\n{hook_hint}{strat_block}\n"
             f"Return ONLY valid JSON with these keys:\n"
             f'- "headline": short punchy 5-8 word hook title\n'
-            f'- "script": 85-105 words of crisp, energetic spoken English (write ALL numbers, percentages, and dollar amounts as digits like $5, 50%, $100,000, 3x; no emojis, no markdown, educational only, ends with "Save this and follow WealthPulse AI.")\n'
+            f'- "script": 85-105 words of crisp, energetic spoken English (write ALL numbers, percentages, and dollar amounts as digits like $5, 50%, $100,000, 3x; no emojis, no markdown, educational only, ends with a punchy 1-word comment trigger like "Comment YES if you would try this, and follow WealthPulse AI.")\n'
             f'- "caption": 2-line engaging Facebook Reel caption with 6 relevant hashtags including #wealthpulseai #personalfinance #aitools\n'
             f'- "seed_comment": 1-line debate/engagement question asking viewers to comment YES/NO or share their favorite tool/habit\n'
             f'- "callout_label": short 2-3 word uppercase badge (e.g. "FREE AI TOOL", "KEY STAT", "MONEY RULE")\n'
