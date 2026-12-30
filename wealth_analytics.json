@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 16:29:45",
+  "updated_at": "2026-12-30 17:01:02",
   "top_pillar": "money_habits",
   "top_hooks": [
     "3 AI Prompts That Cut Waste",
@@ -7,7 +7,7 @@
     "3 Free AI Prompts To Slash Grocery Bills"
   ],
   "pillar_scores": {
-    "money_habits": 20.0,
+    "money_habits": 20.2,
     "ai_tools": 18.8,
     "side_hustle": 20.0
   },
@@ -15,8 +15,8 @@
     {
       "pillar": "money_habits",
       "headline": "3 AI Prompts That Cut Waste",
-      "score": 20,
-      "views": 0,
+      "score": 21,
+      "views": 1,
       "likes": 0,
       "comments": 1
     },
