@@ -1,5 +1,23 @@
 [
   {
+    "timestamp": "2026-12-30 07:02:44",
+    "pillar": "ai_tools",
+    "headline": "Meta says humans will stop working forever",
+    "voice": "en-US-BrianMultilingualNeural",
+    "heroes": [
+      "Robot",
+      "Credit card",
+      "Calendar",
+      "Airplane",
+      "Crown",
+      "Books"
+    ],
+    "fb_video_id": "1656917822352106",
+    "fb_reel_url": "https://www.facebook.com/reel/1656917822352106/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-30 04:03:30",
     "pillar": "money_habits",
     "headline": "Level up your retirement with free cash",
@@ -491,15 +509,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1190048183381294/",
     "youtube_video_id": "zHwOFelih7U",
     "youtube_url": "https://youtube.com/shorts/zHwOFelih7U"
-  },
-  {
-    "timestamp": "2026-12-24 15:04:33",
-    "pillar": "ai_tools",
-    "headline": "A friendship pendant now costs one thousand dollars",
-    "voice": "en-US-AvaMultilingualNeural",
-    "fb_video_id": "1825866515135703",
-    "fb_reel_url": "https://www.facebook.com/reel/1825866515135703/",
-    "youtube_video_id": "gmiHUrw-zJA",
-    "youtube_url": "https://youtube.com/shorts/gmiHUrw-zJA"
   }
 ]

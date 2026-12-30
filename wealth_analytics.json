@@ -1,19 +1,27 @@
 {
-  "updated_at": "2026-12-30 04:00:57",
+  "updated_at": "2026-12-30 07:01:01",
   "top_pillar": "money_habits",
   "top_hooks": [
     "GTA VI graphics took years, your budget shouldn't",
-    "Trump lets tough AI chip bill pass",
-    "AI skipped the apocalypse for cybersecurity jobs"
+    "Level up your retirement with free cash",
+    "Trump lets tough AI chip bill pass"
   ],
   "pillar_scores": {
-    "ai_tools": 18.9,
-    "money_habits": 23.3,
+    "money_habits": 22.5,
+    "ai_tools": 18.8,
     "side_hustle": 20.0,
     "investing": 20.0,
     "mindset": 20.0
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "Level up your retirement with free cash",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "ai_tools",
       "headline": "3 Free AI Prompts That Save 5 Hours Every Week",
@@ -81,14 +89,6 @@
     {
       "pillar": "ai_tools",
       "headline": "Google nerfed Gemini so hackers lose",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Geopolitics just changed your portfolio strategy",
       "score": 20,
       "views": 0,
       "likes": 0,
