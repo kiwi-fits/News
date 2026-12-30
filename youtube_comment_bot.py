@@ -17,6 +17,7 @@ from youtube_publisher import (
 from fb_comment_bot import (
     record_replied_comment,
     is_comment_already_replied,
+    has_replied_to_person_on_post,
     generate_pastoral_ai_reply,
     load_replied_comments
 )
@@ -329,7 +330,7 @@ def run_youtube_comment_reply_cycle(channel="christian", max_replies_per_cycle=1
             text = comm_snippet.get("textDisplay", "").strip()
             sender_name = comm_snippet.get("authorDisplayName", "Viewer")
 
-            # 1. Skip if already replied
+            # 1. Skip if already replied locally
             if is_comment_already_replied(cid) or is_comment_already_replied(thread_id):
                 continue
 
@@ -342,7 +343,19 @@ def run_youtube_comment_reply_cycle(channel="christian", max_replies_per_cycle=1
             if any(sc in text for sc in ["Heavenly Father, I pray", "Jesus said: 'Come to Me", "செய்தி மையம் AI-ஐ"]):
                 continue
 
-            # 3. Skip empty comments
+            # 3. Server-side guard: skip if our channel already replied in this YouTube thread
+            existing_replies = (thread.get("replies") or {}).get("comments") or []
+            if owner_channel_id and any(
+                ((r.get("snippet") or {}).get("authorChannelId") or {}).get("value") == owner_channel_id
+                for r in existing_replies
+            ):
+                continue
+
+            # 4. Enforce strict 1-reply-per-person-per-video rule
+            if has_replied_to_person_on_post(f"yt_{vid}", author_channel_id, sender_name):
+                continue
+
+            # 5. Skip empty comments
             if not text:
                 continue
 
@@ -369,7 +382,8 @@ def run_youtube_comment_reply_cycle(channel="christian", max_replies_per_cycle=1
                     reply_text=ai_reply,
                     commenter_name=sender_name,
                     post_id=f"yt_{vid}",
-                    reply_type="youtube_public"
+                    reply_type="youtube_public",
+                    commenter_id=author_channel_id,
                 )
                 replied_count += 1
                 results.append({

@@ -47,18 +47,24 @@ def save_replied_comments(data):
     except Exception as e:
         print(f"Notice: Failed to save replied comments: {e}")
 
-def record_replied_comment(comment_id, original_text, reply_text, commenter_name=None, post_id=None, reply_type="public"):
+def record_replied_comment(comment_id, original_text, reply_text, commenter_name=None, post_id=None, reply_type="public", commenter_id=None):
     """
-    Logs an answered comment to prevent duplicate responses.
+    Logs an answered comment to prevent duplicate responses (by comment ID AND by person+post).
     """
     data = load_replied_comments()
     cid_str = str(comment_id).strip()
     if cid_str not in data.get("replied_comment_ids", []):
         data.setdefault("replied_comment_ids", []).append(cid_str)
 
+    # Track 1-reply-per-person-per-post key
+    person_key = _build_person_post_key(post_id, commenter_id, commenter_name)
+    if person_key and person_key not in data.get("replied_post_users", []):
+        data.setdefault("replied_post_users", []).append(person_key)
+
     data.setdefault("replies", []).insert(0, {
         "comment_id": cid_str,
         "post_id": str(post_id or ""),
+        "commenter_id": str(commenter_id or ""),
         "commenter_name": commenter_name or "Viewer",
         "comment_text": original_text,
         "reply_text": reply_text,
@@ -68,11 +74,45 @@ def record_replied_comment(comment_id, original_text, reply_text, commenter_name
 
     if len(data["replied_comment_ids"]) > 1000:
         data["replied_comment_ids"] = data["replied_comment_ids"][-1000:]
-
+    if len(data.get("replied_post_users", [])) > 1500:
+        data["replied_post_users"] = data["replied_post_users"][-1500:]
     if len(data["replies"]) > 300:
         data["replies"] = data["replies"][:300]
 
     save_replied_comments(data)
+
+
+def _build_person_post_key(post_id, commenter_id=None, commenter_name=None):
+    pid = str(post_id or "").strip()
+    if not pid:
+        return ""
+    who = str(commenter_id or "").strip() or str(commenter_name or "").strip().lower()
+    if not who or who in ("viewer", "friend", "நண்பரே", "channel owner"):
+        return ""
+    return f"{pid}:{who}"
+
+
+def has_replied_to_person_on_post(post_id, commenter_id=None, commenter_name=None):
+    """Returns True if we already replied to this person on this post (enforces 1 reply per person)."""
+    key = _build_person_post_key(post_id, commenter_id, commenter_name)
+    if not key:
+        return False
+    data = load_replied_comments()
+    if key in data.get("replied_post_users", []):
+        return True
+    # Also check recent replies list for backwards compatibility
+    pid = str(post_id or "").strip()
+    who_id = str(commenter_id or "").strip()
+    who_name = str(commenter_name or "").strip().lower()
+    for r in data.get("replies", []):
+        if str(r.get("post_id", "")).strip() != pid:
+            continue
+        if who_id and str(r.get("commenter_id", "")).strip() == who_id:
+            return True
+        if who_name and str(r.get("commenter_name", "")).strip().lower() == who_name:
+            return True
+    return False
+
 
 def is_comment_already_replied(comment_id):
     data = load_replied_comments()
@@ -185,13 +225,17 @@ def fetch_recent_christian_video_ids(max_videos=6):
 
 def fetch_comments_for_video(video_id, access_token):
     """
-    Fetches comments on a Facebook video/reel via Graph API.
+    Fetches top-level comments (plus existing replies) on a Facebook video/reel via Graph API.
     """
     url = f"https://graph.facebook.com/v19.0/{video_id}/comments"
     try:
         resp = _session.get(
             url,
-            params={"fields": "id,message,from,created_time", "limit": 25, "access_token": access_token},
+            params={
+                "fields": "id,message,from,created_time,comments.limit(10){from}",
+                "limit": 25,
+                "access_token": access_token,
+            },
             timeout=12,
         )
         if resp.status_code == 200:
@@ -199,6 +243,16 @@ def fetch_comments_for_video(video_id, access_token):
     except Exception as e:
         print(f"Notice: Exception fetching comments for {video_id}: {redact_url_secrets(e)}")
     return []
+
+
+def _page_already_replied_on_fb(comm: dict, page_id: str) -> bool:
+    """Server-side guard: returns True if our Page already posted a reply under this comment."""
+    sub = (comm.get("comments") or {}).get("data") or []
+    for r in sub:
+        rf = r.get("from") or {}
+        if rf.get("id") and str(rf.get("id")) == str(page_id):
+            return True
+    return False
 
 def post_public_comment_reply(comment_id, reply_text, access_token):
     """
@@ -276,15 +330,19 @@ def run_christian_comment_reply_cycle(send_private_dms=False, max_replies_per_cy
             sender_id = sender.get("id")
             sender_name = sender.get("name") or "Friend"
 
-            # 1. Skip if missing id or already replied
-            if not cid or is_comment_already_replied(cid):
+            # 1. Skip if missing id, already replied locally, or already replied on FB servers
+            if not cid or is_comment_already_replied(cid) or _page_already_replied_on_fb(comm, CHRISTIAN_FB_PAGE_ID):
                 continue
 
             # 2. Skip if comment was made by the Page itself
             if sender_id and str(sender_id) == str(CHRISTIAN_FB_PAGE_ID):
                 continue
 
-            # 3. Skip empty comments
+            # 3. Enforce strict 1-reply-per-person-per-post rule
+            if has_replied_to_person_on_post(vid, sender_id, sender_name):
+                continue
+
+            # 4. Skip empty comments
             if not text:
                 continue
 
@@ -312,7 +370,8 @@ def run_christian_comment_reply_cycle(send_private_dms=False, max_replies_per_cy
                     reply_text=ai_reply,
                     commenter_name=sender_name,
                     post_id=vid,
-                    reply_type="public"
+                    reply_type="public",
+                    commenter_id=sender_id,
                 )
                 replied_count += 1
                 results.append({
@@ -473,18 +532,21 @@ def run_news_comment_reply_cycle(max_posts=6):
         for c in comments:
             cid = c.get("id")
             from_obj = c.get("from") or {}
-            if not cid or str(from_obj.get("id", "")) == str(FB_PAGE_ID) or is_comment_already_replied(cid):
+            sender_id = from_obj.get("id")
+            sender = from_obj.get("name") or "நண்பரே"
+            if not cid or str(sender_id or "") == str(FB_PAGE_ID) or is_comment_already_replied(cid) or _page_already_replied_on_fb(c, FB_PAGE_ID):
+                continue
+            if has_replied_to_person_on_post(vid, sender_id, sender):
                 continue
             text = (c.get("message") or "").strip()
             if not text:
                 continue
-            sender = from_obj.get("name") or "நண்பரே"
             reply = generate_news_ai_reply(text, commenter_name=sender) if generate_news_ai_reply else "உங்கள் கருத்துக்கு நன்றி! தொடர்ந்து செய்திகளுடன் இணைந்திருங்கள்."
             if not reply:
                 continue
             pub_res = post_public_comment_reply(cid, reply, FB_ACCESS_TOKEN)
             if pub_res.get("success"):
-                record_replied_comment(cid, text, reply, sender, vid, "news_fb_public")
+                record_replied_comment(cid, text, reply, sender, vid, "news_fb_public", commenter_id=sender_id)
                 replied_count += 1
                 time.sleep(1.2)
     return {"success": True, "replied_count": replied_count}
