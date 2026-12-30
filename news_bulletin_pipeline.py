@@ -81,7 +81,10 @@ def collect_fresh_bulletin_stories(max_stories: int = 4) -> list[dict]:
         title = (art.get("title") or "").strip()
         if not title or len(title) < 15:
             continue
-        if is_dry_admin_notice(title) or is_article_seen(art) or is_article_duplicate_topic(title, art.get("summary", "")):
+        if is_dry_admin_notice(title) or is_article_seen(art):
+            continue
+        is_dup, _ = is_article_duplicate_topic(title, art.get("summary", ""))
+        if is_dup:
             continue
         low = title.lower()[:45]
         if low in seen_titles:
