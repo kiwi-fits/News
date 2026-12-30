@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=1080, height=1920" />
     <link rel="stylesheet" href="./styles.css" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
     <script src="./reel_data.js"></script>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="14.39" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14.91" data-width="1080" data-height="1920">
       <div id="bgHost"></div>
       <div class="bg-scrim"></div>
       <div class="light-rays" id="lightRays"></div>
@@ -78,26 +79,47 @@
         tl.to(d, { y: -420 - (pi % 4) * 90, x: (pi % 2 === 0 ? 55 : -55), duration: dur, ease: "none" }, 0);
       });
 
+      function iconHtml(sc, idx) {
+        if (sc.lottieData) return `<div class="divine-icon-wrap"><div class="divine-lottie" id="dlottie-${idx}"></div></div>`;
+        return `<div class="divine-icon-wrap"><svg class="cross-svg" viewBox="0 0 120 120" fill="none">
+          <circle class="cross-halo" cx="60" cy="60" r="48" stroke="#fcd34d" stroke-width="2.5" opacity="0.5"/>
+          <path d="M60 18 V102 M34 46 H86" stroke="#fcd34d" stroke-width="10" stroke-linecap="round"/>
+        </svg></div>`;
+      }
+
       const layer = document.getElementById("scenes-layer");
       const scenes = D.scenes || [];
       scenes.forEach((sc, idx) => {
         const card = document.createElement("div");
         card.className = "scene-card";
+        const ic = iconHtml(sc, idx);
         if (mode === "devotional_playbook") {
           const isDark = idx % 2 === 0;
           const tag = idx === 0 ? (D.category || "DAILY PROMISE") : (idx === scenes.length - 1 ? "PRAYER & BLESSING" : `REFLECTION 0${idx}`);
-          card.innerHTML = `<div class="playbook-card${isDark ? " is-dark" : ""}"><div class="pb-tag">${esc(tag)}</div><div class="pb-text">${renderWords(sc.text)}</div></div>`;
+          card.innerHTML = `<div class="playbook-card${isDark ? " is-dark" : ""}">${ic}<div class="pb-tag">${esc(tag)}</div><div class="pb-text">${renderWords(sc.text)}</div></div>`;
         } else if (mode === "heavenly_letter") {
           const head = idx === 0 ? "A MESSAGE FOR YOU TODAY" : (D.verseRef || "GOD'S PROMISE");
-          card.innerHTML = `<div class="letter-card"><div class="letter-head">${esc(head)}</div><div class="letter-body">${renderWords(sc.text)}</div></div>`;
+          card.innerHTML = `<div class="letter-card">${ic}<div class="letter-head">${esc(head)}</div><div class="letter-body">${renderWords(sc.text)}</div></div>`;
         } else {
-          card.innerHTML = `<div class="glow-quote">${renderWords(sc.text)}</div><div class="gold-divider"></div>`;
+          card.innerHTML = `${ic}<div class="glow-quote">${renderWords(sc.text)}</div><div class="gold-divider"></div>`;
         }
         layer.appendChild(card);
 
         const st = Math.max(0.0, Number(sc.start) || 0);
         const en = Math.min(dur - 0.2, Number(sc.end) || (st + 3.5));
         const sd = Math.max(0.6, en - st);
+
+        const lEl = card.querySelector(".divine-lottie");
+        if (sc.lottieData && lEl && window.lottie) {
+          const anim = window.lottie.loadAnimation({ container: lEl, renderer: "svg", loop: true, autoplay: false, animationData: sc.lottieData });
+          const tf = Math.max(1, (sc.lottieData.op || 60) - (sc.lottieData.ip || 0));
+          const loops = Math.max(1, sd / Math.max(1.2, tf / (sc.lottieData.fr || 30)));
+          const proxy = { p: 0 };
+          anim.goToAndStop(0, true);
+          tl.to(proxy, { p: loops, duration: sd, ease: "none", onUpdate: () => anim.goToAndStop((proxy.p % 1) * tf, true) }, st);
+        }
+        const icWrap = card.querySelector(".divine-icon-wrap");
+        if (icWrap) tl.to(icWrap, { y: -12, duration: 1.1, repeat: Math.max(1, Math.floor(sd / 1.2)), yoyo: true, ease: "sine.inOut" }, st);
 
         if (idx === 0) {
           gsap.set(card, { opacity: 1 });

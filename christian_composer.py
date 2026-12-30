@@ -416,6 +416,67 @@ def _build_overlay_chain(v_cur, snow_idx, xmas_idx, bell_idx, sub_idx, cta_idx=N
     return "".join(parts)
 
 
+_DIVINE_LOTTIE_RULES = (
+    ("1f54a", ("peace", "spirit", "rest", "calm", "dove", "gentle", "quiet")),
+    ("1f64f", ("pray", "prayer", "amen", "trust", "hands", "lord", "kneel")),
+    ("1f56f", ("night", "dark", "darkness", "shadow", "candle", "weary", "tears")),
+    ("1f305", ("morning", "dawn", "new day", "arise", "sunrise", "awake", "tomorrow")),
+    ("2764", ("love", "heart", "mercy", "compassion", "grace", "family", "heal")),
+    ("1f31f", ("light", "shine", "star", "guide", "way", "path", "heaven")),
+    ("1f308", ("promise", "covenant", "storm", "rain", "miracle", "hope")),
+    ("2728", ("bless", "blessing", "joy", "glory", "favor", "praise")),
+)
+
+
+def _fetch_divine_lottie(codepoint: str, dest_dir: str):
+    """Downloads & caches a free Google Noto Animated Emoji Lottie JSON (Apache 2.0)."""
+    if not codepoint:
+        return None
+    import json as _json
+    import requests as _req
+    os.makedirs(dest_dir, exist_ok=True)
+    cache_p = os.path.join(dest_dir, f"lottie_{codepoint}.json")
+    if os.path.exists(cache_p) and os.path.getsize(cache_p) > 500:
+        try:
+            with open(cache_p, "r", encoding="utf-8") as f:
+                data = _json.load(f)
+            if isinstance(data, dict) and "layers" in data and "op" in data:
+                return data
+        except Exception:
+            pass
+    try:
+        r = _req.get(f"https://fonts.gstatic.com/s/e/notoemoji/latest/{codepoint}/lottie.json", timeout=10)
+        if r.status_code == 200 and len(r.content) > 500:
+            data = r.json()
+            if isinstance(data, dict) and "layers" in data and "op" in data:
+                with open(cache_p, "w", encoding="utf-8") as f:
+                    _json.dump(data, f, separators=(",", ":"))
+                return data
+    except Exception:
+        pass
+    return None
+
+
+def _attach_divine_icons(scenes: list[dict], assets_dir: str):
+    """Assigns a unique moving Noto Lottie devotional icon (or animated Golden Cross) per scene."""
+    used = set()
+    cycle = ["1f54a", "1f64f", "2728", "1f31f", "2764", "1f305", "1f56f", "1f308"]
+    for idx, sc in enumerate(scenes):
+        low = str(sc.get("text") or "").lower()
+        chosen_cp = None
+        for cp, kws in _DIVINE_LOTTIE_RULES:
+            if cp not in used and any(k in low for k in kws):
+                chosen_cp = cp
+                break
+        if not chosen_cp:
+            chosen_cp = next((c for c in cycle if c not in used), None)
+        if chosen_cp:
+            used.add(chosen_cp)
+            sc["lottieData"] = _fetch_divine_lottie(chosen_cp, assets_dir)
+        else:
+            sc["lottieData"] = None
+
+
 def _build_divine_scenes(headline, subtitles, total_duration):
     """Groups word timings into crisp 6-12 word devotional scenes for Hyperframes."""
     import re as _re
@@ -490,6 +551,7 @@ def compose_christian_reel_hyperframes(visual_path, voice_audio_path, voice_dura
 
     divine_format = format_override or random.choice(["golden_glow", "devotional_playbook", "heavenly_letter"])
     scenes = _build_divine_scenes(headline, subtitles, total_dur)
+    _attach_divine_icons(scenes, assets_dir)
     payload = {
         "duration": total_dur,
         "format": divine_format,
