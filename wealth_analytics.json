@@ -1,17 +1,25 @@
 {
-  "updated_at": "2026-12-30 15:01:33",
+  "updated_at": "2026-12-30 16:29:45",
   "top_pillar": "money_habits",
   "top_hooks": [
-    "GTA VI graphics took years, your budget shouldn't",
+    "3 AI Prompts That Cut Waste",
     "Cut Your Grocery Bill By 30 Percent",
     "3 Free AI Prompts To Slash Grocery Bills"
   ],
   "pillar_scores": {
-    "money_habits": 21.7,
+    "money_habits": 20.0,
     "ai_tools": 18.8,
     "side_hustle": 20.0
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "3 AI Prompts That Cut Waste",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "money_habits",
       "headline": "Cut Your Grocery Bill By 30 Percent",
@@ -79,14 +87,6 @@
     {
       "pillar": "money_habits",
       "headline": "Cuba flight chaos dodged your insurance",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Level up your time like GTA VI",
       "score": 20,
       "views": 0,
       "likes": 0,
