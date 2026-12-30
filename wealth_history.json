@@ -1,5 +1,24 @@
 [
   {
+    "timestamp": "2026-12-30 10:03:04",
+    "pillar": "money_habits",
+    "headline": "3 Free AI Prompts To Slash Grocery Bills",
+    "voice": "en-US-EmmaMultilingualNeural",
+    "heroes": [
+      "Shopping Cart",
+      "Chart increasing",
+      "Alarm clock",
+      "Key",
+      "Telescope",
+      "Battery",
+      "Magnet"
+    ],
+    "fb_video_id": "1755074232806950",
+    "fb_reel_url": "https://www.facebook.com/reel/1755074232806950/",
+    "youtube_video_id": null,
+    "youtube_url": null
+  },
+  {
     "timestamp": "2026-12-30 07:02:44",
     "pillar": "ai_tools",
     "headline": "Meta says humans will stop working forever",
@@ -499,15 +518,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/2041681359850683/",
     "youtube_video_id": "2s_J6xVKytA",
     "youtube_url": "https://youtube.com/shorts/2s_J6xVKytA"
-  },
-  {
-    "timestamp": "2026-12-25 04:05:00",
-    "pillar": "ai_tools",
-    "headline": "AI bots are gaslighting our daily routines",
-    "voice": "en-US-BrianMultilingualNeural",
-    "fb_video_id": "1190048183381294",
-    "fb_reel_url": "https://www.facebook.com/reel/1190048183381294/",
-    "youtube_video_id": "zHwOFelih7U",
-    "youtube_url": "https://youtube.com/shorts/zHwOFelih7U"
   }
 ]

@@ -1,19 +1,27 @@
 {
-  "updated_at": "2026-12-30 07:01:01",
+  "updated_at": "2026-12-30 10:01:10",
   "top_pillar": "money_habits",
   "top_hooks": [
     "GTA VI graphics took years, your budget shouldn't",
-    "Level up your retirement with free cash",
-    "Trump lets tough AI chip bill pass"
+    "Meta says humans will stop working forever",
+    "Level up your retirement with free cash"
   ],
   "pillar_scores": {
-    "money_habits": 22.5,
     "ai_tools": 18.8,
+    "money_habits": 22.5,
     "side_hustle": 20.0,
     "investing": 20.0,
     "mindset": 20.0
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "Meta says humans will stop working forever",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "money_habits",
       "headline": "Level up your retirement with free cash",
@@ -81,14 +89,6 @@
     {
       "pillar": "ai_tools",
       "headline": "AI hack just froze millions of accounts",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Google nerfed Gemini so hackers lose",
       "score": 20,
       "views": 0,
       "likes": 0,
