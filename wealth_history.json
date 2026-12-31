@@ -1,5 +1,23 @@
 [
   {
+    "timestamp": "2026-12-31 15:02:42",
+    "pillar": "mindset",
+    "headline": "Cut Your Grocery Bill in Half",
+    "voice": "en-US-BrianMultilingualNeural",
+    "heroes": [
+      "Bank",
+      "Trophy",
+      "Credit card",
+      "House",
+      "Brain",
+      "Battery"
+    ],
+    "fb_video_id": "1922440902517773",
+    "fb_reel_url": "https://www.facebook.com/reel/1922440902517773/",
+    "youtube_video_id": "IFd4LwQ5Cq4",
+    "youtube_url": "https://youtube.com/shorts/IFd4LwQ5Cq4"
+  },
+  {
     "timestamp": "2026-12-31 13:03:12",
     "pillar": "money_habits",
     "headline": "Stop Tracking Every Coffee With This Rule",
@@ -537,24 +555,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1152227757793522/",
     "youtube_video_id": null,
     "youtube_url": null
-  },
-  {
-    "timestamp": "2026-12-26 10:03:16",
-    "pillar": "ai_tools",
-    "headline": "SpaceX is launching AI servers into orbit",
-    "voice": "en-US-BrianMultilingualNeural",
-    "heroes": [
-      "Briefcase",
-      "Light bulb",
-      "satellite",
-      "Trophy",
-      "Hot beverage",
-      "Books",
-      "Coin"
-    ],
-    "fb_video_id": "4778127725846822",
-    "fb_reel_url": "https://www.facebook.com/reel/4778127725846822/",
-    "youtube_video_id": "6ABi8y1XKLM",
-    "youtube_url": "https://youtube.com/shorts/6ABi8y1XKLM"
   }
 ]

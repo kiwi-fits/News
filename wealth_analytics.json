@@ -1,17 +1,25 @@
 {
-  "updated_at": "2026-12-31 13:01:22",
+  "updated_at": "2026-12-31 15:00:57",
   "top_pillar": "money_habits",
   "top_hooks": [
+    "3 ChatGPT prompts cut grocery bills instantly",
     "3 AI Prompts That Cut Waste",
-    "Turn Five Dollars Daily Into One Hundred Thousand",
-    "3 ChatGPT prompts cut grocery bills instantly"
+    "Stop Tracking Every Coffee With This Rule"
   ],
   "pillar_scores": {
+    "money_habits": 20.4,
     "investing": 20.0,
-    "money_habits": 20.2,
-    "ai_tools": 18.0
+    "ai_tools": 17.5
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "Stop Tracking Every Coffee With This Rule",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "investing",
       "headline": "Turn Five Dollars Daily Into One Hundred Thousand",
@@ -23,8 +31,8 @@
     {
       "pillar": "money_habits",
       "headline": "3 ChatGPT prompts cut grocery bills instantly",
-      "score": 20,
-      "views": 0,
+      "score": 22,
+      "views": 2,
       "likes": 0,
       "comments": 1
     },
@@ -83,14 +91,6 @@
       "views": 0,
       "likes": 0,
       "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "3 Free AI Prompts That Save 5 Hours Every Week",
-      "score": 10,
-      "views": 0,
-      "likes": 1,
-      "comments": 0
     }
   ]
 }
