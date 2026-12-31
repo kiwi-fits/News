@@ -9,6 +9,7 @@ publishes to Facebook Reels + YouTube Shorts.
 """
 
 import argparse
+import datetime
 import io
 import json
 import os
@@ -93,6 +94,16 @@ def collect_fresh_bulletin_stories(max_stories: int = 4) -> list[dict]:
         picked.append(art)
     picked.sort(key=_score_tamil_hook_strength, reverse=True)
     return picked[:max_stories]
+
+
+def _get_bulletin_time_window() -> str:
+    """Returns the current 2-hour bulletin window in IST/SLST, e.g. '2:00 PM - 4:00 PM'."""
+    now = datetime.datetime.now()
+    end_hour = now.hour
+    start_dt = now.replace(minute=0, second=0, microsecond=0) - datetime.timedelta(hours=2)
+    end_dt = now.replace(minute=0, second=0, microsecond=0)
+    fmt = lambda dt: dt.strftime("%I:%M %p").lstrip("0")
+    return f"{fmt(start_dt)} - {fmt(end_dt)}"
 
 
 def _download_news_image(url: str, out_path: str) -> str:
@@ -280,12 +291,14 @@ def run_tamil_news_bulletin(max_stories: int = 3, dry_run: bool = False) -> dict
     if not rendered:
         return {"success": False, "error": "Hyperframes bulletin render failed."}
 
-    main_headline = f"🔴 முக்கிய செய்தி தொகுப்பு ({len(stories_data)} செய்திகள்) | {stories_data[0]['headline'][:65]}"
-    bullets = "\n".join(f"🔴 {i + 1}. {s['headline']}" for i, s in enumerate(stories_data))
+    time_window = _get_bulletin_time_window()
+    actual_stories = [s for s in stories_data if not str(s.get("headline", "")).startswith("இன்றைய ")] or stories_data
+    main_headline = f"🔴 முக்கிய செய்திகள் ({time_window}) | {actual_stories[0]['headline'][:58]}"
+    bullets = "\n".join(f"🔴 {i + 1}. {s['headline']}" for i, s in enumerate(actual_stories))
     caption = (
-        f"🔴 2 மணி நேர முக்கிய செய்தி தொகுப்பு | செய்தி மையம் AI\n\n"
+        f"🔴 முக்கிய செய்திகள் ({time_window}) | செய்தி மையம் AI\n\n"
         f"{bullets}\n\n"
-        f"💬 இதைப்பற்றி உங்கள் கருத்து என்ன? 1 முதல் {len(stories_data)} வரை கீழே கமெண்ட் செய்யுங்கள்! 👇\n\n"
+        f"💬 இதைப்பற்றி உங்கள் கருத்து என்ன? 1 முதல் {len(actual_stories)} வரை கீழே கமெண்ட் செய்யுங்கள்! 👇\n\n"
         f"#TamilNews #SriLankaNews #BreakingNews #SeithiMaiyamAI #TamilReels"
     )
 

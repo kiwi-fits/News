@@ -197,7 +197,7 @@ jobs:
             ARGS="$ARGS --youtube"
           fi
           echo "📺 Executing 2-Hour Tamil Breaking News Bulletin (Hyperframes)..."
-          python3 news_bulletin_pipeline.py --max-stories 4 || python run_cli.py $ARGS
+          python3 news_bulletin_pipeline.py --max-stories 3
 
       - name: Auto-Reply to YouTube Comments with AI
         if: steps.check_mac.outputs.should_run == 'true'
