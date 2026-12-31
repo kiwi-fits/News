@@ -1,0 +1,78 @@
+name: Jesus Hears You — 2D Animated Bible Storybook Reels
+
+on:
+  schedule:
+    # 2x daily at peak Philippines / LATAM / US devotional hours (12:00 UTC & 00:00 UTC)
+    - cron: '0 0,12 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: christian-storybook-bot
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish-storybook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Kolkata
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Python Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Set up Node.js (for Hyperframes 2D Storybook)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Hyperframes Browser & npm
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/hyperframes
+            ~/.cache/ms-playwright
+          key: ${{ runner.os }}-hyperframes-0.10.58
+
+      - name: Run 2D Animated Bible Storybook Pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CHRISTIAN_FB_PAGE_ID: ${{ secrets.CHRISTIAN_FB_PAGE_ID }}
+          CHRISTIAN_FB_ACCESS_TOKEN: ${{ secrets.CHRISTIAN_FB_ACCESS_TOKEN }}
+          ENABLE_YOUTUBE_CHRISTIAN_PUBLISH: ${{ secrets.ENABLE_YOUTUBE_CHRISTIAN_PUBLISH }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY_STATUS: ${{ secrets.YOUTUBE_PRIVACY_STATUS }}
+        run: |
+          python3 christian_storybook_pipeline.py
+
+      - name: Save 2D Storybook State
+        if: always()
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git checkout -- storybook_hyperframes/index.html storybook_hyperframes/reel_data.js 2>/dev/null || true
+          git add christian_storybook_seen.json christian_storybook_history.json 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "🎨 Update 2D Storybook State [skip ci]"
+            for attempt in 1 2 3; do
+              git pull --rebase -X ours origin main --quiet || true
+              git push origin main --quiet && break
+              sleep 3
+            done
+          fi
