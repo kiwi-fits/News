@@ -1,5 +1,24 @@
 [
   {
+    "timestamp": "2026-12-31 07:03:05",
+    "pillar": "money_habits",
+    "headline": "3 ChatGPT prompts cut grocery bills instantly",
+    "voice": "en-US-BrianMultilingualNeural",
+    "heroes": [
+      "Crown",
+      "Briefcase",
+      "Telescope",
+      "Direct hit",
+      "Compass",
+      "Coin",
+      "Puzzle piece"
+    ],
+    "fb_video_id": "1154457457403796",
+    "fb_reel_url": "https://www.facebook.com/reel/1154457457403796/",
+    "youtube_video_id": "X8pAeW39Nvc",
+    "youtube_url": "https://youtube.com/shorts/X8pAeW39Nvc"
+  },
+  {
     "timestamp": "2026-12-31 04:03:51",
     "pillar": "investing",
     "headline": "Build a dividend portfolio using AI",
@@ -535,23 +554,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/1547852083892030/",
     "youtube_video_id": "GEMaWehjSco",
     "youtube_url": "https://youtube.com/shorts/GEMaWehjSco"
-  },
-  {
-    "timestamp": "2026-12-25 17:03:16",
-    "pillar": "money_habits",
-    "headline": "Claude just bought your index fund",
-    "voice": "en-US-AndrewMultilingualNeural",
-    "heroes": [
-      "chart_increasing",
-      "Shield",
-      "Mobile phone",
-      "Chart increasing",
-      "Robot",
-      "Direct hit"
-    ],
-    "fb_video_id": "1843603006892429",
-    "fb_reel_url": "https://www.facebook.com/reel/1843603006892429/",
-    "youtube_video_id": "TjOTRDz07bA",
-    "youtube_url": "https://youtube.com/shorts/TjOTRDz07bA"
   }
 ]

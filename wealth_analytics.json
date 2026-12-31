@@ -1,17 +1,26 @@
 {
-  "updated_at": "2026-12-31 04:01:09",
+  "updated_at": "2026-12-31 07:01:06",
   "top_pillar": "money_habits",
   "top_hooks": [
     "3 AI Prompts That Cut Waste",
-    "Cut Your Grocery Bill Using ChatGPT",
-    "Cut Your Grocery Bill By 30 Percent"
+    "Build a dividend portfolio using AI",
+    "Cut Your Grocery Bill Using ChatGPT"
   ],
   "pillar_scores": {
+    "investing": 20.0,
     "money_habits": 20.3,
-    "ai_tools": 18.6,
+    "ai_tools": 18.3,
     "side_hustle": 20.0
   },
   "posts": [
+    {
+      "pillar": "investing",
+      "headline": "Build a dividend portfolio using AI",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "money_habits",
       "headline": "Cut Your Grocery Bill Using ChatGPT",
@@ -79,14 +88,6 @@
     {
       "pillar": "ai_tools",
       "headline": "AI skipped the apocalypse for cybersecurity jobs",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "money_habits",
-      "headline": "Leveling up needs more than 401k",
       "score": 20,
       "views": 0,
       "likes": 0,
