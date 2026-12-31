@@ -1,5 +1,23 @@
 [
   {
+    "timestamp": "2027-01-01 04:03:18",
+    "pillar": "money_habits",
+    "headline": "3 AI Automations That Save 500 Dollars",
+    "voice": "en-US-BrianMultilingualNeural",
+    "heroes": [
+      "Scissors",
+      "Automobile",
+      "Shield",
+      "Chart increasing",
+      "Magnet",
+      "Laptop"
+    ],
+    "fb_video_id": "1515864123839302",
+    "fb_reel_url": "https://www.facebook.com/reel/1515864123839302/",
+    "youtube_video_id": "iYLkqSfFBYY",
+    "youtube_url": "https://youtube.com/shorts/iYLkqSfFBYY"
+  },
+  {
     "timestamp": "2026-12-31 17:03:55",
     "pillar": "money_habits",
     "headline": "Trash the 50 30 20 budget rule",
@@ -536,25 +554,6 @@
     ],
     "fb_video_id": "1712103470659325",
     "fb_reel_url": "https://www.facebook.com/reel/1712103470659325/",
-    "youtube_video_id": null,
-    "youtube_url": null
-  },
-  {
-    "timestamp": "2026-12-26 15:06:13",
-    "pillar": "ai_tools",
-    "headline": "OpenAI agents just refused to make money",
-    "voice": "en-US-AvaMultilingualNeural",
-    "heroes": [
-      "Battery",
-      "Laptop",
-      "Alarm clock",
-      "Compass",
-      "House",
-      "Puzzle piece",
-      "Telescope"
-    ],
-    "fb_video_id": "1714940143473019",
-    "fb_reel_url": "https://www.facebook.com/reel/1714940143473019/",
     "youtube_video_id": null,
     "youtube_url": null
   }

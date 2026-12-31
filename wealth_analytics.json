@@ -1,18 +1,26 @@
 {
-  "updated_at": "2026-12-31 17:01:10",
+  "updated_at": "2027-01-01 04:01:37",
   "top_pillar": "money_habits",
   "top_hooks": [
     "3 ChatGPT prompts cut grocery bills instantly",
     "3 AI Prompts That Cut Waste",
-    "Cut Your Grocery Bill in Half"
+    "Trash the 50 30 20 budget rule"
   ],
   "pillar_scores": {
-    "mindset": 20.0,
     "money_habits": 20.5,
+    "mindset": 20.0,
     "investing": 20.0,
     "ai_tools": 17.5
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "Trash the 50 30 20 budget rule",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "mindset",
       "headline": "Cut Your Grocery Bill in Half",
@@ -80,14 +88,6 @@
     {
       "pillar": "money_habits",
       "headline": "3 Free AI Prompts To Slash Grocery Bills",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Meta says humans will stop working forever",
       "score": 20,
       "views": 0,
       "likes": 0,
