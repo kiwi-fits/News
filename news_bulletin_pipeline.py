@@ -215,9 +215,13 @@ def run_tamil_news_bulletin(max_stories: int = 3, dry_run: bool = False) -> dict
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     stories_data = []
     temp_files = []
-    # 2-Second Opening Teaser so viewers stay to watch all dots fill up
+    # 2-Second Opening Teaser with Lead Story's real news photo right at Frame 0
     teaser_text = f"இன்றைய {len(picked)} முக்கிய செய்திகள்! உடனே பாருங்கள்."
     t_path, t_dur = generate_tamil_voiceover(teaser_text)
+    lead_img_path = os.path.join(OUTPUT_DIR, f"news_orig_{int(time.time())}_lead.jpg")
+    lead_img = _download_news_image(picked[0].get("image_url", ""), lead_img_path)
+    if lead_img:
+        temp_files.append(lead_img)
     if t_path and os.path.exists(t_path):
         temp_files.append(t_path)
         stories_data.append({
@@ -228,6 +232,7 @@ def run_tamil_news_bulletin(max_stories: int = 3, dry_run: bool = False) -> dict
             "voice_path": t_path,
             "duration": max(2.0, min(3.2, float(t_dur or 2.2))),
             "bg_video": "",
+            "news_image": lead_img,
         })
     for idx, art in enumerate(picked):
         ai = process_story(art)
