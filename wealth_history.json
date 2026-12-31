@@ -1,5 +1,24 @@
 [
   {
+    "timestamp": "2026-12-31 10:02:53",
+    "pillar": "investing",
+    "headline": "Turn Five Dollars Daily Into One Hundred Thousand",
+    "voice": "en-US-AvaMultilingualNeural",
+    "heroes": [
+      "Shield",
+      "Rocket",
+      "Light bulb",
+      "Laptop",
+      "Hot beverage",
+      "Gem stone",
+      "Automobile"
+    ],
+    "fb_video_id": "2477880136352986",
+    "fb_reel_url": "https://www.facebook.com/reel/2477880136352986/",
+    "youtube_video_id": "h08WR-JQyHU",
+    "youtube_url": "https://youtube.com/shorts/h08WR-JQyHU"
+  },
+  {
     "timestamp": "2026-12-31 07:03:05",
     "pillar": "money_habits",
     "headline": "3 ChatGPT prompts cut grocery bills instantly",
@@ -536,23 +555,5 @@
     "fb_reel_url": "https://www.facebook.com/reel/4619277971619199/",
     "youtube_video_id": "LGmxZhuBWH0",
     "youtube_url": "https://youtube.com/shorts/LGmxZhuBWH0"
-  },
-  {
-    "timestamp": "2026-12-26 04:03:15",
-    "pillar": "ai_tools",
-    "headline": "Jensen Huang just broke the founder rule",
-    "voice": "en-US-AvaMultilingualNeural",
-    "heroes": [
-      "Brain",
-      "Laptop",
-      "Alarm clock",
-      "Puzzle piece",
-      "Money bag",
-      "Calendar"
-    ],
-    "fb_video_id": "1547852083892030",
-    "fb_reel_url": "https://www.facebook.com/reel/1547852083892030/",
-    "youtube_video_id": "GEMaWehjSco",
-    "youtube_url": "https://youtube.com/shorts/GEMaWehjSco"
   }
 ]

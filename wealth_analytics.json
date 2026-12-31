@@ -1,18 +1,26 @@
 {
-  "updated_at": "2026-12-31 07:01:06",
+  "updated_at": "2026-12-31 10:01:01",
   "top_pillar": "money_habits",
   "top_hooks": [
     "3 AI Prompts That Cut Waste",
-    "Build a dividend portfolio using AI",
-    "Cut Your Grocery Bill Using ChatGPT"
+    "3 ChatGPT prompts cut grocery bills instantly",
+    "Build a dividend portfolio using AI"
   ],
   "pillar_scores": {
+    "money_habits": 20.2,
     "investing": 20.0,
-    "money_habits": 20.3,
-    "ai_tools": 18.3,
+    "ai_tools": 18.0,
     "side_hustle": 20.0
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "3 ChatGPT prompts cut grocery bills instantly",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "investing",
       "headline": "Build a dividend portfolio using AI",
@@ -80,14 +88,6 @@
     {
       "pillar": "ai_tools",
       "headline": "Trump lets tough AI chip bill pass",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "AI skipped the apocalypse for cybersecurity jobs",
       "score": 20,
       "views": 0,
       "likes": 0,
