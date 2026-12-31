@@ -1,18 +1,25 @@
 {
-  "updated_at": "2026-12-31 10:01:01",
+  "updated_at": "2026-12-31 13:01:22",
   "top_pillar": "money_habits",
   "top_hooks": [
     "3 AI Prompts That Cut Waste",
-    "3 ChatGPT prompts cut grocery bills instantly",
-    "Build a dividend portfolio using AI"
+    "Turn Five Dollars Daily Into One Hundred Thousand",
+    "3 ChatGPT prompts cut grocery bills instantly"
   ],
   "pillar_scores": {
-    "money_habits": 20.2,
     "investing": 20.0,
-    "ai_tools": 18.0,
-    "side_hustle": 20.0
+    "money_habits": 20.2,
+    "ai_tools": 18.0
   },
   "posts": [
+    {
+      "pillar": "investing",
+      "headline": "Turn Five Dollars Daily Into One Hundred Thousand",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "money_habits",
       "headline": "3 ChatGPT prompts cut grocery bills instantly",
@@ -84,14 +91,6 @@
       "views": 0,
       "likes": 1,
       "comments": 0
-    },
-    {
-      "pillar": "ai_tools",
-      "headline": "Trump lets tough AI chip bill pass",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
     }
   ]
 }
