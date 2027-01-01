@@ -1,5 +1,25 @@
 [
   {
+    "timestamp": "2027-01-01 15:03:56",
+    "pillar": "money_habits",
+    "headline": "Stop Leaking 300 Dollars Every Month",
+    "voice": "en-US-BrianMultilingualNeural",
+    "heroes": [
+      "Shield",
+      "Balance scale",
+      "Laptop",
+      "Briefcase",
+      "Rocket",
+      "Compass",
+      "Battery",
+      "Books"
+    ],
+    "fb_video_id": "1109738812134172",
+    "fb_reel_url": "https://www.facebook.com/reel/1109738812134172/",
+    "youtube_video_id": "zrFwF4heYvQ",
+    "youtube_url": "https://youtube.com/shorts/zrFwF4heYvQ"
+  },
+  {
     "timestamp": "2027-01-01 13:03:36",
     "pillar": "money_habits",
     "headline": "Snap Your Fridge To Slash Grocery Bills",
@@ -540,24 +560,6 @@
     ],
     "fb_video_id": "30372862569069505",
     "fb_reel_url": "https://www.facebook.com/reel/30372862569069505/",
-    "youtube_video_id": null,
-    "youtube_url": null
-  },
-  {
-    "timestamp": "2026-12-27 10:02:57",
-    "pillar": "ai_tools",
-    "headline": "ChatGPT caves faster than your ex",
-    "voice": "en-US-EmmaMultilingualNeural",
-    "heroes": [
-      "House",
-      "Puzzle piece",
-      "Alarm clock",
-      "Credit card",
-      "Compass",
-      "Hot beverage"
-    ],
-    "fb_video_id": "1690054412798759",
-    "fb_reel_url": "https://www.facebook.com/reel/1690054412798759/",
     "youtube_video_id": null,
     "youtube_url": null
   }
