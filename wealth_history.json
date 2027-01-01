@@ -1,5 +1,23 @@
 [
   {
+    "timestamp": "2027-01-01 10:02:54",
+    "pillar": "money_habits",
+    "headline": "Cut 200 Dollars From Monthly Bills",
+    "voice": "en-US-EmmaMultilingualNeural",
+    "heroes": [
+      "Credit card",
+      "House",
+      "Mobile phone",
+      "Crown",
+      "Trophy",
+      "Bank"
+    ],
+    "fb_video_id": "1704754624632833",
+    "fb_reel_url": "https://www.facebook.com/reel/1704754624632833/",
+    "youtube_video_id": "EpQRjgDxLyM",
+    "youtube_url": "https://youtube.com/shorts/EpQRjgDxLyM"
+  },
+  {
     "timestamp": "2027-01-01 07:03:46",
     "pillar": "money_habits",
     "headline": "Stop tracking pennies with the three bucket rule",
@@ -538,23 +556,6 @@
     ],
     "fb_video_id": "1005561095674323",
     "fb_reel_url": "https://www.facebook.com/reel/1005561095674323/",
-    "youtube_video_id": null,
-    "youtube_url": null
-  },
-  {
-    "timestamp": "2026-12-27 04:03:13",
-    "pillar": "ai_tools",
-    "headline": "OpenAI's rogue AI just got engaged",
-    "voice": "en-US-BrianMultilingualNeural",
-    "heroes": [
-      "Direct hit",
-      "Light bulb",
-      "Books",
-      "Rocket",
-      "Money bag"
-    ],
-    "fb_video_id": "4273842546257509",
-    "fb_reel_url": "https://www.facebook.com/reel/4273842546257509/",
     "youtube_video_id": null,
     "youtube_url": null
   }
