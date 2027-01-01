@@ -1,5 +1,24 @@
 [
   {
+    "timestamp": "2027-01-01 07:03:46",
+    "pillar": "money_habits",
+    "headline": "Stop tracking pennies with the three bucket rule",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "heroes": [
+      "Money bag",
+      "Puzzle piece",
+      "Alarm clock",
+      "Robot",
+      "Hot beverage",
+      "Calendar",
+      "Potted plant"
+    ],
+    "fb_video_id": "29593075203634980",
+    "fb_reel_url": "https://www.facebook.com/reel/29593075203634980/",
+    "youtube_video_id": "LILuUn2sjqo",
+    "youtube_url": "https://youtube.com/shorts/LILuUn2sjqo"
+  },
+  {
     "timestamp": "2027-01-01 04:03:18",
     "pillar": "money_habits",
     "headline": "3 AI Automations That Save 500 Dollars",
@@ -536,24 +555,6 @@
     ],
     "fb_video_id": "4273842546257509",
     "fb_reel_url": "https://www.facebook.com/reel/4273842546257509/",
-    "youtube_video_id": null,
-    "youtube_url": null
-  },
-  {
-    "timestamp": "2026-12-26 17:04:04",
-    "pillar": "ai_tools",
-    "headline": "ChatGPT just took over your to do list",
-    "voice": "en-US-AndrewMultilingualNeural",
-    "heroes": [
-      "Brain",
-      "Calendar",
-      "Magnet",
-      "Airplane",
-      "Automobile",
-      "Bank"
-    ],
-    "fb_video_id": "1712103470659325",
-    "fb_reel_url": "https://www.facebook.com/reel/1712103470659325/",
     "youtube_video_id": null,
     "youtube_url": null
   }

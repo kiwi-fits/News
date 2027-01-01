@@ -1,18 +1,26 @@
 {
-  "updated_at": "2027-01-01 04:01:37",
+  "updated_at": "2027-01-01 07:01:23",
   "top_pillar": "money_habits",
   "top_hooks": [
+    "3 AI Automations That Save 500 Dollars",
     "3 ChatGPT prompts cut grocery bills instantly",
-    "3 AI Prompts That Cut Waste",
-    "Trash the 50 30 20 budget rule"
+    "3 AI Prompts That Cut Waste"
   ],
   "pillar_scores": {
-    "money_habits": 20.5,
+    "money_habits": 20.7,
     "mindset": 20.0,
     "investing": 20.0,
-    "ai_tools": 17.5
+    "ai_tools": 16.7
   },
   "posts": [
+    {
+      "pillar": "money_habits",
+      "headline": "3 AI Automations That Save 500 Dollars",
+      "score": 22,
+      "views": 2,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "money_habits",
       "headline": "Trash the 50 30 20 budget rule",
@@ -80,14 +88,6 @@
     {
       "pillar": "money_habits",
       "headline": "Cut Your Grocery Bill By 30 Percent",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "money_habits",
-      "headline": "3 Free AI Prompts To Slash Grocery Bills",
       "score": 20,
       "views": 0,
       "likes": 0,
