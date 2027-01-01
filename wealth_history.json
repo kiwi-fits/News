@@ -1,5 +1,24 @@
 [
   {
+    "timestamp": "2027-01-02 04:03:38",
+    "pillar": "money_habits",
+    "headline": "Stop budgeting and use these AI prompts",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "heroes": [
+      "Crown",
+      "Magnet",
+      "Credit card",
+      "House",
+      "Trophy",
+      "Bank",
+      "Hot beverage"
+    ],
+    "fb_video_id": "1181592191139235",
+    "fb_reel_url": "https://www.facebook.com/reel/1181592191139235/",
+    "youtube_video_id": "tLLM4CAetkY",
+    "youtube_url": "https://youtube.com/shorts/tLLM4CAetkY"
+  },
+  {
     "timestamp": "2027-01-01 17:02:57",
     "pillar": "ai_tools",
     "headline": "Three Free Prompts Saving Five Hours Weekly",
@@ -540,26 +559,6 @@
     ],
     "fb_video_id": "2393122161464618",
     "fb_reel_url": "https://www.facebook.com/reel/2393122161464618/",
-    "youtube_video_id": null,
-    "youtube_url": null
-  },
-  {
-    "timestamp": "2026-12-27 15:03:06",
-    "pillar": "investing",
-    "headline": "ChatGPT says skip the morning coffee",
-    "voice": "en-US-BrianMultilingualNeural",
-    "heroes": [
-      "Magnet",
-      "coin",
-      "Laptop",
-      "Calendar",
-      "Direct hit",
-      "Money bag",
-      "Rocket",
-      "Trophy"
-    ],
-    "fb_video_id": "1206929075120575",
-    "fb_reel_url": "https://www.facebook.com/reel/1206929075120575/",
     "youtube_video_id": null,
     "youtube_url": null
   }
