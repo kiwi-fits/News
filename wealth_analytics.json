@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 10:01:01",
+  "updated_at": "2027-01-01 13:01:19",
   "top_pillar": "money_habits",
   "top_hooks": [
     "Stop tracking pennies with the three bucket rule",
@@ -7,25 +7,33 @@
     "3 ChatGPT prompts cut grocery bills instantly"
   ],
   "pillar_scores": {
-    "money_habits": 21.1,
+    "money_habits": 21.4,
     "mindset": 20.0,
     "investing": 20.0,
-    "ai_tools": 15.0
+    "ai_tools": 20.0
   },
   "posts": [
     {
       "pillar": "money_habits",
+      "headline": "Cut 200 Dollars From Monthly Bills",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
+    {
+      "pillar": "money_habits",
       "headline": "Stop tracking pennies with the three bucket rule",
-      "score": 24,
-      "views": 4,
+      "score": 27,
+      "views": 7,
       "likes": 0,
       "comments": 1
     },
     {
       "pillar": "money_habits",
       "headline": "3 AI Automations That Save 500 Dollars",
-      "score": 23,
-      "views": 3,
+      "score": 24,
+      "views": 4,
       "likes": 0,
       "comments": 1
     },
@@ -82,14 +90,6 @@
       "headline": "Cut Your Grocery Bill Using ChatGPT",
       "score": 20,
       "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "money_habits",
-      "headline": "3 AI Prompts That Cut Waste",
-      "score": 22,
-      "views": 2,
       "likes": 0,
       "comments": 1
     }

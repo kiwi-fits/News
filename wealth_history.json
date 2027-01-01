@@ -1,5 +1,25 @@
 [
   {
+    "timestamp": "2027-01-01 13:03:36",
+    "pillar": "money_habits",
+    "headline": "Snap Your Fridge To Slash Grocery Bills",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "heroes": [
+      "Leafy Green",
+      "Airplane",
+      "Telescope",
+      "Direct hit",
+      "Gem stone",
+      "Light bulb",
+      "Brain",
+      "Coin"
+    ],
+    "fb_video_id": "2302906830639453",
+    "fb_reel_url": "https://www.facebook.com/reel/2302906830639453/",
+    "youtube_video_id": "MR6yjqbLuFU",
+    "youtube_url": "https://youtube.com/shorts/MR6yjqbLuFU"
+  },
+  {
     "timestamp": "2027-01-01 10:02:54",
     "pillar": "money_habits",
     "headline": "Cut 200 Dollars From Monthly Bills",
@@ -538,24 +558,6 @@
     ],
     "fb_video_id": "1690054412798759",
     "fb_reel_url": "https://www.facebook.com/reel/1690054412798759/",
-    "youtube_video_id": null,
-    "youtube_url": null
-  },
-  {
-    "timestamp": "2026-12-27 07:04:12",
-    "pillar": "ai_tools",
-    "headline": "Even AI cannot protect your crypto wallet",
-    "voice": "en-US-AndrewMultilingualNeural",
-    "heroes": [
-      "Mobile phone",
-      "Robot",
-      "Coin",
-      "Shield",
-      "Gem stone",
-      "Balance scale"
-    ],
-    "fb_video_id": "1005561095674323",
-    "fb_reel_url": "https://www.facebook.com/reel/1005561095674323/",
     "youtube_video_id": null,
     "youtube_url": null
   }
