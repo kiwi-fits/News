@@ -1,23 +1,30 @@
 {
-  "updated_at": "2027-01-01 15:00:55",
+  "updated_at": "2027-01-01 17:01:08",
   "top_pillar": "money_habits",
   "top_hooks": [
     "Stop tracking pennies with the three bucket rule",
     "3 AI Automations That Save 500 Dollars",
-    "3 ChatGPT prompts cut grocery bills instantly"
+    "Snap Your Fridge To Slash Grocery Bills"
   ],
   "pillar_scores": {
     "money_habits": 21.5,
     "mindset": 20.0,
-    "investing": 20.0,
-    "ai_tools": 20.0
+    "investing": 20.0
   },
   "posts": [
     {
       "pillar": "money_habits",
+      "headline": "Stop Leaking 300 Dollars Every Month",
+      "score": 20,
+      "views": 0,
+      "likes": 0,
+      "comments": 1
+    },
+    {
+      "pillar": "money_habits",
       "headline": "Snap Your Fridge To Slash Grocery Bills",
-      "score": 21,
-      "views": 1,
+      "score": 22,
+      "views": 2,
       "likes": 0,
       "comments": 1
     },
@@ -82,14 +89,6 @@
       "headline": "3 ChatGPT prompts cut grocery bills instantly",
       "score": 22,
       "views": 2,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "investing",
-      "headline": "Build a dividend portfolio using AI",
-      "score": 20,
-      "views": 0,
       "likes": 0,
       "comments": 1
     }
