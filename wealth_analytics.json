@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02 07:00:56",
+  "updated_at": "2027-01-02 10:00:50",
   "top_pillar": "money_habits",
   "top_hooks": [
     "Stop tracking pennies with the three bucket rule",
@@ -7,12 +7,20 @@
     "Snap Your Fridge To Slash Grocery Bills"
   ],
   "pillar_scores": {
+    "ai_tools": 20.5,
     "money_habits": 21.8,
-    "ai_tools": 20.0,
     "mindset": 20.0,
     "investing": 20.0
   },
   "posts": [
+    {
+      "pillar": "ai_tools",
+      "headline": "Three Free AI Prompts Saving Five Hours",
+      "score": 21,
+      "views": 1,
+      "likes": 0,
+      "comments": 1
+    },
     {
       "pillar": "money_habits",
       "headline": "Stop budgeting and use these AI prompts",
@@ -80,14 +88,6 @@
     {
       "pillar": "mindset",
       "headline": "Cut Your Grocery Bill in Half",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "money_habits",
-      "headline": "Stop Tracking Every Coffee With This Rule",
       "score": 20,
       "views": 0,
       "likes": 0,

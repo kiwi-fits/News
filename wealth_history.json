@@ -1,5 +1,24 @@
 [
   {
+    "timestamp": "2027-01-02 10:02:09",
+    "pillar": "investing",
+    "headline": "Stop waiting for ten thousand dollars",
+    "voice": "en-US-EmmaMultilingualNeural",
+    "heroes": [
+      "hourglass",
+      "Shield",
+      "Rocket",
+      "Laptop",
+      "Coin",
+      "Battery",
+      "Balance scale"
+    ],
+    "fb_video_id": "1754588322954157",
+    "fb_reel_url": "https://www.facebook.com/reel/1754588322954157/",
+    "youtube_video_id": "bJ2nVV2CxL0",
+    "youtube_url": "https://youtube.com/shorts/bJ2nVV2CxL0"
+  },
+  {
     "timestamp": "2027-01-02 07:02:57",
     "pillar": "ai_tools",
     "headline": "Three Free AI Prompts Saving Five Hours",
@@ -542,24 +561,6 @@
     ],
     "fb_video_id": "1174225621919682",
     "fb_reel_url": "https://www.facebook.com/reel/1174225621919682/",
-    "youtube_video_id": null,
-    "youtube_url": null
-  },
-  {
-    "timestamp": "2026-12-28 04:03:13",
-    "pillar": "ai_tools",
-    "headline": "Geopolitics just changed your portfolio strategy",
-    "voice": "en-US-EmmaMultilingualNeural",
-    "heroes": [
-      "Mobile phone",
-      "Alarm clock",
-      "Compass",
-      "Puzzle piece",
-      "Balance scale",
-      "Gem stone"
-    ],
-    "fb_video_id": "1719582249913946",
-    "fb_reel_url": "https://www.facebook.com/reel/1719582249913946/",
     "youtube_video_id": null,
     "youtube_url": null
   }
