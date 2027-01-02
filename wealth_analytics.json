@@ -1,97 +1,97 @@
 {
-  "updated_at": "2027-01-02 10:00:50",
+  "updated_at": "2027-01-02 13:01:01",
   "top_pillar": "money_habits",
   "top_hooks": [
     "Stop tracking pennies with the three bucket rule",
     "3 AI Automations That Save 500 Dollars",
-    "Snap Your Fridge To Slash Grocery Bills"
+    "Three Free AI Prompts Saving Five Hours"
   ],
   "pillar_scores": {
-    "ai_tools": 20.5,
-    "money_habits": 21.8,
-    "mindset": 20.0,
-    "investing": 20.0
+    "investing": 0.0,
+    "ai_tools": 1.0,
+    "money_habits": 2.0,
+    "mindset": 0.0
   },
   "posts": [
     {
+      "pillar": "investing",
+      "headline": "Stop waiting for ten thousand dollars",
+      "score": 0,
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
+    {
       "pillar": "ai_tools",
       "headline": "Three Free AI Prompts Saving Five Hours",
-      "score": 21,
-      "views": 1,
+      "score": 2,
+      "views": 2,
       "likes": 0,
-      "comments": 1
+      "comments": 0
     },
     {
       "pillar": "money_habits",
       "headline": "Stop budgeting and use these AI prompts",
-      "score": 20,
+      "score": 0,
       "views": 0,
       "likes": 0,
-      "comments": 1
+      "comments": 0
     },
     {
       "pillar": "ai_tools",
       "headline": "Three Free Prompts Saving Five Hours Weekly",
-      "score": 20,
+      "score": 0,
       "views": 0,
       "likes": 0,
-      "comments": 1
+      "comments": 0
     },
     {
       "pillar": "money_habits",
       "headline": "Stop Leaking 300 Dollars Every Month",
-      "score": 20,
+      "score": 0,
       "views": 0,
       "likes": 0,
-      "comments": 1
+      "comments": 0
     },
     {
       "pillar": "money_habits",
       "headline": "Snap Your Fridge To Slash Grocery Bills",
-      "score": 22,
+      "score": 2,
       "views": 2,
       "likes": 0,
-      "comments": 1
+      "comments": 0
     },
     {
       "pillar": "money_habits",
       "headline": "Cut 200 Dollars From Monthly Bills",
-      "score": 20,
+      "score": 0,
       "views": 0,
       "likes": 0,
-      "comments": 1
+      "comments": 0
     },
     {
       "pillar": "money_habits",
       "headline": "Stop tracking pennies with the three bucket rule",
-      "score": 28,
+      "score": 8,
       "views": 8,
       "likes": 0,
-      "comments": 1
+      "comments": 0
     },
     {
       "pillar": "money_habits",
       "headline": "3 AI Automations That Save 500 Dollars",
-      "score": 26,
+      "score": 6,
       "views": 6,
       "likes": 0,
-      "comments": 1
+      "comments": 0
     },
     {
       "pillar": "money_habits",
       "headline": "Trash the 50 30 20 budget rule",
-      "score": 20,
+      "score": 0,
       "views": 0,
       "likes": 0,
-      "comments": 1
-    },
-    {
-      "pillar": "mindset",
-      "headline": "Cut Your Grocery Bill in Half",
-      "score": 20,
-      "views": 0,
-      "likes": 0,
-      "comments": 1
+      "comments": 0
     }
   ]
 }
