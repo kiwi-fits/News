@@ -40,15 +40,15 @@
           return `<div class="line-chart-wrap">
             <svg class="line-svg" viewBox="0 0 920 440" fill="none">
               <path d="M50 380 H870" stroke="rgba(148,163,184,0.3)" stroke-width="4"/>
-              <path class="lc-path" d="M60 360 C260 350 420 280 560 190 S760 80 860 45" stroke="#34d399" stroke-width="14" stroke-linecap="round"/>
-              <circle class="lc-dot" cx="60" cy="360" r="16" fill="#60a5fa"/><circle class="lc-dot" cx="460" cy="240" r="16" fill="#fbbf24"/><circle class="lc-dot" cx="860" cy="45" r="20" fill="#34d399"/>
+              <path class="lc-path" d="M60 360 C260 350 420 280 560 190 S760 80 860 45" stroke="#a855f7" stroke-width="14" stroke-linecap="round"/>
+              <circle class="lc-dot" cx="60" cy="360" r="16" fill="#c084fc"/><circle class="lc-dot" cx="460" cy="240" r="16" fill="#fbbf24"/><circle class="lc-dot" cx="860" cy="45" r="20" fill="#a855f7"/>
             </svg>
             <div class="lc-labels">${pts.map(p => `<div class="lc-pt"><span class="lc-y">${esc(p.y)}</span><span class="lc-x">${esc(p.x)}</span></div>`).join("")}</div>
           </div>`;
         }
         if (comp === "donut_chart") {
           const sl = (Array.isArray(sc.slices) && sc.slices.length) ? sc.slices.slice(0, 3) : [{ label: "Needs", pct: 50, color: "blue" }, { label: "Wealth", pct: 20, color: "emerald" }, { label: "Fun", pct: 30, color: "amber" }];
-          const cmap = { blue: "#3b82f6", emerald: "#10b981", amber: "#f59e0b" };
+          const cmap = { blue: "#8b5cf6", purple: "#8b5cf6", violet: "#8b5cf6", emerald: "#10b981", amber: "#f59e0b" };
           const C = 1131; let off = 0;
           const arcs = sl.map((s, si) => {
             const len = C * (Math.max(5, Number(s.pct) || 33) / 100);
@@ -108,14 +108,14 @@
         }
         if (comp === "clock_gauge") {
           const isDark = sc.theme !== "light";
-          const face = isDark ? "#0d1629" : "#ffffff";
-          const stroke = isDark ? "#334155" : "#cbd5e1";
+          const face = isDark ? "#150b2b" : "#ffffff";
+          const stroke = isDark ? "#4c1d95" : "#ddd6fe";
           const pl = sc.pillLeft || "Before";
           const pr = sc.pillRight || "After";
           return `<div class="clock-wrap">
             <svg class="clock-svg" viewBox="0 0 360 360" fill="none">
               <circle cx="180" cy="180" r="152" fill="${face}" stroke="${stroke}" stroke-width="6"/>
-              <circle class="clock-arc" cx="180" cy="180" r="152" stroke="#60a5fa" stroke-width="10" stroke-linecap="round" stroke-dasharray="955" stroke-dashoffset="955" transform="rotate(-90 180 180)"/>
+              <circle class="clock-arc" cx="180" cy="180" r="152" stroke="#c084fc" stroke-width="10" stroke-linecap="round" stroke-dasharray="955" stroke-dashoffset="955" transform="rotate(-90 180 180)"/>
               <line class="hr-hand" x1="180" y1="180" x2="180" y2="108" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>
               <line class="min-hand" x1="180" y1="180" x2="246" y2="180" stroke="${isDark ? '#ffffff' : '#0f172a'}" stroke-width="8" stroke-linecap="round"/>
               <circle cx="180" cy="180" r="12" fill="#f59e0b"/>
@@ -154,6 +154,7 @@
             <div class="sub-pill"><div class="sub-inner">${renderWordCaption(sc.text || "")}</div></div>`;
         } else {
           card.innerHTML = `${topBarHtml}
+            ${idx === 0 && D.badge ? `<div class="hook-badge">${esc(D.badge)}</div>` : ""}
             <div class="scene-title">
               <span class="title-line">${esc(sc.title1)}</span>
               <span class="title-line ${accentCls}"><span class="title-accent-wrap">${esc(sc.title2)}<span class="title-underline"></span></span></span>
@@ -264,7 +265,7 @@
               const we = Math.max(ws + 0.14, Number(sc.words[wi].end) || (ws + 0.25));
               const isNum = wEl.classList.contains("is-number");
               tl.fromTo(wEl, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.1, ease: "power2.out" }, Math.max(st, ws - 0.04));
-              tl.to(wEl, { color: isNum ? "#fbbf24" : "#60a5fa", duration: 0.06 }, ws);
+              tl.to(wEl, { color: isNum ? "#fbbf24" : "#c084fc", duration: 0.06 }, ws);
               tl.to(wEl, { color: isNum ? "#fbbf24" : "#ffffff", duration: 0.12 }, we);
             });
           } else {

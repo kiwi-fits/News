@@ -896,7 +896,7 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         }
 
     ep_num = f"{(len(_load_json(WEALTH_HISTORY_FILE, [])) + 1):02d}"
-    palette_name = random.choice(["royal_purple", "indigo_coral", "royal_purple", "slate_emerald"])
+    palette_name = random.choice(["royal_purple", "indigo_coral"])
     reel_payload = {
         "duration": total_dur,
         "episode": ep_num,

@@ -78,10 +78,17 @@ html, body {
   padding: 6px 16px; border-radius: 10px;
   font-size: 22px; font-weight: 700;
 }
+.news-pip-badge {
+  position: absolute; top: 18px; right: 18px; z-index: 2;
+  background: linear-gradient(135deg, #e11d48, #be123c); color: #ffffff;
+  padding: 6px 16px; border-radius: 10px;
+  font-size: 22px; font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
 
-/* Phase 1: Safe-Zone Headline Stage (clears right icons & bottom UI) */
+/* Phase 1: Safe-Zone Headline Stage (clears right icons & lifted ticker) */
 .headline-stage {
-  position: absolute; left: 60px; right: 130px; bottom: 330px; z-index: 16;
+  position: absolute; left: 60px; right: 132px; bottom: 380px; z-index: 16;
   display: flex; flex-direction: column; gap: 22px;
 }
 .story-counter {
@@ -101,10 +108,18 @@ html, body {
   transform-origin: left center; transform: scaleX(0);
 }
 
-/* Phase 2: Safe-Zone 2-Line Rolling Subtitle Box (arrives smoothly after headline fades out) */
+/* Phase 2: Safe-Zone Persistent Gold Mini-Head + 2-Line Rolling Subtitle Box */
 .subtitle-stage {
-  position: absolute; left: 60px; right: 130px; bottom: 300px; z-index: 17;
+  position: absolute; left: 60px; right: 132px; bottom: 372px; z-index: 17;
+  display: flex; flex-direction: column; gap: 14px;
   opacity: 0;
+}
+.mini-head {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #080d1a;
+  padding: 12px 22px; border-radius: 14px;
+  font-size: 27px; font-weight: 700; line-height: 1.32;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 .sub-box {
   position: relative;
@@ -126,7 +141,7 @@ html, body {
 
 /* Safe-Zone Interactive Poll Outro (1 = YES / 2 = NO + Share Banner) */
 .poll-panel {
-  position: absolute; left: 60px; right: 130px; bottom: 290px; z-index: 18;
+  position: absolute; left: 60px; right: 132px; bottom: 380px; z-index: 18;
   display: flex; flex-direction: column; gap: 20px;
 }
 .poll-title {
@@ -148,9 +163,9 @@ html, body {
   box-shadow: 0 12px 28px rgba(251, 191, 36, 0.35);
 }
 
-/* Bottom Broadcast Ticker Bar */
+/* Lifted Broadcast Ticker Bar (clears Reels & Shorts bottom caption/UI overlay) */
 .ticker-bar {
-  position: absolute; left: 0; right: 0; bottom: 130px; height: 76px; z-index: 28;
+  position: absolute; left: 0; right: 0; bottom: 270px; height: 74px; z-index: 28;
   background: linear-gradient(90deg, #9f1239, #e11d48);
   display: flex; align-items: center; overflow: hidden;
   border-top: 3px solid var(--gold); border-bottom: 2px solid rgba(255,255,255,0.2);
@@ -160,4 +175,5 @@ html, body {
   padding: 0 26px; display: flex; align-items: center;
   font-size: 26px; font-weight: 700; flex-shrink: 0; z-index: 2;
 }
+.ticker-track-wrap { flex: 1; overflow: hidden; display: flex; align-items: center; height: 100%; }
 .ticker-track { white-space: nowrap; font-size: 28px; font-weight: 700; color: #ffffff; padding-left: 28px; }

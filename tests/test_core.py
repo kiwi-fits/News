@@ -229,6 +229,60 @@ class TestCoreGuards(unittest.TestCase):
              patch.object(yp, "WEALTH_YOUTUBE_PRIVACY_STATUS", "public"):
             self.assertEqual(yp.get_credentials_for_channel("wealth"), ("w_cid", "w_sec", "w_tok", "public"))
 
+    def test_v2_templates_and_christian_two_clip_rotation(self):
+        import json
+        import shutil
+        import christian_composer as cc
+
+        for rel in ("wealth_hyperframes", "christian_hyperframes", "news_hyperframes"):
+            with open(os.path.join(rel, "index.html"), encoding="utf-8") as f:
+                self.assertLessEqual(len(f.readlines()), 300, f"{rel}/index.html exceeds 300 lines")
+
+        with open("wealth_hyperframes/styles.css", encoding="utf-8") as f:
+            w_css = f.read()
+        self.assertNotIn("#3b82f6", w_css)
+        self.assertNotIn("#60a5fa", w_css)
+        self.assertIn(".hook-badge", w_css)
+
+        with open("news_hyperframes/styles.css", encoding="utf-8") as f:
+            n_css = f.read()
+        self.assertIn(".mini-head", n_css)
+        self.assertIn(".news-pip-badge", n_css)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            hf_dir = os.path.join(tmp, "christian_hyperframes")
+            out_dir = os.path.join(tmp, "generated")
+            os.makedirs(hf_dir, exist_ok=True)
+            shutil.copyfile("christian_hyperframes/index.html", os.path.join(hf_dir, "index.html"))
+
+            def _fake_subproc(cmd, **kwargs):
+                out_p = cmd[-1]
+                with open(out_p, "wb") as wf:
+                    wf.write(b"\x00" * 60000)
+
+            with patch.object(cc, "BASE_DIR", tmp), \
+                 patch.object(cc, "OUTPUT_DIR", out_dir), \
+                 patch.object(cc, "_attach_divine_icons"), \
+                 patch("christian_composer.shutil.which", return_value="/usr/bin/true"), \
+                 patch("christian_composer.subprocess.run", side_effect=_fake_subproc):
+                res = cc.compose_christian_reel_hyperframes(
+                    visual_path=[
+                        "assets/jesus_visuals/jesus_prayer.jpg",
+                        "assets/jesus_visuals/jesus_blessing.jpg",
+                    ],
+                    voice_audio_path="assets/audio/christian_bg_2.mp3",
+                    voice_duration=10.0,
+                    headline="The Lord is your refuge today.",
+                    verse_reference="Psalm 9:9",
+                )
+            self.assertIsNotNone(res)
+            with open(os.path.join(hf_dir, "reel_data.js"), encoding="utf-8") as rf:
+                raw_js = rf.read().split("window.REEL_DATA = ", 1)[1].rstrip(";\n ")
+            payload = json.loads(raw_js)
+            self.assertEqual(len(payload["bgClips"]), 2)
+            self.assertEqual(payload["bgClips"][0]["src"], "./assets/bg_media_0.jpg")
+            self.assertEqual(payload["bgClips"][1]["src"], "./assets/bg_media_1.jpg")
+
 
 if __name__ == "__main__":
     unittest.main()

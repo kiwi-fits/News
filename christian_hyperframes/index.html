@@ -41,13 +41,17 @@
       rootEl.classList.add("mode-" + mode);
       document.getElementById("verseBadge").textContent = D.verseRef ? `— ${D.verseRef} —` : "";
 
-      // Mount background video or image
+      // Mount background clips (1 or 2-clip rotation with mid-reel crossfade)
       const bgHost = document.getElementById("bgHost");
-      if (D.bgVideo) {
-        bgHost.innerHTML = `<video class="bg-media" id="bgMedia" src="${D.bgVideo}" muted playsinline loop preload="auto"></video>`;
-      } else if (D.bgImage) {
-        bgHost.innerHTML = `<img class="bg-media" id="bgMedia" src="${D.bgImage}" />`;
-      }
+      const bgClips = (Array.isArray(D.bgClips) && D.bgClips.length)
+        ? D.bgClips.slice(0, 2)
+        : (D.bgVideo ? [{ type: "video", src: D.bgVideo }] : (D.bgImage ? [{ type: "image", src: D.bgImage }] : []));
+      bgClips.forEach((c, ci) => {
+        const tag = c.type === "video"
+          ? `<video class="bg-media" src="${c.src}" muted playsinline loop preload="auto"></video>`
+          : `<img class="bg-media" src="${c.src}" />`;
+        bgHost.insertAdjacentHTML("beforeend", `<div class="bg-clip-wrap" id="bgWrap-${ci}">${tag}</div>`);
+      });
 
       const HOLY = new Set(["jesus", "god", "lord", "christ", "peace", "grace", "miracle", "amen", "faith", "love", "hope", "refuge", "strength", "blessing", "prayer", "heals", "heaven"]);
       function esc(s) {
@@ -64,10 +68,23 @@
       }
 
       const tl = gsap.timeline({ paused: true });
-      const bgEl = document.getElementById("bgMedia");
-      if (bgEl) {
-        tl.fromTo(bgEl, { scale: 1.0 }, { scale: 1.12, duration: dur, ease: "none" }, 0);
-      }
+      const bgWraps = Array.from(bgHost.querySelectorAll(".bg-clip-wrap"));
+      const mid = dur * 0.48;
+      const fade = Math.min(1.1, dur * 0.08);
+      bgWraps.forEach((wrap, ci) => {
+        const media = wrap.querySelector(".bg-media");
+        const segStart = ci === 0 ? 0 : mid;
+        const segDur = bgWraps.length === 1 ? dur : (ci === 0 ? Math.min(dur, mid + fade) : Math.max(1.0, dur - mid));
+        gsap.set(wrap, { opacity: ci === 0 ? 1 : 0 });
+        if (media) {
+          gsap.set(media, { scale: ci === 0 ? 1.0 : 1.03 });
+          tl.to(media, { scale: ci === 0 ? 1.11 : 1.14, duration: segDur, ease: "none" }, segStart);
+        }
+        if (bgWraps.length > 1 && ci > 0) {
+          tl.to(bgWraps[ci - 1], { opacity: 0, duration: fade, ease: "power1.inOut" }, mid);
+          tl.to(wrap, { opacity: 1, duration: fade, ease: "power1.inOut" }, mid);
+        }
+      });
       tl.fromTo("#lightRays", { opacity: 0.55, rotation: -3 }, { opacity: 0.95, rotation: 3, duration: dur, ease: "sine.inOut" }, 0);
 
       // Drifting golden dust particles

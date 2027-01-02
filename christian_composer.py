@@ -128,17 +128,25 @@ def compose_christian_reel_hyperframes(visual_path, voice_audio_path, voice_dura
     assets_dir = os.path.join(hf_dir, "assets")
     os.makedirs(assets_dir, exist_ok=True)
 
-    single_path = visual_path[0] if (isinstance(visual_path, (list, tuple)) and visual_path) else visual_path
-    bg_video, bg_image = "", ""
-    if single_path and os.path.exists(single_path):
-        ext = os.path.splitext(single_path)[1].lower()
-        dest_name = f"bg_media{ext or '.jpg'}"
+    for old_bg in glob.glob(os.path.join(assets_dir, "bg_media*")):
+        try:
+            os.remove(old_bg)
+        except OSError:
+            pass
+
+    raw_paths = visual_path if isinstance(visual_path, (list, tuple)) else [visual_path]
+    valid_paths = [p for p in raw_paths if p and os.path.exists(p)][:2]
+    bg_clips = []
+    for ci, src_path in enumerate(valid_paths):
+        ext = os.path.splitext(src_path)[1].lower() or ".jpg"
+        dest_name = f"bg_media_{ci}{ext}"
         dest_path = os.path.join(assets_dir, dest_name)
-        shutil.copyfile(single_path, dest_path)
-        if ext in (".mp4", ".mov", ".webm", ".mkv", ".m4v"):
-            bg_video = f"./assets/{dest_name}"
-        else:
-            bg_image = f"./assets/{dest_name}"
+        shutil.copyfile(src_path, dest_path)
+        is_vid = ext in (".mp4", ".mov", ".webm", ".mkv", ".m4v")
+        bg_clips.append({"type": "video" if is_vid else "image", "src": f"./assets/{dest_name}"})
+
+    bg_video = bg_clips[0]["src"] if (bg_clips and bg_clips[0]["type"] == "video") else ""
+    bg_image = bg_clips[0]["src"] if (bg_clips and bg_clips[0]["type"] == "image") else ""
 
     divine_format = format_override or random.choice(["golden_glow", "devotional_playbook", "heavenly_letter"])
     scenes = _build_divine_scenes(headline, subtitles, total_dur)
@@ -150,6 +158,7 @@ def compose_christian_reel_hyperframes(visual_path, voice_audio_path, voice_dura
         "verseRef": str(verse_reference or "").strip(),
         "bgVideo": bg_video,
         "bgImage": bg_image,
+        "bgClips": bg_clips,
         "scenes": scenes,
     }
     with open(os.path.join(hf_dir, "reel_data.js"), "w", encoding="utf-8") as f:

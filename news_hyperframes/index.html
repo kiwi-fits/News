@@ -21,7 +21,7 @@
 
       <div class="ticker-bar">
         <div class="ticker-tag">நேரலை</div>
-        <div class="ticker-track" id="tickerTrack"></div>
+        <div class="ticker-track-wrap"><div class="ticker-track" id="tickerTrack"></div></div>
       </div>
     </div>
 
@@ -54,7 +54,8 @@
         dotFills.push(dot.querySelector(".news-dot-fill"));
       });
 
-      const tickerText = stories.map((s, i) => `🔴 செய்தி ${i + 1}: ${s.headline}`).join("     •     ");
+      const tickerItems = stories.filter(s => !s.isPoll && !String(s.headline || "").startsWith("இன்றைய "));
+      const tickerText = (tickerItems.length ? tickerItems : stories).map((s, i) => `🔴 செய்தி ${i + 1}: ${s.headline}`).join("     •     ");
       document.getElementById("tickerTrack").textContent = tickerText + "     •     " + tickerText;
 
       const tl = gsap.timeline({ paused: true });
@@ -68,8 +69,9 @@
         const bgHtml = stItem.bgVideo
           ? `<video class="bg-media" src="${stItem.bgVideo}" muted playsinline loop preload="auto"></video>`
           : (stItem.bgImage ? `<img class="bg-media" src="${stItem.bgImage}" />` : `<div class="bg-media" style="background:radial-gradient(circle at 50% 30%, #1e293b, #080d1a)"></div>`);
+        const pipBadge = stItem.isPoll ? "🗳️ கருத்துக்கணிப்பு" : `⚡ செய்தி ${idx + 1} / ${stories.length}`;
         const pipHtml = stItem.newsImage
-          ? `<div class="news-pip-card"><img class="news-pip-img" src="${stItem.newsImage}" /><div class="news-pip-tag">செய்திப் படம்</div></div>`
+          ? `<div class="news-pip-card"><img class="news-pip-img" src="${stItem.newsImage}" /><div class="news-pip-tag">செய்திப் படம்</div><div class="news-pip-badge">${pipBadge}</div></div>`
           : "";
         const capChunks = chunkTamilCaption(stItem.summary || stItem.headline, 6);
         const capHtml = capChunks.map((c, ci) => `<div class="sub-chunk" data-ci="${ci}">${esc(c)}</div>`).join("");
@@ -94,6 +96,7 @@
             <div class="headline-bar"></div>
           </div>
           <div class="subtitle-stage">
+            <div class="mini-head">📌 ${esc(stItem.headline)}</div>
             <div class="sub-box">${capHtml}</div>
           </div>`}
         `;

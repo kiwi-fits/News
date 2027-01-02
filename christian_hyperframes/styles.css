@@ -11,14 +11,17 @@ html, body {
 }
 #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
 
-/* Full-Bleed Background Video / Image Layer */
+/* Full-Bleed Background Video / Image Layer (Supports 2-Clip Crossfade) */
+.bg-clip-wrap {
+  position: absolute; inset: 0; overflow: hidden; z-index: 1;
+}
 .bg-media {
   position: absolute; inset: -40px; width: 1160px; height: 2000px;
-  object-fit: cover; z-index: 1;
+  object-fit: cover;
 }
 .bg-scrim {
   position: absolute; inset: 0; z-index: 2;
-  background: linear-gradient(180deg, rgba(10, 6, 20, 0.52) 0%, rgba(10, 6, 20, 0.28) 38%, rgba(10, 6, 20, 0.78) 78%, rgba(8, 4, 16, 0.94) 100%);
+  background: linear-gradient(180deg, rgba(10, 6, 20, 0.58) 0%, rgba(10, 6, 20, 0.48) 38%, rgba(10, 6, 20, 0.80) 78%, rgba(8, 4, 16, 0.94) 100%);
 }
 .mode-devotional_playbook .bg-scrim {
   background: radial-gradient(circle at 50% 22%, rgba(36, 16, 66, 0.88) 0%, rgba(16, 7, 32, 0.94) 65%, rgba(9, 4, 18, 0.98) 100%);
@@ -61,12 +64,12 @@ html, body {
   color: #fef3c7; text-transform: uppercase; opacity: 0.92;
 }
 
-/* Scenes Layer */
+/* Scenes Layer (Reels & Shorts Safe-Zone Padded) */
 #scenes-layer { position: absolute; inset: 0; z-index: 15; }
 .scene-card {
   position: absolute; inset: 0; opacity: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 280px 84px 320px; text-align: center;
+  padding: 260px 132px 390px 76px; text-align: center;
 }
 
 /* Format 1: Golden Scripture Glow */
@@ -121,9 +124,9 @@ html, body {
 .w-tok { display: inline-block; opacity: 0; padding: 0 4px; }
 .w-tok.is-holy { color: var(--gold); font-weight: 900; }
 
-/* Mid-Prayer Share Blessing Banner */
+/* Mid-Prayer Share Blessing Banner (Safe-Zone Lifted) */
 .share-blessing-pill {
-  position: absolute; bottom: 200px; left: 76px; right: 76px; z-index: 24; opacity: 0;
+  position: absolute; bottom: 295px; left: 64px; right: 132px; z-index: 24; opacity: 0;
   padding: 20px 30px; border-radius: 26px; text-align: center;
   background: rgba(16, 8, 30, 0.92); color: #fef08a;
   border: 2.5px solid rgba(252, 211, 77, 0.85);
@@ -131,14 +134,14 @@ html, body {
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
 }
 
-/* Closing AMEN CTA Card */
+/* Closing AMEN CTA Card (Safe-Zone Lifted) */
 .amen-cta {
-  position: absolute; bottom: 165px; left: 76px; right: 76px; z-index: 25; opacity: 0;
+  position: absolute; bottom: 285px; left: 64px; right: 132px; z-index: 25; opacity: 0;
   background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95));
-  border: 3px solid #fef3c7; border-radius: 32px; padding: 26px 36px;
+  border: 3px solid #fef3c7; border-radius: 32px; padding: 24px 32px;
   text-align: center; box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
 }
-.amen-main { font-family: var(--sans); font-size: 38px; font-weight: 900; color: #1a0b2e; }
+.amen-main { font-family: var(--sans); font-size: 36px; font-weight: 900; color: #1a0b2e; }
 .amen-sub { font-family: var(--sans); font-size: 26px; font-weight: 800; color: #fffbeb; margin-top: 8px; }
 
 /* Gold Progress Bar */
