@@ -1,75 +1,74 @@
 {
-  "updated_at": "2026-12-30 09:30:18",
+  "updated_at": "2027-01-02 09:24:28",
   "metrics_summary": {
     "wealth": {
       "posts_analyzed": 25,
-      "total_views": 0,
-      "total_likes": 2,
+      "total_views": 970,
+      "total_likes": 1,
       "total_comments": 0
     },
     "christian": {
       "posts_analyzed": 10,
-      "total_views": 0,
-      "total_likes": 27,
-      "total_comments": 2
+      "total_views": 1525,
+      "total_likes": 23,
+      "total_comments": 7
     },
     "news": {
       "posts_analyzed": 25,
-      "total_views": 0,
-      "total_likes": 0,
+      "total_views": 6947,
+      "total_likes": 28,
       "total_comments": 0
     }
   },
   "wealth": {
     "top_pillars": [
-      "money_habits",
-      "ai_tools"
+      "money_habits"
     ],
-    "winning_hook_formula": "Use direct, benefit-driven hooks focusing on saved time or practical budgeting results.",
-    "avoid_angles": "Avoid speculative industry news and broad corporate commentary that fail to engage the audience.",
+    "winning_hook_formula": "Use contrarian rules and actionable frameworks like 'Stop tracking pennies with the three bucket rule' or 'Level up your retirement with free cash'.",
+    "avoid_angles": "Avoid generic AI tool prompts and low-impact mindset tips which resulted in near-zero views.",
     "content_directives": [
-      "Focus scripts strictly on actionable financial tips and free AI prompts.",
-      "Keep hook delivery under 3 seconds with a clear value proposition.",
-      "Incorporate relatable comparisons to boost early engagement."
+      "Focus exclusively on practical money habits and budget rule alternatives.",
+      "Keep hooks punchy by directly calling out outdated financial advice.",
+      "Eliminate niche AI prompt tutorials that fail to resonate with the audience."
     ],
     "top_hooks": [
-      "3 Free AI Prompts That Save 5 Hours Every Week",
-      "GTA VI graphics took years, your budget shouldn't",
-      "Meta says humans will stop working forever"
+      "Stop tracking pennies with the three bucket rule",
+      "Level up your retirement with free cash",
+      "Leveling up needs more than 401k"
     ]
   },
   "christian": {
     "top_pillars": [
       "general"
     ],
-    "winning_hook_formula": "Lead with comforting scripture verses or vivid metaphors relating everyday stress to divine refuge.",
-    "avoid_angles": "Avoid overly abstract poetic phrasing that lacks a direct emotional anchor.",
+    "winning_hook_formula": "Use uplifting scriptural declarations and direct calls to action such as 'Look up and lift your eyes' or 'Seek first the kingdom of God'.",
+    "avoid_angles": "Avoid multi-part day-count devotional series ('Day 2 of 7'), which experienced severe drop-offs.",
     "content_directives": [
-      "Center every script around well-known, comforting Bible verses.",
-      "Use strong emotional hooks that address immediate feelings of stress or weariness.",
-      "Keep series formatting clear, such as explicit day counters."
+      "Lead with powerful, verse-based declarations in the first 2 seconds.",
+      "Structure content around standalone encouragement rather than serialized daily sequences.",
+      "Include explicit framing about compassion and hope to drive likes and comments."
     ],
     "top_hooks": [
-      "The name of the Lord is a strong tower; the righteous run to it and are safe",
-      "Like a tiny mustard seed planted in faith, God grows your quiet prayers into mighty miracl",
-      "When life feels like a high-speed car chase of sudden stress, God is your refuge."
+      "Look up and lift your eyes, for your redemption draws near.",
+      "Go and do likewise: Loving our neighbor with compassion",
+      "Seek first the kingdom of God, and all these things shall be added to you"
     ]
   },
   "news": {
     "top_pillars": [
-      "general"
+      "breaking"
     ],
-    "winning_hook_formula": "Highlight local human interest stories and urgent community developments with emotional resonance.",
-    "avoid_angles": "Avoid dry administrative updates and standard procedural announcements without a human element.",
+    "winning_hook_formula": "Use live-update indicators with urgent regional news topics such as '🔴 முக்கிய செய்திகள் (2:00 PM - 4:00 PM)'.",
+    "avoid_angles": "Avoid isolated human-interest or feature-style general news pieces that lack immediate breaking urgency.",
     "content_directives": [
-      "Prioritize community-centric human interest stories over bureaucratic announcements.",
-      "Frame news headlines to emphasize local impact and emotional curiosity.",
-      "Ensure breaking news hooks immediately state the core event without fluff."
+      "Prioritize time-stamped breaking news bulletins featuring major economic or political updates.",
+      "Utilize the red circle emoji and clear time ranges in the title to instantly signal urgency.",
+      "Double down on high-impact local developments regarding prices, policies, and currency."
     ],
     "top_hooks": [
-      "இலங்கை கிரிக்கெட் வீரரின் பணப்பையை மீட்ட இந்தியர்: நெகிழ்ச்சி சம்பவம்!",
-      "பல்கலைக்கழக அனுமதிக்கான விண்ணப்பங்கள் ஜனவரி இரண்டாம் வாரம் ஆரம்பம் - ஆணைக்குழு அறிவிப்பு",
-      "தாய் வெளிநாட்டில்..! ஐஸ்கிரீம் சாப்பிட்ட ஒரே குடும்பத்தை சேர்ந்த சிறுவர்களுக்கு நேர்ந்த வி"
+      "🔴 முக்கிய செய்திகள் (2:00 PM - 4:00 PM) | ஸ்ரீலங்கன் எயார்லைன்ஸ் ஊழியர்களின் வீடுகளுக்குச்",
+      "🔴 முக்கிய செய்திகள் (4:00 PM - 6:00 PM) | இன்று நாணய சந்தையில் ரூபாயின் பெறுமதியில் திடீர்",
+      "🔴 முக்கிய செய்திகள் (2:00 PM - 4:00 PM) | 2027-ல் பதவி விலகுவாரா ஜனாதிபதி அநுர? சர்வஜன பலய"
     ]
   }
 }

@@ -278,6 +278,22 @@ def run_tamil_news_bulletin(max_stories: int = 3, dry_run: bool = False) -> dict
     if not stories_data:
         return {"success": False, "error": "Failed to synthesize bulletin stories."}
 
+    # 3-Second Spoken + On-Screen Tamil Opinion-Poll Outro to drive viewer comments
+    poll_text = "இதைப்பற்றி உங்கள் கருத்து என்ன? சரியா, தவறா? கீழே கமெண்ட் செய்யுங்கள்!"
+    p_path, p_dur = generate_tamil_voiceover(poll_text)
+    if p_path and os.path.exists(p_path):
+        temp_files.append(p_path)
+        stories_data.append({
+            "article": picked[0],
+            "category": "breaking",
+            "headline": "உங்கள் கருத்து என்ன? 👇",
+            "summary": poll_text,
+            "voice_path": p_path,
+            "duration": max(2.8, min(4.2, float(p_dur or 3.2))),
+            "bg_video": "",
+            "news_image": lead_img,
+        })
+
     out_video = os.path.join(OUTPUT_DIR, f"tamil_news_bulletin_{int(time.time())}.mp4")
     rendered = render_tamil_news_bulletin(stories_data, out_video)
 
@@ -292,7 +308,10 @@ def run_tamil_news_bulletin(max_stories: int = 3, dry_run: bool = False) -> dict
         return {"success": False, "error": "Hyperframes bulletin render failed."}
 
     time_window = _get_bulletin_time_window()
-    actual_stories = [s for s in stories_data if not str(s.get("headline", "")).startswith("இன்றைய ")] or stories_data
+    actual_stories = [
+        s for s in stories_data
+        if not str(s.get("headline", "")).startswith(("இன்றைய ", "உங்கள் கருத்து"))
+    ] or stories_data
     main_headline = f"🔴 முக்கிய செய்திகள் ({time_window}) | {actual_stories[0]['headline'][:58]}"
     bullets = "\n".join(f"🔴 {i + 1}. {s['headline']}" for i, s in enumerate(actual_stories))
     caption = (

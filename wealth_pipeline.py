@@ -242,13 +242,17 @@ def fetch_fresh_topic(pillar_override: str | None = None, top_pillar: str | None
     """Returns (pillar, title, context_snippet): 100% actionable Money/AI Playbooks (zero generic tech gossip)."""
     seen = set(_load_json(WEALTH_SEEN_FILE, []))
 
-    # 1. 100% actionable Money/AI Playbooks (proven higher engagement & saves than generic RSS news)
+    # 1. 100% actionable Playbooks: 80% Contrarian Money & Investing Rules, 20% AI Money Workflows
     if pillar_override and pillar_override != "auto":
         target_p = pillar_override
-    elif top_pillar and random.random() < 0.60:
+    elif top_pillar and random.random() < 0.55:
         target_p = top_pillar
     else:
-        target_p = random.choice(["money_habits", "ai_tools", "investing", "side_hustle", "mindset"])
+        target_p = random.choices(
+            ["money_habits", "investing", "side_hustle", "ai_tools"],
+            weights=[40, 25, 15, 20],
+            k=1,
+        )[0]
     fresh = _generate_fresh_playbook_topic(target_p, seen)
     if fresh:
         return fresh
@@ -1204,10 +1208,10 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         scenes.append({
             "component": "checklist_card",
             "label": "SAVE THIS CHEAT SHEET",
-            "sub": "Screenshot & Follow @WealthPulseAI",
+            "sub": "Agree or Disagree? Comment YES or NO! 👇",
             "items": cheat_items,
             "transition": "zoom",
-            "text": "Save this cheat sheet before you scroll!",
+            "text": "Do you agree or disagree? Comment YES or NO!",
             "words": [],
             "start": end_card_start,
             "end": total_dur,

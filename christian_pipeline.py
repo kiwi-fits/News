@@ -162,11 +162,6 @@ def _create_christian_reel_locked(category_id=None, auto_publish=False, custom_s
 
     headline = story.get("headline", "")
     verse_ref = story.get("verse_reference", "")
-    # 7-Day Prayer Series numbering for prayer category (rotates Day 1..7 by day of year)
-    if cat["id"].lower() == "prayer" and "day " not in headline.lower():
-        import datetime as _dt
-        series_day = (_dt.date.today().timetuple().tm_yday % 7) + 1
-        headline = f"Day {series_day} of 7: {headline}"
     caption = (story.get("caption") or format_christian_caption(story, cat)).strip()
     if "amen" not in caption.lower():
         caption = f"🙏 Type AMEN below if you claim this blessing today! ❤️\n\n{caption}"
