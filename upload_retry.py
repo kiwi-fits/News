@@ -3,7 +3,7 @@
 import json
 import os
 import time
-from config import BASE_DIR, CHRISTIAN_FB_PAGE_ID, FB_PAGE_ID
+from config import BASE_DIR, CHRISTIAN_FB_PAGE_ID, FB_PAGE_ID, WEALTH_FB_PAGE_ID
 
 QUEUE_FILE = os.path.join(BASE_DIR, "pending_uploads.json")
 MAX_QUEUE_ITEMS = 15
@@ -65,8 +65,14 @@ def process_pending_uploads(channel: str | None = None, max_retries: int = 1) ->
         return 0
 
     from fb_publisher import is_page_blocked, publish_christian_reel_to_facebook, publish_reel_to_facebook
-    from youtube_publisher import publish_to_youtube_shorts, publish_news_to_youtube_shorts
+    from wealth_pipeline import publish_wealth_reel_to_facebook
+    from youtube_publisher import (
+        publish_to_youtube_shorts,
+        publish_news_to_youtube_shorts,
+        publish_wealth_to_youtube_shorts,
+    )
 
+    page_map = {"christian": CHRISTIAN_FB_PAGE_ID, "wealth": WEALTH_FB_PAGE_ID, "news": FB_PAGE_ID}
     kept = []
     recovered = 0
     tried = 0
@@ -83,8 +89,7 @@ def process_pending_uploads(channel: str | None = None, max_retries: int = 1) ->
             continue
 
         if plat == "facebook":
-            page_id = CHRISTIAN_FB_PAGE_ID if ch == "christian" else FB_PAGE_ID
-            blocked, _, _ = is_page_blocked(page_id)
+            blocked, _, _ = is_page_blocked(page_map.get(ch, FB_PAGE_ID))
             if blocked:
                 kept.append(item)
                 continue
@@ -97,6 +102,8 @@ def process_pending_uploads(channel: str | None = None, max_retries: int = 1) ->
             if plat == "facebook":
                 if ch == "christian":
                     res = publish_christian_reel_to_facebook(vpath, meta.get("headline", ""), meta.get("caption", ""))
+                elif ch == "wealth":
+                    res = publish_wealth_reel_to_facebook(vpath, meta.get("caption", ""), meta.get("seed_comment", ""))
                 else:
                     res = publish_reel_to_facebook(vpath, meta.get("headline", ""), meta.get("caption", ""))
                 ok = bool(res and res.get("success"))
@@ -105,6 +112,11 @@ def process_pending_uploads(channel: str | None = None, max_retries: int = 1) ->
                     res = publish_to_youtube_shorts(
                         vpath, meta.get("headline", ""), script=meta.get("script", ""),
                         verse_reference=meta.get("verse_reference", ""),
+                        is_short=meta.get("is_short", True),
+                    )
+                elif ch == "wealth":
+                    res = publish_wealth_to_youtube_shorts(
+                        vpath, meta.get("headline", ""), caption=meta.get("caption", ""),
                         is_short=meta.get("is_short", True),
                     )
                 else:

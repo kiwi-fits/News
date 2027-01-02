@@ -103,6 +103,7 @@ NEWS_YOUTUBE_PRIVACY_STATUS = os.getenv("NEWS_YOUTUBE_PRIVACY_STATUS", "public")
 # YouTube Shared Project Daily Upload Caps (default 10,000 units/day ≈ 6 uploads total; set 0 to disable)
 YOUTUBE_DAILY_UPLOAD_CAP_CHRISTIAN = int(os.getenv("YOUTUBE_DAILY_UPLOAD_CAP_CHRISTIAN", "3"))
 YOUTUBE_DAILY_UPLOAD_CAP_NEWS = int(os.getenv("YOUTUBE_DAILY_UPLOAD_CAP_NEWS", "3"))
+YOUTUBE_DAILY_UPLOAD_CAP_WEALTH = int(os.getenv("YOUTUBE_DAILY_UPLOAD_CAP_WEALTH", "6"))
 YOUTUBE_LIVE_STREAM_KEY = os.getenv("YOUTUBE_LIVE_STREAM_KEY", "").strip()
 
 # Pixabay Free Stock Art & Video API
@@ -175,3 +176,68 @@ NEWS_FEEDS = [
         "category": "world"
     }
 ]
+
+DEFAULT_GEMINI_MODELS = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-flash-lite-latest",
+    "gemini-flash-latest",
+)
+
+
+def call_gemini_api(
+    prompt: str,
+    *,
+    json_mode: bool = False,
+    temperature: float = 0.7,
+    max_output_tokens: int | None = None,
+    models: tuple[str, ...] | list[str] | None = None,
+    timeout: int = 20,
+    api_key: str | None = None,
+):
+    """Shared Gemini REST client with key-header redaction, retry on 429/503, and JSON fence stripping."""
+    key = GEMINI_API_KEY if api_key is None else api_key
+    if not key:
+        return None
+    import json
+    import time
+    import requests
+
+    gen_cfg: dict = {"temperature": temperature}
+    if json_mode:
+        gen_cfg["responseMimeType"] = "application/json"
+    if max_output_tokens is not None:
+        gen_cfg["maxOutputTokens"] = max_output_tokens
+
+    headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
+    body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": gen_cfg}
+
+    for model_name in (models or DEFAULT_GEMINI_MODELS):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+        for attempt in range(2):
+            try:
+                resp = requests.post(url, json=body, headers=headers, timeout=timeout)
+                if resp.status_code in (429, 503) and attempt == 0:
+                    time.sleep(1.5)
+                    continue
+                if resp.status_code != 200:
+                    break
+                cands = resp.json().get("candidates") or []
+                parts = (cands[0].get("content") or {}).get("parts") or [] if cands else []
+                raw = "".join(p.get("text", "") for p in parts).strip()
+                if not raw:
+                    break
+                if json_mode:
+                    if "```" in raw:
+                        raw = raw.split("```")[1]
+                        if raw.startswith("json"):
+                            raw = raw[4:]
+                    return json.loads(raw.strip())
+                return raw
+            except Exception as e:
+                print(f"Notice: Gemini API notice ({model_name}): {redact_url_secrets(e)}")
+                if ("503" in str(e) or "429" in str(e)) and attempt == 0:
+                    time.sleep(1.5)
+                    continue
+                break
+    return None

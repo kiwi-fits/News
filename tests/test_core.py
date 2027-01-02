@@ -283,6 +283,73 @@ class TestCoreGuards(unittest.TestCase):
             self.assertEqual(payload["bgClips"][0]["src"], "./assets/bg_media_0.jpg")
             self.assertEqual(payload["bgClips"][1]["src"], "./assets/bg_media_1.jpg")
 
+    def test_wealth_dedup_quota_and_news_photo_poll_fixes(self):
+        import ai_rewriter as ar
+        import news_bulletin_pipeline as nbp
+        import upload_retry as ur
+        import wealth_pipeline as wp
+        import youtube_publisher as yp
+
+        # 1. Close paraphrase & 2-char token ('ai', '5') catching in WealthPulse
+        self.assertTrue(
+            wp._is_similar_wealth_topic(
+                "Three Free Prompts Saving Five Hours Weekly",
+                ["Three Free AI Prompts Saving Five Hours"],
+            )
+        )
+
+        # 2. Wealth quota uses its own cap and does NOT trip News/Christian long-form slot reserve
+        with tempfile.TemporaryDirectory() as tmp:
+            qfile = os.path.join(tmp, "yt_q.json")
+            with patch.object(yp, "YOUTUBE_QUOTA_STATE_FILE", qfile), \
+                 patch.object(yp, "YOUTUBE_DAILY_UPLOAD_CAP_WEALTH", 2):
+                self.assertTrue(yp.can_upload_to_youtube("wealth", is_short=True)[0])
+                yp.record_youtube_upload("wealth")
+                self.assertTrue(yp.can_upload_to_youtube("wealth", is_short=True)[0])
+                yp.record_youtube_upload("wealth")
+                self.assertFalse(yp.can_upload_to_youtube("wealth", is_short=True)[0])
+
+        # 3. Wealth upload_retry dispatching + Christian/News isolation
+        with tempfile.TemporaryDirectory() as tmp:
+            q_path = os.path.join(tmp, "pending.json")
+            v_path = os.path.join(tmp, "w_retry.mp4")
+            with open(v_path, "wb") as wf:
+                wf.write(b"0" * 100)
+            with patch.object(ur, "QUEUE_FILE", q_path), \
+                 patch("fb_publisher.is_page_blocked", return_value=(False, 0, {})), \
+                 patch("wealth_pipeline.publish_wealth_reel_to_facebook", return_value={"success": True}) as mock_pub:
+                ur.enqueue_failed_upload("wealth", "facebook", v_path, {"caption": "Test", "seed_comment": "Q"})
+                self.assertEqual(ur.process_pending_uploads("wealth", max_retries=1), 1)
+                mock_pub.assert_called_once()
+
+        # 4. News scraped story missing image_url resolves via media_extractor fallback & holds weak solo filler
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_img = os.path.join(tmp, "resolved.jpg")
+            with open(fake_img, "wb") as f:
+                f.write(b"jpgdata")
+            with patch.object(nbp, "extract_media_urls", return_value=["https://example.com/p.jpg"]), \
+                 patch.object(nbp, "download_authentic_image", return_value=fake_img):
+                out = nbp._resolve_story_news_image(
+                    {"image_url": None, "link": "https://adaderanatamil.lk/news/1"},
+                    os.path.join(tmp, "unused.jpg"),
+                )
+            self.assertEqual(out, fake_img)
+
+        weak_art = [{"title": "இலங்கை பொது நிகழ்வு தொடர்பான சாதாரண அறிவிப்பு", "summary": "", "category": "local"}]
+        with patch.object(nbp, "fetch_latest_news", return_value=weak_art), \
+             patch.object(nbp, "is_dry_admin_notice", return_value=False), \
+             patch.object(nbp, "is_article_seen", return_value=False), \
+             patch.object(nbp, "is_article_duplicate_topic", return_value=(False, "")):
+            self.assertEqual(nbp.collect_fresh_bulletin_stories(max_stories=3), [])
+
+        with patch.object(ar, "GEMINI_API_KEY", ""):
+            story_out = ar.process_story({
+                "title": "இலங்கையில் மின் கட்டணம் தொடர்பான புதிய அறிவிப்பு",
+                "full_text": "மின்சார சபை புதிய கட்டண திருத்தம் குறித்து முக்கிய அறிவிப்பை இன்று வெளியிட்டுள்ளது.",
+                "category": "economy",
+            })
+        self.assertTrue(bool(story_out.get("poll_question")))
+
 
 if __name__ == "__main__":
     unittest.main()

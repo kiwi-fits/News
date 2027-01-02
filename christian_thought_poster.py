@@ -23,6 +23,7 @@ from config import (
     GEMINI_API_KEY,
     OUTPUT_DIR,
     redact_url_secrets,
+    call_gemini_api,
 )
 from fb_publisher import publish_christian_photo_to_facebook
 from pixabay_fetcher import fetch_pixabay_jesus_image
@@ -81,38 +82,17 @@ def generate_jesus_thought() -> dict:
             '- "caption": warm English 2-line Facebook caption inviting readers to type AMEN, followed by a 1-line Spanish translation (starting with 🇪🇸) and a 1-line Portuguese translation (starting with 🇧🇷), plus 6 hashtags including #JesusHearsYou #DailyBlessing #JesusLovesYou #DiosTeBendiga #DeusTeAbençoe #Amen\n'
             '- "seed_comment": 1-line warm engagement comment in English + Spanish/Portuguese asking viewers to type AMEN / AMÉN / AMÉM'
         )
-        for model_name in ("gemini-3.5-flash-lite", "gemini-3.8-flash"):
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
-                r = requests.post(
-                    url,
-                    json={
-                        "contents": [{"parts": [{"text": prompt}]}],
-                        "generationConfig": {"responseMimeType": "application/json"},
-                    },
-                    timeout=25,
-                )
-                if r.status_code != 200:
-                    continue
-                cands = r.json().get("candidates") or []
-                parts = (cands[0].get("content") or {}).get("parts") or [] if cands else []
-                raw = "".join(p.get("text", "") for p in parts).strip()
-                if "```" in raw:
-                    raw = raw.split("```")[1]
-                    if raw.startswith("json"):
-                        raw = raw[4:]
-                data = json.loads(raw.strip())
-                thought_txt = (data.get("thought") or "").strip().strip('"')
-                if thought_txt and len(thought_txt.split()) >= 8:
-                    tid = hashlib.sha256(thought_txt.lower().encode()).hexdigest()[:12]
-                    if tid not in seen:
-                        data["thought"] = thought_txt
-                        data["theme"] = (data.get("theme") or "DAILY BLESSING").upper()[:24]
-                        data["verse_ref"] = (data.get("verse_ref") or "Psalm 23:1").strip()
-                        data["latam_line"] = (data.get("latam_line") or "Dios está contigo hoy • Deus está com você hoje").strip()[:64]
-                        return data
-            except Exception as e:
-                print(f"Notice: Gemini thought notice ({model_name}): {redact_url_secrets(e)}")
+        data = call_gemini_api(prompt, json_mode=True, temperature=0.8, timeout=25, api_key=GEMINI_API_KEY)
+        if isinstance(data, dict):
+            thought_txt = (data.get("thought") or "").strip().strip('"')
+            if thought_txt and len(thought_txt.split()) >= 8:
+                tid = hashlib.sha256(thought_txt.lower().encode()).hexdigest()[:12]
+                if tid not in seen:
+                    data["thought"] = thought_txt
+                    data["theme"] = (data.get("theme") or "DAILY BLESSING").upper()[:24]
+                    data["verse_ref"] = (data.get("verse_ref") or "Psalm 23:1").strip()
+                    data["latam_line"] = (data.get("latam_line") or "Dios está contigo hoy • Deus está com você hoje").strip()[:64]
+                    return data
 
     unseen = [t for t in EVERGREEN_THOUGHTS if hashlib.sha256(t[1].lower().encode()).hexdigest()[:12] not in seen]
     theme, thought, verse_ref = random.choice(unseen or EVERGREEN_THOUGHTS)

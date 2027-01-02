@@ -1210,7 +1210,7 @@ def format_christian_caption(story, cat_info):
         f"{verse_block}"
         f"{thought_block}"
         f"💬 {question}\n"
-        f"↗️ Share this blessing with 1 person who needs God's peace today! ❤️\n\n"
+        f"🇪🇸 Amén  •  🇧🇷 Amém  — Share this blessing with 1 person who needs God's peace today! ↗️❤️\n\n"
         f"🔔 Follow @JesusHearsYou for daily uplifting Bible verses and Christian prayers! ✝️\n\n"
         f"{hashtags}"
     )

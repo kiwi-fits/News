@@ -6,7 +6,8 @@ import requests
 from config import (
     BASE_DIR,
     GEMINI_API_KEY,
-    CHRISTIAN_HISTORY_FILE
+    CHRISTIAN_HISTORY_FILE,
+    call_gemini_api,
 )
 from youtube_publisher import (
     get_youtube_access_token,
@@ -246,23 +247,18 @@ Write a polite, engaging, and professional reply in natural Tamil:
 
 Return ONLY the reply text, no quotes, no extra formatting.
 """
-    if GEMINI_API_KEY:
-        models = ["gemini-flash-lite-latest", "gemini-flash-latest"]
-        for model in models:
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-                payload = {
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"temperature": 0.7, "maxOutputTokens": 100}
-                }
-                resp = _session.post(url, json=payload, headers={"x-goog-api-key": GEMINI_API_KEY}, timeout=12)
-                if resp.status_code == 200:
-                    ans = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-                    ans = re.sub(r'^["\']|["\']$', '', ans).strip()
-                    if ans:
-                        return ans
-            except Exception as e:
-                print(f"Notice: Gemini news reply notice ({model}): {e}")
+    ans = call_gemini_api(
+        prompt,
+        temperature=0.7,
+        max_output_tokens=100,
+        models=("gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.5-flash-lite"),
+        timeout=12,
+        api_key=GEMINI_API_KEY,
+    )
+    if ans:
+        ans = re.sub(r'^["\']|["\']$', '', ans).strip()
+        if ans:
+            return ans
 
     # Fallback Tamil template
     return "செய்தி மையம் AI-ஐ பின்தொடர்வதற்கு நன்றி! உடனுக்குடன் உண்மைச் செய்திகளைப் பெற பின்தொடருங்கள். 🙏"

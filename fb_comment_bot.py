@@ -13,7 +13,8 @@ from config import (
     WEALTH_FB_PAGE_ID,
     WEALTH_FB_ACCESS_TOKEN,
     CHRISTIAN_HISTORY_FILE,
-    redact_url_secrets
+    redact_url_secrets,
+    call_gemini_api,
 )
 
 REPLIED_COMMENTS_FILE = os.path.join(BASE_DIR, "replied_comments.json")
@@ -162,24 +163,11 @@ Write a personal, faith-filled, and comforting reply strictly in {lang_label}:
 
 Return ONLY the reply text, no quotes, no extra formatting.
 """
-    if GEMINI_API_KEY:
-        models = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-lite-latest"]
-        for model in models:
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-                payload = {
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"temperature": 0.8, "maxOutputTokens": 120}
-                }
-                resp = _session.post(url, json=payload, headers={"x-goog-api-key": GEMINI_API_KEY}, timeout=12)
-                if resp.status_code == 200:
-                    data = resp.json()
-                    ans = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-                    ans = re.sub(r'^["\']|["\']$', '', ans).strip()
-                    if ans:
-                        return ans
-            except Exception as e:
-                print(f"Notice: Gemini comment reply notice ({model}): {e}")
+    ans = call_gemini_api(prompt, temperature=0.8, max_output_tokens=120, timeout=12, api_key=GEMINI_API_KEY)
+    if ans:
+        ans = re.sub(r'^["\']|["\']$', '', ans).strip()
+        if ans:
+            return ans
 
     import random
     if lang == "es":
@@ -227,23 +215,11 @@ Write a concise, high-value reply in English (18 to 38 words):
 
 Return ONLY the reply text without surrounding quotes.
 """
-    if GEMINI_API_KEY:
-        for model in ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-lite-latest"]:
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-                resp = _session.post(
-                    url,
-                    json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.7, "maxOutputTokens": 110}},
-                    headers={"x-goog-api-key": GEMINI_API_KEY},
-                    timeout=12,
-                )
-                if resp.status_code == 200:
-                    ans = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-                    ans = re.sub(r'^["\']|["\']$', '', ans).strip()
-                    if ans:
-                        return ans
-            except Exception as e:
-                print(f"Notice: Gemini wealth reply notice ({model}): {e}")
+    ans = call_gemini_api(prompt, temperature=0.7, max_output_tokens=110, timeout=12, api_key=GEMINI_API_KEY)
+    if ans:
+        ans = re.sub(r'^["\']|["\']$', '', ans).strip()
+        if ans:
+            return ans
     low = clean_text.lower()
     if "no" in low.split():
         return "Appreciate the honesty! Out of curiosity, what budgeting or AI system works best for you right now? Follow @WealthPulseAI for more daily playbooks!"

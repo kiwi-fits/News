@@ -77,7 +77,7 @@
         const capHtml = capChunks.map((c, ci) => `<div class="sub-chunk" data-ci="${ci}">${esc(c)}</div>`).join("");
         const pollHtml = stItem.isPoll
           ? `<div class="poll-panel">
-               <div class="poll-title">உங்கள் கருத்து என்ன? கமெண்ட் செய்யுங்கள் 👇</div>
+               <div class="poll-title">${esc(stItem.pollQuestion || stItem.headline || "உங்கள் கருத்து என்ன? கமெண்ட் செய்யுங்கள் 👇")}</div>
                <div class="poll-chips">
                  <div class="poll-chip is-yes">1️⃣ சரி (YES)</div>
                  <div class="poll-chip is-no">2️⃣ தவறு (NO)</div>

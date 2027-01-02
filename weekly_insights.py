@@ -36,6 +36,7 @@ from config import (
     WEALTH_YOUTUBE_CLIENT_SECRET,
     WEALTH_YOUTUBE_REFRESH_TOKEN,
     redact_url_secrets,
+    call_gemini_api,
 )
 
 WEEKLY_STRATEGY_FILE = os.path.join(BASE_DIR, "weekly_strategy.json")
@@ -261,31 +262,9 @@ def _synthesize_strategy_with_gemini(metrics: dict) -> dict:
         '- "content_directives": array of 2-3 short, actionable rules for next week\'s scripts\n'
         '- "top_hooks": array of up to 3 best-performing headlines from top_posts'
     )
-    for model_name in ("gemini-3.5-flash-lite", "gemini-3.8-flash"):
-        try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
-            r = requests.post(
-                url,
-                json={
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"responseMimeType": "application/json"},
-                },
-                timeout=30,
-            )
-            if r.status_code != 200:
-                continue
-            cands = r.json().get("candidates") or []
-            parts = (cands[0].get("content") or {}).get("parts") or [] if cands else []
-            raw = "".join(p.get("text", "") for p in parts).strip()
-            if "```" in raw:
-                raw = raw.split("```")[1]
-                if raw.startswith("json"):
-                    raw = raw[4:]
-            parsed = json.loads(raw.strip())
-            if isinstance(parsed, dict) and "wealth" in parsed:
-                return parsed
-        except Exception as e:
-            print(f"Notice: Gemini weekly strategy notice ({model_name}): {redact_url_secrets(e)}")
+    parsed = call_gemini_api(prompt, json_mode=True, temperature=0.5, timeout=30, api_key=GEMINI_API_KEY)
+    if isinstance(parsed, dict) and "wealth" in parsed:
+        return parsed
     return fallback
 
 

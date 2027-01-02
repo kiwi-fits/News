@@ -24,6 +24,7 @@ from config import (
     WEALTH_YOUTUBE_PRIVACY_STATUS,
     YOUTUBE_DAILY_UPLOAD_CAP_CHRISTIAN,
     YOUTUBE_DAILY_UPLOAD_CAP_NEWS,
+    YOUTUBE_DAILY_UPLOAD_CAP_WEALTH,
 )
 
 YOUTUBE_QUOTA_STATE_FILE = os.path.join(BASE_DIR, "youtube_quota_state.json")
@@ -98,7 +99,12 @@ def can_upload_to_youtube(channel="christian", is_short=True):
     if is_youtube_quota_exhausted():
         return False, "YouTube daily API quota exhausted until midnight Pacific Time."
 
-    cap = YOUTUBE_DAILY_UPLOAD_CAP_CHRISTIAN if channel == "christian" else YOUTUBE_DAILY_UPLOAD_CAP_NEWS
+    caps = {
+        "christian": YOUTUBE_DAILY_UPLOAD_CAP_CHRISTIAN,
+        "news": YOUTUBE_DAILY_UPLOAD_CAP_NEWS,
+        "wealth": YOUTUBE_DAILY_UPLOAD_CAP_WEALTH,
+    }
+    cap = caps.get(channel, YOUTUBE_DAILY_UPLOAD_CAP_NEWS)
     if cap <= 0:
         return True, ""
 
@@ -110,7 +116,7 @@ def can_upload_to_youtube(channel="christian", is_short=True):
         return False, f"YouTube daily {channel} upload cap ({cap}/day) reached; preserving shared project quota."
 
     # Reserve the final slot for today's 16:9 long-form video if it hasn't posted yet
-    if is_short and cap >= 2 and count == cap - 1:
+    if is_short and channel in ("christian", "news") and cap >= 2 and count == cap - 1:
         try:
             from long_form_scheduler import load_long_form_state, _now_ist
             lf_state = load_long_form_state().get(channel, {})
@@ -487,6 +493,49 @@ def publish_news_to_youtube_shorts(video_path, headline, voice_script="", articl
     }
 
     return _execute_resumable_upload(video_path, metadata, access_token, title, is_short=is_short, channel="news")
+
+
+def publish_wealth_to_youtube_shorts(video_path, headline, caption="", tags=None, privacy_status=None, is_short=True):
+    """Uploads a 9:16 WealthPulse AI vertical reel to YouTube Shorts with shared quota & retry tracking."""
+    if not os.path.exists(video_path):
+        return {"success": False, "error": f"Video file not found at {video_path}"}
+    if not is_youtube_configured(channel="wealth"):
+        return {"success": False, "error": "WealthPulse AI YouTube credentials not configured."}
+
+    allowed, quota_reason = can_upload_to_youtube(channel="wealth", is_short=is_short)
+    if not allowed:
+        print(f"⏸️ Skipping WealthPulse YouTube upload: {quota_reason}")
+        return {"success": False, "skipped_quota": True, "error": quota_reason}
+
+    access_token = get_youtube_access_token(channel="wealth")
+    if not access_token:
+        return {"success": False, "error": "Failed to obtain YouTube access token for Wealth channel."}
+
+    clean_hl = (headline or "Smart Money Habit").strip()[:85]
+    title = f"{clean_hl} #Shorts" if is_short else clean_hl
+    music_credit = '\n\nMusic: "Raving Energy (faster)" Kevin MacLeod (incompetech.com) | CC BY 4.0'
+    default_tags = ["personalfinance", "aitools", "wealthpulseai", "shorts", "moneyhabits", "investing"]
+    if tags and isinstance(tags, list):
+        for t in tags:
+            if t not in default_tags:
+                default_tags.append(t)
+
+    _, _, _, default_privacy = get_credentials_for_channel("wealth")
+    metadata = {
+        "snippet": {
+            "title": title[:100],
+            "description": ((caption or clean_hl)[:4400] + music_credit)[:4500],
+            "tags": default_tags[:15],
+            "categoryId": "27",
+            "defaultLanguage": "en",
+            "defaultAudioLanguage": "en",
+        },
+        "status": {
+            "privacyStatus": privacy_status or default_privacy or "public",
+            "selfDeclaredMadeForKids": False,
+        },
+    }
+    return _execute_resumable_upload(video_path, metadata, access_token, title, is_short=is_short, channel="wealth")
 
 
 def set_youtube_thumbnail(video_id: str, thumbnail_path: str, channel: str = "christian") -> dict:

@@ -1,15 +1,7 @@
 import re
 import json
-import requests
-from config import GEMINI_API_KEY
+from config import GEMINI_API_KEY, call_gemini_api
 from tamil_transliteration import transliterate_english_to_tamil
-
-# Persistent HTTP session for Gemini API calls (reuses TCP/TLS connections)
-_session = requests.Session()
-_session.headers.update({
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Content-Type": "application/json"
-})
 
 def clean_speech_cadence(text):
     """
@@ -164,7 +156,6 @@ def rewrite_with_gemini(headline, full_text, category="breaking"):
     - NO external channel names
     - Pure, captivating broadcast storytelling without headline duplication or artificial duration caps
     """
-    models_to_try = ["gemini-flash-lite-latest", "gemini-flash-latest"]
     prompt = f"""
 You are a top professional Tamil TV news anchor and broadcast scriptwriter.
 Read the ENTIRE news article below and transform it into a complete, captivating broadcast news report.
@@ -190,32 +181,25 @@ STRICT INSTRUCTIONS:
    - CRITICAL PRONUNCIATION / TRANSLITERATION RULE: The neural voice model reads ONLY Tamil script fluently. NEVER write English alphabet words in "voiceover_script"! If any English term, proper noun, technical term, brand, or number name appears (e.g. "7 wonders", "CCTV", "AI", "Hospital", "Police", "WhatsApp", "iPhone", "Twitter", "Facebook"), you MUST transliterate its phonetic pronunciation in Tamil script (e.g., write "7 ஒண்டெர்ஸ்", "சிசிடிவி", "ஏஐ", "ஹாஸ்பிடல்", "போலீஸ்", "வாட்ஸ்அப்", "ஐபோன்", "பேஸ்புக்"). Every word in voiceover_script must be in pure Tamil script!
 3. "visual_prompt": A detailed English prompt describing a cinematic, photorealistic visual scene matching this story (clean, 8k resolution, NO text, NO watermarks, NO logos).
 4. "engagement_question": A thought-provoking Tamil question for the comments section (do not mention channel names).
-5. "viral_caption": A high-engagement, viral Facebook Reel post caption in Tamil:
+5. "poll_question": A sharp, concise Tamil Yes/No controversy question specific to THIS story (6 to 11 words ending with '?'), so viewers reply 1 (சரி) or 2 (தவறு).
+6. "viral_caption": A high-engagement, viral Facebook Reel post caption in Tamil:
    - Line 1: Strong curiosity hook with emoji (e.g. "🚨 இலங்கையில் அதிரடி திருப்பம்: முக்கிய விபரங்கள்!")
    - 2 bullet points of core facts
    - Thought-provoking question calling for comments (e.g. "உங்கள் கருத்தை கீழே பதிவிடுங்கள் 👇")
    - Targeted trending hashtags (#TamilNews #SriLanka #BreakingNews #lka #Reels)
 
-Return ONLY a valid JSON object with keys: "reel_headline", "voiceover_script", "visual_prompt", "engagement_question", "viral_caption".
+Return ONLY a valid JSON object with keys: "reel_headline", "voiceover_script", "visual_prompt", "engagement_question", "poll_question", "viral_caption".
 """
-    for model_name in models_to_try:
-        try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
-            payload = {
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.4, "responseMimeType": "application/json"}
-            }
-            resp = _session.post(url, json=payload, headers={"x-goog-api-key": GEMINI_API_KEY}, timeout=18)
-            if resp.status_code == 200:
-                data = resp.json()
-                raw_text = data["candidates"][0]["content"]["parts"][0]["text"]
-                return json.loads(raw_text)
-            elif resp.status_code == 429:
-                print(f"Gemini {model_name} rate-limited (429), trying next model...")
-                continue
-        except Exception as e:
-            print(f"Gemini API attempt with {model_name} notice: {e}")
-            continue
+    parsed = call_gemini_api(
+        prompt,
+        json_mode=True,
+        temperature=0.4,
+        models=("gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.5-flash-lite"),
+        timeout=18,
+        api_key=GEMINI_API_KEY,
+    )
+    if isinstance(parsed, dict) and parsed.get("voiceover_script"):
+        return parsed
 
     print("Gemini API models unavailable. Falling back to full-text mock mode.")
     return None
@@ -305,6 +289,7 @@ def rewrite_with_mock(headline, full_text, category="breaking"):
         "voiceover_script": voice_script,
         "visual_prompt": visual_prompt,
         "engagement_question": "இந்த செய்தி குறித்த உங்கள் கருத்தைப் பகிருங்கள்!",
+        "poll_question": f"{clean_h[:42]} — இது சரியா?",
         "viral_caption": viral_caption
     }
 
@@ -346,6 +331,7 @@ def process_story(article):
     cleaned_voice = clean_speech_cadence(cleaned_voice)
     res["voiceover_script"] = strip_channel_names(cleaned_voice)
     res["engagement_question"] = strip_channel_names(res.get("engagement_question", ""))
+    res["poll_question"] = strip_channel_names(res.get("poll_question") or "") or f"{res['reel_headline'][:42]} — இது சரியா?"
     if not res.get("viral_caption"):
         res["viral_caption"] = (
             f"🚨 {res['reel_headline']}\n\n"

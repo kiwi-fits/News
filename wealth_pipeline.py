@@ -10,6 +10,7 @@ WealthPulse AI — Automated 9:16 Personal Finance & AI Tools Reels Pipeline (Hy
 import argparse
 import asyncio
 import datetime
+import glob
 import hashlib
 import json
 import os
@@ -32,8 +33,8 @@ from config import (
     WEALTH_YOUTUBE_CLIENT_ID,
     WEALTH_YOUTUBE_CLIENT_SECRET,
     WEALTH_YOUTUBE_REFRESH_TOKEN,
-    WEALTH_YOUTUBE_PRIVACY_STATUS,
     redact_url_secrets,
+    call_gemini_api,
 )
 
 WEALTH_SEEN_FILE = os.path.join(BASE_DIR, "wealth_seen_topics.json")
@@ -148,18 +149,35 @@ def refresh_wealth_analytics() -> dict:
         if vid_yt and vid_yt in yt_stats:
             views += yt_stats[vid_yt]["views"]
             likes += yt_stats[vid_yt]["likes"]
-            comments += yt_stats[vid_yt]["comments"]
+            comments += max(0, yt_stats[vid_yt]["comments"] - 1)
         if vid_fb and WEALTH_FB_ACCESS_TOKEN:
             try:
                 fr = requests.get(
                     f"https://graph.facebook.com/v21.0/{vid_fb}",
-                    params={"fields": "likes.summary(true),comments.summary(true)", "access_token": WEALTH_FB_ACCESS_TOKEN},
+                    params={"fields": "likes.summary(true),comments.limit(10){from}", "access_token": WEALTH_FB_ACCESS_TOKEN},
                     timeout=8,
                 )
                 if fr.status_code == 200:
                     fd = fr.json()
                     likes += int(((fd.get("likes") or {}).get("summary") or {}).get("total_count", 0) or 0)
-                    comments += int(((fd.get("comments") or {}).get("summary") or {}).get("total_count", 0) or 0)
+                    raw_c = (fd.get("comments") or {}).get("data") or []
+                    own_id = str(WEALTH_FB_PAGE_ID or "").strip()
+                    comments += sum(
+                        1 for c in raw_c
+                        if not own_id or str(((c.get("from") or {}).get("id") or "")).strip() != own_id
+                    )
+                ri = requests.get(
+                    f"https://graph.facebook.com/v21.0/{vid_fb}/video_insights",
+                    params={"metric": "blue_reels_play_count,fb_reels_total_plays,total_video_views", "access_token": WEALTH_FB_ACCESS_TOKEN},
+                    timeout=8,
+                )
+                if ri.status_code == 200:
+                    fb_v = 0
+                    for item in (ri.json().get("data") or []):
+                        vals = item.get("values") or []
+                        if vals and isinstance(vals[0].get("value"), (int, float)):
+                            fb_v = max(fb_v, int(vals[0]["value"]))
+                    views = max(views, fb_v)
             except Exception:
                 pass
         score = views + likes * 10 + comments * 20
@@ -184,16 +202,22 @@ def refresh_wealth_analytics() -> dict:
     return analytics
 
 
-_STOPWORDS_W = {"the", "and", "for", "with", "that", "this", "your", "you", "from", "into", "how", "why", "are", "not", "can", "will", "use", "using", "that"}
+_STOPWORDS_W = {"the", "and", "for", "with", "that", "this", "your", "you", "from", "into", "how", "why", "are", "not", "can", "will", "use", "using", "rule"}
+_NUM_WORDS_W = {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "ten": "10", "weekly": "week", "monthly": "month"}
 
 
 def _wealth_keywords(text: str) -> set[str]:
     import re as _re
-    return {w for w in _re.findall(r"[a-z0-9]{3,}", str(text or "").lower()) if w not in _STOPWORDS_W}
+    out = set()
+    for w in _re.findall(r"[a-z0-9]{2,}", str(text or "").lower()):
+        w = _NUM_WORDS_W.get(w, w)
+        if w not in _STOPWORDS_W:
+            out.add(w)
+    return out
 
 
 def _is_similar_wealth_topic(candidate_title: str, recent_titles: list[str]) -> bool:
-    """Blocks exact, paraphrased, or overlapping topics against the last 60 WealthPulse posts."""
+    """Blocks exact, paraphrased, or overlapping topics against the last 120 WealthPulse posts."""
     c_kw = _wealth_keywords(candidate_title)
     if not c_kw:
         return False
@@ -204,20 +228,25 @@ def _is_similar_wealth_topic(candidate_title: str, recent_titles: list[str]) -> 
         overlap = c_kw & r_kw
         union = c_kw | r_kw
         jaccard = len(overlap) / len(union) if union else 0.0
-        if len(overlap) >= 3 or jaccard >= 0.42:
+        if len(overlap) >= 3 or jaccard >= 0.40:
             return True
     return False
 
 
-def _generate_fresh_playbook_topic(pillar: str, seen: set, recent_titles: list[str]) -> tuple[str, str, str] | None:
+def _generate_fresh_playbook_topic(pillar: str, seen: set, recent_titles: list[str], strategy_hint: str = "") -> tuple[str, str, str] | None:
     """Generates a 100% unique, non-repeating Money/AI Playbook topic via Gemini."""
     if not GEMINI_API_KEY:
         return None
-    avoid_block = "\n".join(f"- {t}" for t in recent_titles[:15]) if recent_titles else "- (none yet)"
+    avoid_block = "\n".join(f"- {t}" for t in recent_titles[:25]) if recent_titles else "- (none yet)"
+    strat_line = f"Strategy guidance: {strategy_hint}\n" if strategy_hint else ""
+    ai_rule = (
+        "If pillar is ai_tools, frame it around a specific dollar saving or income boost (e.g. $200/month), NOT generic 'free AI prompts saving hours'.\n"
+        if pillar == "ai_tools" else ""
+    )
     for _attempt in range(3):
         prompt = (
             f"You are a viral Personal Finance & AI Tools strategist for 'WealthPulse AI'.\n"
-            f"Pillar: {pillar}\n"
+            f"Pillar: {pillar}\n{strat_line}{ai_rule}"
             "Invent ONE brand-new, ultra-practical, save-worthy 60-second playbook topic (NOT corporate tech gossip).\n"
             "STRICT ANTI-DUPLICATE RULE: Do NOT repeat, rephrase, or overlap with ANY of these recently posted topics:\n"
             f"{avoid_block}\n\n"
@@ -234,24 +263,24 @@ def _generate_fresh_playbook_topic(pillar: str, seen: set, recent_titles: list[s
     return None
 
 
-def fetch_fresh_topic(pillar_override: str | None = None, top_pillar: str | None = None) -> tuple[str, str, str]:
+def fetch_fresh_topic(pillar_override: str | None = None, top_pillar: str | None = None, strategy_hint: str = "") -> tuple[str, str, str]:
     """Returns (pillar, title, context_snippet): 100% unique actionable Money/AI Playbooks."""
     seen = set(_load_json(WEALTH_SEEN_FILE, []))
     hist = _load_json(WEALTH_HISTORY_FILE, [])
-    recent_titles = [str(h.get("headline") or h.get("title") or "") for h in hist[:60] if isinstance(h, dict)]
+    recent_titles = [str(h.get("headline") or h.get("title") or "") for h in hist[:120] if isinstance(h, dict)]
 
-    # 1. 100% actionable Playbooks: 80% Contrarian Money & Investing Rules, 20% AI Money Workflows
+    # 1. Lean into proven contrarian money_habits + investing rules (lower weight for generic ai_tools)
     if pillar_override and pillar_override != "auto":
         target_p = pillar_override
-    elif top_pillar and random.random() < 0.55:
+    elif top_pillar and random.random() < 0.65:
         target_p = top_pillar
     else:
         target_p = random.choices(
             ["money_habits", "investing", "side_hustle", "ai_tools"],
-            weights=[40, 25, 15, 20],
+            weights=[50, 25, 15, 10],
             k=1,
         )[0]
-    fresh = _generate_fresh_playbook_topic(target_p, seen, recent_titles)
+    fresh = _generate_fresh_playbook_topic(target_p, seen, recent_titles, strategy_hint=strategy_hint)
     if fresh:
         return fresh
 
@@ -269,55 +298,8 @@ def fetch_fresh_topic(pillar_override: str | None = None, top_pillar: str | None
 
 
 def _call_gemini_json(prompt: str):
-    """Calls Gemini (via google.genai or REST API fallback) in native JSON mode."""
-    if not GEMINI_API_KEY:
-        return None
-    models = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
-    for model_name in models:
-        for attempt in range(2):
-            raw = ""
-            try:
-                try:
-                    import google.genai as genai
-                    client = genai.Client(api_key=GEMINI_API_KEY)
-                    resp = client.models.generate_content(
-                        model=model_name,
-                        contents=prompt,
-                        config={"response_mime_type": "application/json"},
-                    )
-                    raw = (resp.text or "").strip()
-                except ImportError:
-                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
-                    r = requests.post(
-                        url,
-                        json={
-                            "contents": [{"parts": [{"text": prompt}]}],
-                            "generationConfig": {"responseMimeType": "application/json"},
-                        },
-                        timeout=30,
-                    )
-                    if r.status_code == 503 and attempt == 0:
-                        time.sleep(2)
-                        continue
-                    if r.status_code != 200:
-                        break
-                    cands = r.json().get("candidates") or []
-                    parts = (cands[0].get("content") or {}).get("parts") or [] if cands else []
-                    raw = "".join(p.get("text", "") for p in parts).strip()
-                if not raw:
-                    break
-                if "```" in raw:
-                    raw = raw.split("```")[1]
-                    if raw.startswith("json"):
-                        raw = raw[4:]
-                return json.loads(raw.strip())
-            except Exception as e:
-                print(f"Notice: Gemini model {model_name} notice: {redact_url_secrets(e)}")
-                if "503" in str(e) and attempt == 0:
-                    time.sleep(2)
-                    continue
-                break
-    return None
+    """Calls Gemini in native JSON mode via shared config helper."""
+    return call_gemini_api(prompt, json_mode=True, temperature=0.7, timeout=30)
 
 
 FLUENT_3D_BASE = "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets"
@@ -934,10 +916,10 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         if not (os.path.exists(raw_hf_mp4) and os.path.getsize(raw_hf_mp4) > 50000):
             return None
 
-        # Mux Hyperframes animated video with Edge-TTS voiceover + soft sidechain-ducked action BGM + transition SFX
+        # Mux Hyperframes animated video with Edge-TTS voiceover + rotating BGM + transition SFX
         ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
-        action_bg = os.path.join(BASE_DIR, "assets", "audio", "wealth_action_bg.mp3")
-        bg_music = action_bg if (os.path.exists(action_bg) and os.path.getsize(action_bg) > 50000) else os.path.join(BASE_DIR, "assets", "audio", "news_bg.mp3")
+        bg_candidates = sorted(glob.glob(os.path.join(BASE_DIR, "assets", "audio", "wealth_action_bg*.mp3")))
+        bg_music = random.choice(bg_candidates) if bg_candidates else os.path.join(BASE_DIR, "assets", "audio", "news_bg.mp3")
         sfx_wav = _build_scene_sfx_track([0.05] + [s["start"] for s in scenes[1:]], total_dur, os.path.dirname(out_video))
         has_bgm = os.path.exists(bg_music) and os.path.getsize(bg_music) > 50000
         has_sfx = bool(sfx_wav and os.path.exists(sfx_wav) and os.path.getsize(sfx_wav) > 1000)
@@ -991,68 +973,9 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
 
 
 def publish_wealth_reel_to_youtube(video_path: str, headline: str, caption: str) -> dict:
-    """Uploads the 9:16 WealthPulse AI Reel to YouTube Shorts via YouTube Data API v3."""
-    if not (WEALTH_YOUTUBE_CLIENT_ID and WEALTH_YOUTUBE_CLIENT_SECRET and WEALTH_YOUTUBE_REFRESH_TOKEN):
-        return {"success": False, "error": "WealthPulse AI YouTube credentials not configured."}
-    try:
-        tok_resp = requests.post(
-            "https://oauth2.googleapis.com/token",
-            data={
-                "client_id": WEALTH_YOUTUBE_CLIENT_ID,
-                "client_secret": WEALTH_YOUTUBE_CLIENT_SECRET,
-                "refresh_token": WEALTH_YOUTUBE_REFRESH_TOKEN,
-                "grant_type": "refresh_token",
-            },
-            timeout=15,
-        )
-        if tok_resp.status_code != 200:
-            return {"success": False, "error": f"OAuth refresh failed: {tok_resp.status_code}"}
-        access_token = tok_resp.json().get("access_token")
-        if not access_token:
-            return {"success": False, "error": "No access_token returned."}
-
-        title = f"{headline[:85]} #Shorts"
-        music_credit = '\n\nMusic: "Raving Energy (faster)" Kevin MacLeod (incompetech.com) | CC BY 4.0'
-        metadata = {
-            "snippet": {
-                "title": title[:100],
-                "description": (caption[:4400] + music_credit)[:4500],
-                "tags": ["personalfinance", "aitools", "wealthpulseai", "shorts", "moneyhabits", "investing"],
-                "categoryId": "27",  # Education
-            },
-            "status": {
-                "privacyStatus": WEALTH_YOUTUBE_PRIVACY_STATUS or "public",
-                "selfDeclaredMadeForKids": False,
-            },
-        }
-        init_resp = requests.post(
-            "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
-            headers={
-                "Authorization": f"Bearer {access_token}",
-                "Content-Type": "application/json; charset=UTF-8",
-                "X-Upload-Content-Length": str(os.path.getsize(video_path)),
-                "X-Upload-Content-Type": "video/mp4",
-            },
-            json=metadata,
-            timeout=20,
-        )
-        upload_url = init_resp.headers.get("Location")
-        if init_resp.status_code not in (200, 201) or not upload_url:
-            return {"success": False, "error": f"YouTube init failed ({init_resp.status_code}): {init_resp.text[:200]}"}
-
-        with open(video_path, "rb") as vf:
-            up_resp = requests.put(
-                upload_url,
-                headers={"Authorization": f"Bearer {access_token}", "Content-Type": "video/mp4"},
-                data=vf,
-                timeout=180,
-            )
-        if up_resp.status_code in (200, 201):
-            vid_id = up_resp.json().get("id")
-            return {"success": True, "video_id": vid_id, "url": f"https://youtube.com/shorts/{vid_id}"}
-        return {"success": False, "error": f"YouTube upload failed ({up_resp.status_code}): {up_resp.text[:200]}"}
-    except Exception as e:
-        return {"success": False, "error": redact_url_secrets(e)}
+    """Uploads 9:16 WealthPulse AI vertical reel via shared youtube_publisher quota & retry tracker."""
+    from youtube_publisher import publish_wealth_to_youtube_shorts
+    return publish_wealth_to_youtube_shorts(video_path=video_path, headline=headline, caption=caption)
 
 
 def publish_wealth_reel_to_facebook(video_path: str, caption: str, seed_comment: str = "") -> dict:
@@ -1116,6 +1039,13 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
             print(f"💰 WealthPulse AI daily target reached ({cnt}/{WEALTH_DAILY_TARGET}). Skipping.")
             return {"success": True, "skipped": True}
 
+    if not dry_run:
+        try:
+            from upload_retry import process_pending_uploads
+            process_pending_uploads("wealth", max_retries=1)
+        except Exception:
+            pass
+
     analytics = _load_json(WEALTH_ANALYTICS_FILE, {}) if dry_run else refresh_wealth_analytics()
     weekly_strat = (_load_json(WEEKLY_STRATEGY_FILE, {}) or {}).get("wealth") or {}
     strat_pillars = weekly_strat.get("top_pillars") or []
@@ -1127,10 +1057,13 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
         "; ".join(weekly_strat.get("content_directives") or []),
     ])).strip()
 
-    chosen_pillar, raw_title, ctx = fetch_fresh_topic(pillar, top_pillar=top_pillar)
+    chosen_pillar, raw_title, ctx = fetch_fresh_topic(pillar, top_pillar=top_pillar, strategy_hint=strategy_hint)
     pinfo = PILLARS.get(chosen_pillar, PILLARS["ai_tools"])
     story = generate_wealth_script(chosen_pillar, raw_title, ctx, top_hooks=top_hooks, strategy_hint=strategy_hint)
+    hist_recent = [str(h.get("headline") or h.get("title") or "") for h in _load_json(WEALTH_HISTORY_FILE, [])[:120] if isinstance(h, dict)]
     headline = story["headline"]
+    if _is_similar_wealth_topic(headline, hist_recent) and not _is_similar_wealth_topic(raw_title, hist_recent):
+        headline = raw_title[:65]
     script = story["script"]
     caption = story["caption"]
     seed_comment = story.get("seed_comment", "")
@@ -1175,6 +1108,22 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
             return {"success": True, "dry_run": True, "video_path": saved}
 
         fb = publish_wealth_reel_to_facebook(out_video, caption, full_seed_comment)
+        retry_persisted = ""
+
+        def _ensure_retry_video() -> str:
+            nonlocal retry_persisted
+            if not retry_persisted:
+                retry_persisted = os.path.join(OUTPUT_DIR, f"wealth_retry_{int(time.time())}.mp4")
+                shutil.copyfile(out_video, retry_persisted)
+            return retry_persisted
+
+        if not fb.get("success"):
+            try:
+                from upload_retry import enqueue_failed_upload
+                enqueue_failed_upload("wealth", "facebook", _ensure_retry_video(), {"caption": caption, "seed_comment": full_seed_comment})
+            except Exception:
+                pass
+
         yt = None
         if ENABLE_YOUTUBE_WEALTH_PUBLISH:
             yt = publish_wealth_reel_to_youtube(out_video, headline, caption)
@@ -1187,15 +1136,22 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
                     pass
             else:
                 print(f"⚠️ WealthPulse AI YouTube Shorts notice: {yt.get('error')}")
+                if not (yt.get("skipped_quota") or yt.get("quota_exceeded")):
+                    try:
+                        from upload_retry import enqueue_failed_upload
+                        enqueue_failed_upload("wealth", "youtube", _ensure_retry_video(), {"headline": headline, "caption": caption, "is_short": True})
+                    except Exception:
+                        pass
 
         if fb.get("success") or (yt and yt.get("success")):
             if fb.get("success"):
                 print(f"🎉 Published WealthPulse AI Reel to Facebook: {fb.get('url')}")
             seen = _load_json(WEALTH_SEEN_FILE, [])
-            tid = hashlib.sha256(raw_title.lower().encode()).hexdigest()[:12]
-            if tid not in seen:
-                seen.append(tid)
-                _save_json(WEALTH_SEEN_FILE, seen[-500:])
+            for key_t in (raw_title, headline):
+                tid = hashlib.sha256(key_t.lower().encode()).hexdigest()[:12]
+                if tid not in seen:
+                    seen.append(tid)
+            _save_json(WEALTH_SEEN_FILE, seen[-500:])
             hist = _load_json(WEALTH_HISTORY_FILE, [])
             hist.insert(0, {
                 "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -1208,7 +1164,7 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
                 "youtube_video_id": yt.get("video_id") if yt else None,
                 "youtube_url": yt.get("url") if yt else None,
             })
-            _save_json(WEALTH_HISTORY_FILE, hist[:30])
+            _save_json(WEALTH_HISTORY_FILE, hist[:120])
             return {"success": True, "fb": fb, "yt": yt}
         print(f"⚠️ WealthPulse AI Facebook publish failed: {fb.get('error')}")
         return {"success": False, "error": fb.get("error")}
