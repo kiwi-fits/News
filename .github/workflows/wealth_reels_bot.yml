@@ -111,12 +111,25 @@ jobs:
           echo "💰 Running WealthPulse AI Pipeline ($PILLAR)"
           python3 wealth_pipeline.py "${args[@]}"
 
+      - name: Auto-Reply to WealthPulse AI Comments (Facebook + YouTube)
+        if: success() && github.event.inputs.dry_run != true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WEALTH_FB_PAGE_ID: ${{ secrets.WEALTH_FB_PAGE_ID }}
+          WEALTH_FB_ACCESS_TOKEN: ${{ secrets.WEALTH_FB_ACCESS_TOKEN }}
+          WEALTH_YOUTUBE_CLIENT_ID: ${{ secrets.WEALTH_YOUTUBE_CLIENT_ID }}
+          WEALTH_YOUTUBE_CLIENT_SECRET: ${{ secrets.WEALTH_YOUTUBE_CLIENT_SECRET }}
+          WEALTH_YOUTUBE_REFRESH_TOKEN: ${{ secrets.WEALTH_YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          python3 fb_comment_bot.py wealth || true
+          python3 youtube_comment_bot.py wealth || true
+
       - name: Save WealthPulse AI State
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add wealth_seen_topics.json wealth_history.json wealth_analytics.json pixabay_seen.json 2>/dev/null || true
+          git add wealth_seen_topics.json wealth_history.json wealth_analytics.json pixabay_seen.json replied_comments.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git checkout -- wealth_hyperframes/index.html wealth_hyperframes/reel_data.js 2>/dev/null || true
             git commit -m "💰 Update WealthPulse AI State & Deduplication Registry [skip ci]"

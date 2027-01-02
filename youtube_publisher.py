@@ -18,6 +18,10 @@ from config import (
     NEWS_YOUTUBE_CLIENT_SECRET,
     NEWS_YOUTUBE_REFRESH_TOKEN,
     NEWS_YOUTUBE_PRIVACY_STATUS,
+    WEALTH_YOUTUBE_CLIENT_ID,
+    WEALTH_YOUTUBE_CLIENT_SECRET,
+    WEALTH_YOUTUBE_REFRESH_TOKEN,
+    WEALTH_YOUTUBE_PRIVACY_STATUS,
     YOUTUBE_DAILY_UPLOAD_CAP_CHRISTIAN,
     YOUTUBE_DAILY_UPLOAD_CAP_NEWS,
 )
@@ -128,10 +132,14 @@ _session.headers.update({
 def get_credentials_for_channel(channel="christian"):
     """
     Returns (client_id, client_secret, refresh_token, privacy_status) for the specified channel.
-    Channel can be 'christian' or 'news'.
-    Allows fallback to global YOUTUBE_* credentials if channel-specific keys are omitted.
+    Channel can be 'christian', 'news', or 'wealth'.
     """
-    if channel == "news":
+    if channel == "wealth":
+        cid = (WEALTH_YOUTUBE_CLIENT_ID or "").strip()
+        csecret = (WEALTH_YOUTUBE_CLIENT_SECRET or "").strip()
+        rtoken = (WEALTH_YOUTUBE_REFRESH_TOKEN or "").strip()
+        privacy = (WEALTH_YOUTUBE_PRIVACY_STATUS or "public").strip()
+    elif channel == "news":
         cid = (NEWS_YOUTUBE_CLIENT_ID or "").strip() or ((YOUTUBE_CLIENT_ID or "").strip() if ENABLE_YOUTUBE_NEWS_PUBLISH else "")
         csecret = (NEWS_YOUTUBE_CLIENT_SECRET or "").strip() or ((YOUTUBE_CLIENT_SECRET or "").strip() if ENABLE_YOUTUBE_NEWS_PUBLISH else "")
         rtoken = (NEWS_YOUTUBE_REFRESH_TOKEN or "").strip() or ((YOUTUBE_REFRESH_TOKEN or "").strip() if ENABLE_YOUTUBE_NEWS_PUBLISH else "")

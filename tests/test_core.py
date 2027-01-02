@@ -208,6 +208,27 @@ class TestCoreGuards(unittest.TestCase):
                 out2 = pf._download_pixabay_video_candidate(hit2, seen_after_1)
                 self.assertIsNone(out2)
 
+    def test_latam_bilingual_comment_detection_and_wealth_comment_bot(self):
+        import fb_comment_bot as fcb
+        import youtube_publisher as yp
+        self.assertEqual(fcb._detect_latam_lang("¡Amén! Dios te bendiga mucho"), "es")
+        self.assertEqual(fcb._detect_latam_lang("Amém! Deus abençoe sua família"), "pt")
+        self.assertEqual(fcb._detect_latam_lang("Amen praise Jesus"), "en")
+
+        with patch.object(fcb, "GEMINI_API_KEY", ""):
+            es_reply = fcb.generate_pastoral_ai_reply("¡Amén! Gracias por esta oración")
+            pt_reply = fcb.generate_pastoral_ai_reply("Amém! Que Deus abençoe")
+            wealth_reply = fcb.generate_wealth_ai_reply("YES I love this rule")
+        self.assertIn("Dios", es_reply)
+        self.assertIn("Deus", pt_reply)
+        self.assertIn("WealthPulseAI", wealth_reply)
+
+        with patch.object(yp, "WEALTH_YOUTUBE_CLIENT_ID", "w_cid"), \
+             patch.object(yp, "WEALTH_YOUTUBE_CLIENT_SECRET", "w_sec"), \
+             patch.object(yp, "WEALTH_YOUTUBE_REFRESH_TOKEN", "w_tok"), \
+             patch.object(yp, "WEALTH_YOUTUBE_PRIVACY_STATUS", "public"):
+            self.assertEqual(yp.get_credentials_for_channel("wealth"), ("w_cid", "w_sec", "w_tok", "public"))
+
 
 if __name__ == "__main__":
     unittest.main()

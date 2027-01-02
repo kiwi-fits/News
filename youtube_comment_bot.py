@@ -19,6 +19,7 @@ from fb_comment_bot import (
     is_comment_already_replied,
     has_replied_to_person_on_post,
     generate_pastoral_ai_reply,
+    generate_wealth_ai_reply,
     load_replied_comments
 )
 
@@ -52,6 +53,8 @@ def fetch_recent_youtube_video_ids(channel="christian", max_videos=8):
     
     if channel == "christian":
         h_file = CHRISTIAN_HISTORY_FILE
+    elif channel == "wealth":
+        h_file = os.path.join(BASE_DIR, "wealth_history.json")
     else:
         h_file = os.path.join(BASE_DIR, "reels_history.json")
 
@@ -288,7 +291,10 @@ def run_youtube_comment_reply_cycle(channel="christian", max_replies_per_cycle=1
             "error": f"Could not obtain YouTube access token for {channel}."
         }
 
-    channel_display = "Jesus Hears You" if channel == "christian" else "செய்தி மையம்"
+    channel_display = {
+        "christian": "Jesus Hears You",
+        "wealth": "WealthPulse AI",
+    }.get(channel, "செய்தி மையம்")
     print("\n📺 ========================================================")
     print(f"📺 YouTube AI Comment Replier: Scanning recent Shorts for '{channel_display}'...")
     print("📺 ========================================================\n")
@@ -364,6 +370,8 @@ def run_youtube_comment_reply_cycle(channel="christian", max_replies_per_cycle=1
             # 4. Generate AI reply
             if channel == "christian":
                 ai_reply = generate_pastoral_ai_reply(text, commenter_name=sender_name)
+            elif channel == "wealth":
+                ai_reply = generate_wealth_ai_reply(text, commenter_name=sender_name)
             else:
                 ai_reply = generate_news_ai_reply(text, commenter_name=sender_name)
 

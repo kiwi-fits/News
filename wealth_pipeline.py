@@ -868,7 +868,7 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
 
     # Append a 2.0-second "Save This" Cheat-Sheet freeze-frame summary card at the end
     cheat_items = [
-        (s.get("label") or s.get("text", "")[:34]).strip()
+        (s.get("label") or s.get("text", "")[:46]).strip()
         for s in scenes[:3]
         if (s.get("label") or s.get("text"))
     ]
@@ -881,7 +881,7 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
             "sub": "Agree or Disagree? Comment YES or NO! 👇",
             "items": cheat_items,
             "transition": "zoom",
-            "text": "Do you agree or disagree? Comment YES or NO!",
+            "text": "Save this cheat sheet! Agree or Disagree? Comment YES or NO!",
             "words": [],
             "start": end_card_start,
             "end": total_dur,
@@ -1160,18 +1160,31 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
         if not hf_out:
             return {"success": False, "error": "WealthPulse AI Hyperframes render failed (old FFmpeg fallback disabled)."}
 
+        # Build high-converting cheat-sheet seed comment to boost Likes, Saves & YES/NO comments
+        key_bullets = [s.strip() for s in script.replace("!", ".").split(".") if s.strip()][:3]
+        cheat_lines = "\n".join(f"• {b[:72]}" for b in key_bullets)
+        full_seed_comment = (
+            (f"📌 Quick Cheat Sheet:\n{cheat_lines}\n\n" if cheat_lines else "")
+            + f"❤️ Like & Save so you don't lose this! {seed_comment or 'Agree or Disagree? Comment YES or NO! 👇'}\nFollow @WealthPulseAI for daily playbooks!"
+        )
+
         if dry_run:
             saved = os.path.join(OUTPUT_DIR, os.path.basename(out_video))
             shutil.copyfile(out_video, saved)
             print(f"🧪 Dry-run complete! Saved: {saved}")
             return {"success": True, "dry_run": True, "video_path": saved}
 
-        fb = publish_wealth_reel_to_facebook(out_video, caption, seed_comment)
+        fb = publish_wealth_reel_to_facebook(out_video, caption, full_seed_comment)
         yt = None
         if ENABLE_YOUTUBE_WEALTH_PUBLISH:
             yt = publish_wealth_reel_to_youtube(out_video, headline, caption)
             if yt.get("success"):
                 print(f"📺 Published WealthPulse AI Short to YouTube: {yt.get('url')}")
+                try:
+                    from youtube_comment_bot import post_youtube_seed_comment
+                    post_youtube_seed_comment(yt.get("video_id"), channel="wealth", headline=headline, engagement_question=full_seed_comment)
+                except Exception:
+                    pass
             else:
                 print(f"⚠️ WealthPulse AI YouTube Shorts notice: {yt.get('error')}")
 

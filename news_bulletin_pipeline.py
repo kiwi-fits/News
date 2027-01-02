@@ -162,6 +162,7 @@ def render_tamil_news_bulletin(stories_data: list[dict], out_video: str) -> str 
                     "summary": st["summary"],
                     "bgVideo": bg_rel,
                     "newsImage": news_img_rel,
+                    "isPoll": bool(st.get("is_poll")),
                     "start": round(cur_t, 2),
                     "end": round(cur_t + seg_dur, 2),
                 })
@@ -278,8 +279,8 @@ def run_tamil_news_bulletin(max_stories: int = 3, dry_run: bool = False) -> dict
     if not stories_data:
         return {"success": False, "error": "Failed to synthesize bulletin stories."}
 
-    # 3-Second Spoken + On-Screen Tamil Opinion-Poll Outro to drive viewer comments
-    poll_text = "இதைப்பற்றி உங்கள் கருத்து என்ன? சரியா, தவறா? கீழே கமெண்ட் செய்யுங்கள்!"
+    # 3-Second Spoken + On-Screen Tamil Opinion-Poll Outro (1 = YES / 2 = NO + Share prompt)
+    poll_text = "இதைப்பற்றி உங்கள் கருத்து என்ன? சரி என்றால் ஒன்று, தவறு என்றால் இரண்டு என கமெண்ட் செய்யுங்கள்! நண்பர்களுக்கும் Share செய்யுங்கள்!"
     p_path, p_dur = generate_tamil_voiceover(poll_text)
     if p_path and os.path.exists(p_path):
         temp_files.append(p_path)
@@ -289,9 +290,10 @@ def run_tamil_news_bulletin(max_stories: int = 3, dry_run: bool = False) -> dict
             "headline": "உங்கள் கருத்து என்ன? 👇",
             "summary": poll_text,
             "voice_path": p_path,
-            "duration": max(2.8, min(4.2, float(p_dur or 3.2))),
+            "duration": max(3.0, min(4.8, float(p_dur or 3.6))),
             "bg_video": "",
             "news_image": lead_img,
+            "is_poll": True,
         })
 
     out_video = os.path.join(OUTPUT_DIR, f"tamil_news_bulletin_{int(time.time())}.mp4")
@@ -314,10 +316,11 @@ def run_tamil_news_bulletin(max_stories: int = 3, dry_run: bool = False) -> dict
     ] or stories_data
     main_headline = f"🔴 முக்கிய செய்திகள் ({time_window}) | {actual_stories[0]['headline'][:58]}"
     bullets = "\n".join(f"🔴 {i + 1}. {s['headline']}" for i, s in enumerate(actual_stories))
+    poll_q = f"💬 இன்றைய {len(actual_stories)} செய்திகளில் உங்கள் கருத்து என்ன? 1️⃣ சரி (YES)  அல்லது  2️⃣ தவறு (NO) என கமெண்ட் செய்யுங்கள்! ↗️ Share செய்யுங்கள் 👇"
     caption = (
         f"🔴 முக்கிய செய்திகள் ({time_window}) | செய்தி மையம் AI\n\n"
         f"{bullets}\n\n"
-        f"💬 இதைப்பற்றி உங்கள் கருத்து என்ன? 1 முதல் {len(actual_stories)} வரை கீழே கமெண்ட் செய்யுங்கள்! 👇\n\n"
+        f"{poll_q}\n\n"
         f"#TamilNews #SriLankaNews #BreakingNews #SeithiMaiyamAI #TamilReels"
     )
 
@@ -327,11 +330,17 @@ def run_tamil_news_bulletin(max_stories: int = 3, dry_run: bool = False) -> dict
 
     fb_res = publish_reel_to_facebook(video_path=rendered, headline=main_headline, caption=caption)
     if fb_res.get("success") and fb_res.get("video_id"):
-        post_news_seed_comment(fb_res["video_id"], engagement_question=f"இதைப்பற்றி உங்கள் கருத்து என்ன? கீழே கமெண்ட் செய்யுங்கள்! (1-{len(stories_data)}) 👇", headline=main_headline)
+        post_news_seed_comment(fb_res["video_id"], engagement_question=poll_q, headline=main_headline)
 
     yt_res = None
     if ENABLE_YOUTUBE_NEWS_PUBLISH and is_youtube_configured("news"):
         yt_res = publish_news_to_youtube_shorts(video_path=rendered, headline=main_headline[:90], voice_script=caption, category="breaking")
+        if yt_res and yt_res.get("success") and yt_res.get("video_id"):
+            try:
+                from youtube_comment_bot import post_youtube_seed_comment
+                post_youtube_seed_comment(yt_res["video_id"], channel="news", headline=main_headline, engagement_question=poll_q)
+            except Exception:
+                pass
 
     if fb_res.get("success") or (yt_res and yt_res.get("success")):
         for s in stories_data:

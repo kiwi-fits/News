@@ -10,6 +10,8 @@ from config import (
     CHRISTIAN_FB_ACCESS_TOKEN,
     FB_PAGE_ID,
     FB_ACCESS_TOKEN,
+    WEALTH_FB_PAGE_ID,
+    WEALTH_FB_ACCESS_TOKEN,
     CHRISTIAN_HISTORY_FILE,
     redact_url_secrets
 )
@@ -118,41 +120,50 @@ def is_comment_already_replied(comment_id):
     data = load_replied_comments()
     return str(comment_id).strip() in data.get("replied_comment_ids", [])
 
+def _detect_latam_lang(text: str) -> str:
+    """Detects Spanish or Portuguese devotional comments so replies match the viewer's language."""
+    low = (text or "").lower()
+    pt_hints = ("amém", "deus", "obrigad", "abençoe", "oração", "senhor", "bom dia", "boa noite", "irmã", "irmão")
+    es_hints = ("amén", "dios", "bendiga", "gracias", "bendiciones", "jesús", "oración", "señor", "buenos", "buenas", "herman")
+    if any(w in low for w in pt_hints) or any(ch in low for ch in ("ã", "õ", "ç")):
+        return "pt"
+    if any(w in low for w in es_hints) or any(ch in low for ch in ("ñ", "¡", "¿", "á", "í", "ú")):
+        return "es"
+    return "en"
+
+
 def generate_pastoral_ai_reply(comment_text, commenter_name=None, reel_context=None):
     """
-    Uses Google Gemini to craft a warm, empathetic, compassionate Christian pastoral reply:
-    - If user says 'Amen', 'Praise God', or 'Hallelujah': responds with a warm, personal blessing.
-    - If user shares a prayer request (sickness, pain, sorrow, job, exams): writes a gentle, specific prayer lifting them up to Jesus.
-    - If user asks about the Bible or verse: provides encouraging Biblical wisdom.
-    - Short & heartfelt (1-3 sentences max).
-    - NEVER mentions 'AI', 'bot', or robotic greetings.
+    Uses Google Gemini to craft a warm, compassionate Christian pastoral reply in
+    English, Spanish (🇪🇸), or Portuguese (🇧🇷) matching the commenter's language.
     """
     if not comment_text or not comment_text.strip():
         return None
 
     clean_text = comment_text.strip()
     name_str = f" from {commenter_name}" if commenter_name else ""
+    lang = _detect_latam_lang(clean_text)
+    lang_label = {"es": "Spanish", "pt": "Portuguese"}.get(lang, "English")
 
-    # Quick smart fallback rules if Gemini key is offline
     prompt = f"""
 You are the warm, compassionate pastoral voice for the Christian Facebook page "Jesus Hears You".
-A viewer{name_str} just left this comment on our devotional Reel:
+A viewer{name_str} just left this comment on our devotional Reel or Bible post:
 "{clean_text}"
 
 Reel context: {reel_context or 'Daily scripture promise & Christian prayer'}
 
-Write a personal, faith-filled, and comforting reply in natural English:
-1. If they said "Amen", "Praise the Lord", or similar: Send a warm, joyful blessing for their home and day.
+Write a personal, faith-filled, and comforting reply strictly in {lang_label}:
+1. If they said "Amen" / "Amén" / "Amém", "Praise the Lord", or similar: Send a warm, joyful blessing for their home and day.
 2. If they asked for prayer (sickness, family, sadness, loneliness, exams): Write a heartfelt, specific 2-sentence prayer in Jesus' name lifting up their need.
 3. If they asked a question about God or scripture: Offer gentle, encouraging Biblical reassurance.
 4. Keep it short (25 to 45 words, 1-3 sentences).
 5. Use warm faith emojis (🙏, ✨, 🕊️, 💖).
-6. STRICT: NEVER say you are an AI or bot! Speak naturally with pastoral love.
+6. STRICT: NEVER say you are an AI or bot! Reply in {lang_label} only.
 
 Return ONLY the reply text, no quotes, no extra formatting.
 """
     if GEMINI_API_KEY:
-        models = ["gemini-flash-lite-latest", "gemini-flash-latest"]
+        models = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-lite-latest"]
         for model in models:
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -164,27 +175,79 @@ Return ONLY the reply text, no quotes, no extra formatting.
                 if resp.status_code == 200:
                     data = resp.json()
                     ans = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-                    # Clean up quotes if present
                     ans = re.sub(r'^["\']|["\']$', '', ans).strip()
                     if ans:
                         return ans
             except Exception as e:
                 print(f"Notice: Gemini comment reply notice ({model}): {e}")
 
-    # Fallback pastoral templates if Gemini is unavailable
+    import random
+    if lang == "es":
+        return random.choice([
+            "¡Amén! Que Dios bendiga ricamente tu hogar y llene tu vida de paz y milagros hoy en el nombre de Jesús! 🙏✨",
+            "¡Dios te bendiga! Jesús escucha cada oración de tu corazón y camina contigo hoy. ¡Paz y victoria sobre tu familia! 🕊️💖",
+        ])
+    if lang == "pt":
+        return random.choice([
+            "Amém! Que Deus abençoe ricamente a sua casa e encha o seu dia de paz e milagres em nome de Jesus! 🙏✨",
+            "Deus te abençoe! Jesus ouve cada oração do seu coração e cuida da sua família hoje. Paz e vitória! 🕊️💖",
+        ])
+
     lower = clean_text.lower()
     if any(w in lower for w in ["amen", "praise", "hallelujah", "thank you", "thanks"]):
-        blessings = [
+        return random.choice([
             "God bless you richly! May His divine peace, love, and favor fill your home and heart today! 🙏✨",
             "Amen and Amen! Stand firm on His promises today—the Lord is fighting your battles! 🕊️💖",
             "Blessings to you! May the grace of our Lord Jesus Christ surround your family with unshakeable peace! 🌟🙏"
-        ]
-        import random
-        return random.choice(blessings)
+        ])
     elif any(w in lower for w in ["pray", "sick", "heal", "help", "pain", "sad", "mother", "father", "son", "daughter"]):
         return "Lord Jesus, we lift this precious need to You. Touch them with Your divine healing and comfort, replace every worry with peace, and make a way where there seems to be no way. In Jesus' mighty name, Amen. We are praying with you! 🙏🕊️"
     else:
         return "Thank you for watching and sharing your heart with us! May the Lord bless you, protect your steps, and fill your day with His everlasting joy! ✝️🕊️"
+
+
+def generate_wealth_ai_reply(comment_text, commenter_name=None, headline=None):
+    """Uses Gemini to craft a sharp, helpful reply for WealthPulse AI viewers (no AI/bot mention)."""
+    if not comment_text or not comment_text.strip():
+        return None
+    clean_text = comment_text.strip()
+    name_str = f" from {commenter_name}" if commenter_name else ""
+    prompt = f"""
+You are the sharp, friendly host for the Personal Finance & AI Tools channel "WealthPulse AI".
+A viewer{name_str} commented on our short video:
+"{clean_text}"
+
+Topic context: {headline or 'Actionable Personal Finance & AI Tools Playbooks'}
+
+Write a concise, high-value reply in English (18 to 38 words):
+1. Acknowledge their answer directly (e.g. if they commented YES/NO or shared an experience, respond specifically).
+2. Share 1 tiny actionable tip or ask a quick follow-up question to keep the conversation going.
+3. Encourage them to save the post & follow @WealthPulseAI for daily playbooks (educational only).
+4. STRICT: NEVER say you are an AI or bot!
+
+Return ONLY the reply text without surrounding quotes.
+"""
+    if GEMINI_API_KEY:
+        for model in ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-lite-latest"]:
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+                resp = _session.post(
+                    url,
+                    json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.7, "maxOutputTokens": 110}},
+                    headers={"x-goog-api-key": GEMINI_API_KEY},
+                    timeout=12,
+                )
+                if resp.status_code == 200:
+                    ans = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    ans = re.sub(r'^["\']|["\']$', '', ans).strip()
+                    if ans:
+                        return ans
+            except Exception as e:
+                print(f"Notice: Gemini wealth reply notice ({model}): {e}")
+    low = clean_text.lower()
+    if "no" in low.split():
+        return "Appreciate the honesty! Out of curiosity, what budgeting or AI system works best for you right now? Follow @WealthPulseAI for more daily playbooks!"
+    return "Love that! Save this playbook so it stays handy when you set up your next workflow — and follow @WealthPulseAI for tomorrow's tip!"
 
 def fetch_recent_christian_video_ids(max_videos=6):
     """
@@ -208,7 +271,7 @@ def fetch_recent_christian_video_ids(max_videos=6):
         except Exception as e:
             print(f"Notice: Failed to fetch videos from FB API: {e}")
 
-    # 2. Supplement from local history
+    # 2. Supplement from local Reels history + 1:1 Daily Thought Photos
     if len(video_ids) < max_videos and os.path.exists(CHRISTIAN_HISTORY_FILE):
         try:
             with open(CHRISTIAN_HISTORY_FILE, "r", encoding="utf-8") as f:
@@ -218,6 +281,19 @@ def fetch_recent_christian_video_ids(max_videos=6):
                         vid = h.get("fb_video_id")
                         if vid and str(vid) not in video_ids:
                             video_ids.append(str(vid))
+        except Exception:
+            pass
+
+    thought_hist = os.path.join(BASE_DIR, "christian_thought_history.json")
+    if os.path.exists(thought_hist):
+        try:
+            with open(thought_hist, "r", encoding="utf-8") as f:
+                th = json.load(f)
+            if isinstance(th, list):
+                for item in th[:3]:
+                    pid = item.get("photo_id")
+                    if pid and str(pid) not in video_ids:
+                        video_ids.append(str(pid))
         except Exception:
             pass
 
@@ -502,54 +578,103 @@ def post_news_seed_comment(video_id, engagement_question=None, headline=None):
         return {"success": False, "error": str(e)}
 
 
-def run_news_comment_reply_cycle(max_posts=6):
-    """Scan recent Tamil News FB Reels and reply to unanswered viewer comments with Gemini."""
-    if not FB_PAGE_ID or not FB_ACCESS_TOKEN:
-        return {"success": False, "error": "News FB credentials not configured."}
-    try:
-        from youtube_comment_bot import generate_news_ai_reply
-    except Exception:
-        generate_news_ai_reply = None
+def _run_page_comment_reply_cycle(
+    page_id: str,
+    access_token: str,
+    reply_fn,
+    reply_type_prefix: str,
+    default_name: str,
+    max_posts: int = 6,
+    history_file: str | None = None,
+) -> dict:
+    """Shared FB Page video/reel comment scan + 1-reply-per-person responder."""
+    if not page_id or not access_token:
+        return {"success": False, "error": f"FB credentials not configured for {reply_type_prefix}."}
 
-    replied_count = 0
+    video_ids: list[str] = []
     try:
         v_resp = _session.get(
-            f"https://graph.facebook.com/v19.0/{FB_PAGE_ID}/videos",
-            params={"fields": "id,description", "limit": max_posts, "access_token": FB_ACCESS_TOKEN},
+            f"https://graph.facebook.com/v19.0/{page_id}/videos",
+            params={"fields": "id,description", "limit": max_posts, "access_token": access_token},
             timeout=12,
         )
-        if v_resp.status_code != 200:
+        if v_resp.status_code != 200 and not history_file:
             return {"success": False, "error": v_resp.text}
-        videos = v_resp.json().get("data", [])
+        if v_resp.status_code == 200:
+            video_ids.extend(str(v.get("id")) for v in v_resp.json().get("data", []) if v.get("id"))
     except Exception as e:
-        return {"success": False, "error": str(e)}
+        if not history_file:
+            return {"success": False, "error": str(e)}
 
-    for v in videos:
-        vid = v.get("id")
-        if not vid:
-            continue
-        comments = fetch_comments_for_video(vid, FB_ACCESS_TOKEN)
+    if history_file and len(video_ids) < max_posts and os.path.exists(history_file):
+        try:
+            with open(history_file, "r", encoding="utf-8") as f:
+                for h in (json.load(f) or []):
+                    vid = h.get("fb_video_id")
+                    if vid and str(vid) not in video_ids:
+                        video_ids.append(str(vid))
+        except Exception:
+            pass
+
+    replied_count = 0
+    for vid in video_ids[:max_posts]:
+        comments = fetch_comments_for_video(vid, access_token)
         for c in comments:
             cid = c.get("id")
             from_obj = c.get("from") or {}
             sender_id = from_obj.get("id")
-            sender = from_obj.get("name") or "நண்பரே"
-            if not cid or str(sender_id or "") == str(FB_PAGE_ID) or is_comment_already_replied(cid) or _page_already_replied_on_fb(c, FB_PAGE_ID):
+            sender = from_obj.get("name") or default_name
+            if not cid or str(sender_id or "") == str(page_id) or is_comment_already_replied(cid) or _page_already_replied_on_fb(c, page_id):
                 continue
             if has_replied_to_person_on_post(vid, sender_id, sender):
                 continue
             text = (c.get("message") or "").strip()
             if not text:
                 continue
-            reply = generate_news_ai_reply(text, commenter_name=sender) if generate_news_ai_reply else "உங்கள் கருத்துக்கு நன்றி! தொடர்ந்து செய்திகளுடன் இணைந்திருங்கள்."
+            reply = reply_fn(text, commenter_name=sender)
             if not reply:
                 continue
-            pub_res = post_public_comment_reply(cid, reply, FB_ACCESS_TOKEN)
+            pub_res = post_public_comment_reply(cid, reply, access_token)
             if pub_res.get("success"):
-                record_replied_comment(cid, text, reply, sender, vid, "news_fb_public", commenter_id=sender_id)
+                record_replied_comment(cid, text, reply, sender, vid, reply_type_prefix, commenter_id=sender_id)
                 replied_count += 1
                 time.sleep(1.2)
     return {"success": True, "replied_count": replied_count}
+
+
+def run_news_comment_reply_cycle(max_posts=6):
+    """Scan recent Tamil News FB Reels and reply to unanswered viewer comments with Gemini."""
+    try:
+        from youtube_comment_bot import generate_news_ai_reply
+    except Exception:
+        generate_news_ai_reply = None
+
+    def _news_reply(comment_text, commenter_name=None):
+        if generate_news_ai_reply:
+            return generate_news_ai_reply(comment_text, commenter_name=commenter_name)
+        return "உங்கள் கருத்துக்கு நன்றி! தொடர்ந்து செய்திகளுடன் இணைந்திருங்கள்."
+
+    return _run_page_comment_reply_cycle(
+        page_id=FB_PAGE_ID,
+        access_token=FB_ACCESS_TOKEN,
+        reply_fn=_news_reply,
+        reply_type_prefix="news_fb_public",
+        default_name="நண்பரே",
+        max_posts=max_posts,
+    )
+
+
+def run_wealth_comment_reply_cycle(max_posts=6):
+    """Scan recent WealthPulse AI FB Reels and reply to unanswered viewer comments."""
+    return _run_page_comment_reply_cycle(
+        page_id=WEALTH_FB_PAGE_ID,
+        access_token=WEALTH_FB_ACCESS_TOKEN,
+        reply_fn=generate_wealth_ai_reply,
+        reply_type_prefix="wealth_fb_public",
+        default_name="Friend",
+        max_posts=max_posts,
+        history_file=os.path.join(BASE_DIR, "wealth_history.json"),
+    )
 
 
 if __name__ == "__main__":
@@ -558,6 +683,9 @@ if __name__ == "__main__":
     if mode == "news":
         print("📰 Running AI Comment Bot on Tamil News Facebook page...")
         print("Result:", run_news_comment_reply_cycle())
+    elif mode == "wealth":
+        print("💰 Running AI Comment Bot on WealthPulse AI Facebook page...")
+        print("Result:", run_wealth_comment_reply_cycle())
     else:
         print("✝️ Running AI Comment Bot on Jesus Hears You Facebook page...")
         print("Result:", run_christian_comment_reply_cycle(send_private_dms=False))

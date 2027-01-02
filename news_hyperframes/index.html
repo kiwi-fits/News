@@ -73,10 +73,21 @@
           : "";
         const capChunks = chunkTamilCaption(stItem.summary || stItem.headline, 6);
         const capHtml = capChunks.map((c, ci) => `<div class="sub-chunk" data-ci="${ci}">${esc(c)}</div>`).join("");
+        const pollHtml = stItem.isPoll
+          ? `<div class="poll-panel">
+               <div class="poll-title">உங்கள் கருத்து என்ன? கமெண்ட் செய்யுங்கள் 👇</div>
+               <div class="poll-chips">
+                 <div class="poll-chip is-yes">1️⃣ சரி (YES)</div>
+                 <div class="poll-chip is-no">2️⃣ தவறு (NO)</div>
+               </div>
+               <div class="poll-share">நண்பர்களுக்கு Share செய்யுங்கள் ↗️</div>
+             </div>`
+          : "";
         el.innerHTML = `
           ${bgHtml}
           <div class="story-scrim"></div>
           ${pipHtml}
+          ${stItem.isPoll ? pollHtml : `
           <div class="headline-stage">
             <div class="story-counter">செய்தி ${idx + 1} / ${stories.length} • ${esc(stItem.badge || "முக்கிய செய்தி")}</div>
             <div class="story-headline">${esc(stItem.headline)}</div>
@@ -84,7 +95,7 @@
           </div>
           <div class="subtitle-stage">
             <div class="sub-box">${capHtml}</div>
-          </div>
+          </div>`}
         `;
         layer.appendChild(el);
 
@@ -112,32 +123,41 @@
           if (pipImg) tl.fromTo(pipImg, { scale: 1.0 }, { scale: 1.1, duration: sd, ease: "none" }, st);
         }
 
-        // Phase 1: Headline enters crisply, holds ~2.3s, then fades & lifts out smoothly
-        const hStage = el.querySelector(".headline-stage");
-        const hBar = el.querySelector(".headline-bar");
-        const headHold = Math.min(2.5, sd * 0.34);
-        if (idx > 0) {
-          tl.fromTo(hStage, { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, st + 0.05);
-        }
-        if (hBar) tl.to(hBar, { scaleX: 1, duration: 0.45, ease: "power3.out" }, st + 0.15);
-        tl.to(hStage, { opacity: 0, y: -26, duration: 0.35, ease: "power2.in" }, st + headHold);
+        if (stItem.isPoll) {
+          const pTitle = el.querySelector(".poll-title");
+          const pChips = el.querySelectorAll(".poll-chip");
+          const pShare = el.querySelector(".poll-share");
+          if (pTitle) tl.fromTo(pTitle, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, st + 0.08);
+          if (pChips.length) tl.fromTo(pChips, { opacity: 0, scale: 0.85, y: 18 }, { opacity: 1, scale: 1, y: 0, duration: 0.38, stagger: 0.14, ease: "back.out(1.6)" }, st + 0.25);
+          if (pShare) tl.fromTo(pShare, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, st + 0.55);
+        } else {
+          // Phase 1: Headline enters crisply, holds ~2.3s, then fades & lifts out smoothly
+          const hStage = el.querySelector(".headline-stage");
+          const hBar = el.querySelector(".headline-bar");
+          const headHold = Math.min(2.5, sd * 0.34);
+          if (idx > 0) {
+            tl.fromTo(hStage, { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, st + 0.05);
+          }
+          if (hBar) tl.to(hBar, { scaleX: 1, duration: 0.45, ease: "power3.out" }, st + 0.15);
+          tl.to(hStage, { opacity: 0, y: -26, duration: 0.35, ease: "power2.in" }, st + headHold);
 
-        // Phase 2: 2-Line Safe-Zone Rolling Captions (one crisp 2-line chunk at a time)
-        const sStage = el.querySelector(".subtitle-stage");
-        const subStart = st + headHold + 0.22;
-        const subDur = Math.max(1.2, en - subStart - 0.25);
-        tl.fromTo(sStage, { opacity: 0, y: 24, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "power3.out" }, subStart);
+          // Phase 2: 2-Line Safe-Zone Rolling Captions (one crisp 2-line chunk at a time)
+          const sStage = el.querySelector(".subtitle-stage");
+          const subStart = st + headHold + 0.22;
+          const subDur = Math.max(1.2, en - subStart - 0.25);
+          tl.fromTo(sStage, { opacity: 0, y: 24, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "power3.out" }, subStart);
 
-        const chunks = el.querySelectorAll(".sub-chunk");
-        if (chunks.length) {
-          const perChunk = subDur / chunks.length;
-          chunks.forEach((cEl, ci) => {
-            const ct = subStart + ci * perChunk;
-            tl.fromTo(cEl, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, ct);
-            if (ci < chunks.length - 1) {
-              tl.to(cEl, { opacity: 0, y: -10, duration: 0.16, ease: "power2.in" }, ct + Math.max(0.25, perChunk - 0.18));
-            }
-          });
+          const chunks = el.querySelectorAll(".sub-chunk");
+          if (chunks.length) {
+            const perChunk = subDur / chunks.length;
+            chunks.forEach((cEl, ci) => {
+              const ct = subStart + ci * perChunk;
+              tl.fromTo(cEl, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, ct);
+              if (ci < chunks.length - 1) {
+                tl.to(cEl, { opacity: 0, y: -10, duration: 0.16, ease: "power2.in" }, ct + Math.max(0.25, perChunk - 0.18));
+              }
+            });
+          }
         }
 
         if (idx < stories.length - 1) {

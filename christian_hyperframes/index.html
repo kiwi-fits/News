@@ -23,6 +23,8 @@
 
       <div id="scenes-layer"></div>
 
+      <div class="share-blessing-pill" id="shareBlessingPill">↗️ Send This Prayer To 1 Loved One Who Needs Peace</div>
+
       <div class="amen-cta" id="amenCta">
         <div class="amen-main">🙏 Type "AMEN" &amp; Share This Blessing</div>
         <div class="amen-sub">🇪🇸 AMÉN • 🇧🇷 AMÉM • Follow @JesusHearsYou</div>
@@ -150,7 +152,12 @@
         }
       });
 
+      const shareStart = Math.max(2.0, dur * 0.62);
       const ctaStart = Math.max(0, dur - 3.0);
+      if (ctaStart - shareStart > 1.8) {
+        tl.fromTo("#shareBlessingPill", { opacity: 0, y: 20, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "back.out(1.5)" }, shareStart);
+        tl.to("#shareBlessingPill", { opacity: 0, y: -12, duration: 0.28, ease: "power2.in" }, ctaStart - 0.3);
+      }
       tl.fromTo("#amenCta", { opacity: 0, y: 36, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.5)" }, ctaStart);
       tl.to("#progressFill", { scaleX: 1, duration: dur, ease: "none" }, 0);
 
