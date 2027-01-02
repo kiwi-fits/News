@@ -1589,14 +1589,7 @@ def run_wealth_cycle(pillar: str = "auto", dry_run: bool = False, force: bool = 
             seed_comment=seed_comment, used_heroes_out=used_heroes
         )
         if not hf_out:
-            clips = fetch_fintech_videos(chosen_pillar, count=2)
-            render_wealth_reel(clips, audio_mp3, dur, pinfo["badge"], headline, out_video, word_timings=word_timings, callout=callout)
-            for c in clips:
-                if os.path.exists(c):
-                    try:
-                        os.remove(c)
-                    except Exception:
-                        pass
+            return {"success": False, "error": "WealthPulse AI Hyperframes render failed (old FFmpeg fallback disabled)."}
 
         if dry_run:
             saved = os.path.join(OUTPUT_DIR, os.path.basename(out_video))

@@ -8,7 +8,7 @@
     <script src="./reel_data.js"></script>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="22.62" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="67.39" data-width="1080" data-height="1920">
       <div class="dots-header">
         <div class="story-dots-row" id="dotsRow"></div>
         <div class="brand-row">
@@ -34,9 +34,14 @@
       function esc(s) {
         return String(s || "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
       }
-      function renderWords(text) {
-        const parts = (text || "").match(/\S+\s*/g) || [];
-        return parts.map(p => `<span class="w-tok">${esc(p.trim())}</span>${p.length > p.trim().length ? " " : ""}`).join("");
+      function chunkTamilCaption(text, maxWords = 6) {
+        const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+        if (!words.length) return [];
+        const chunks = [];
+        for (let i = 0; i < words.length; i += maxWords) {
+          chunks.push(words.slice(i, i + maxWords).join(" "));
+        }
+        return chunks;
       }
 
       const dotsRow = document.getElementById("dotsRow");
@@ -66,6 +71,8 @@
         const pipHtml = stItem.newsImage
           ? `<div class="news-pip-card"><img class="news-pip-img" src="${stItem.newsImage}" /><div class="news-pip-tag">செய்திப் படம்</div></div>`
           : "";
+        const capChunks = chunkTamilCaption(stItem.summary || stItem.headline, 6);
+        const capHtml = capChunks.map((c, ci) => `<div class="sub-chunk" data-ci="${ci}">${esc(c)}</div>`).join("");
         el.innerHTML = `
           ${bgHtml}
           <div class="story-scrim"></div>
@@ -76,7 +83,7 @@
             <div class="headline-bar"></div>
           </div>
           <div class="subtitle-stage">
-            <div class="sub-box">${renderWords(stItem.summary || stItem.headline)}</div>
+            <div class="sub-box">${capHtml}</div>
           </div>
         `;
         layer.appendChild(el);
@@ -115,20 +122,21 @@
         if (hBar) tl.to(hBar, { scaleX: 1, duration: 0.45, ease: "power3.out" }, st + 0.15);
         tl.to(hStage, { opacity: 0, y: -26, duration: 0.35, ease: "power2.in" }, st + headHold);
 
-        // Phase 2: Subtitle Box glides in cleanly into the safe zone right after headline fades out
+        // Phase 2: 2-Line Safe-Zone Rolling Captions (one crisp 2-line chunk at a time)
         const sStage = el.querySelector(".subtitle-stage");
-        const subStart = st + headHold + 0.25;
-        const subDur = Math.max(1.0, en - subStart - 0.3);
-        tl.fromTo(sStage, { opacity: 0, y: 30, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "back.out(1.3)" }, subStart);
+        const subStart = st + headHold + 0.22;
+        const subDur = Math.max(1.2, en - subStart - 0.25);
+        tl.fromTo(sStage, { opacity: 0, y: 24, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "power3.out" }, subStart);
 
-        const words = el.querySelectorAll(".w-tok");
-        if (words.length) {
-          const step = Math.min(0.14, Math.max(0.045, (subDur * 0.78) / Math.max(1, words.length)));
-          words.forEach((wEl, wi) => {
-            const wt = subStart + 0.12 + wi * step;
-            tl.fromTo(wEl, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.12, ease: "power2.out" }, wt);
-            tl.to(wEl, { color: "#fbbf24", duration: 0.06 }, wt);
-            tl.to(wEl, { color: "#f8fafc", duration: 0.14 }, wt + 0.22);
+        const chunks = el.querySelectorAll(".sub-chunk");
+        if (chunks.length) {
+          const perChunk = subDur / chunks.length;
+          chunks.forEach((cEl, ci) => {
+            const ct = subStart + ci * perChunk;
+            tl.fromTo(cEl, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, ct);
+            if (ci < chunks.length - 1) {
+              tl.to(cEl, { opacity: 0, y: -10, duration: 0.16, ease: "power2.in" }, ct + Math.max(0.25, perChunk - 0.18));
+            }
           });
         }
 

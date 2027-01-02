@@ -640,8 +640,9 @@ def compose_christian_reel(visual_path, voice_audio_path, voice_duration, headli
         category=category,
         subtitles=subtitles,
     )
-    if hf_out:
-        return hf_out
+    if not hf_out:
+        raise RuntimeError("Christian Hyperframes render failed (old FFmpeg fallback disabled).")
+    return hf_out
 
     ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
     os.makedirs(OUTPUT_DIR, exist_ok=True)
