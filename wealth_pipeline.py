@@ -215,32 +215,61 @@ def refresh_wealth_analytics() -> dict:
     return analytics
 
 
-def _generate_fresh_playbook_topic(pillar: str, seen: set) -> tuple[str, str, str] | None:
-    """Generates a fresh, save-worthy Money/AI Playbook topic via Gemini (beats RSS tech gossip)."""
+_STOPWORDS_W = {"the", "and", "for", "with", "that", "this", "your", "you", "from", "into", "how", "why", "are", "not", "can", "will", "use", "using", "that"}
+
+
+def _wealth_keywords(text: str) -> set[str]:
+    import re as _re
+    return {w for w in _re.findall(r"[a-z0-9]{3,}", str(text or "").lower()) if w not in _STOPWORDS_W}
+
+
+def _is_similar_wealth_topic(candidate_title: str, recent_titles: list[str]) -> bool:
+    """Blocks exact, paraphrased, or overlapping topics against the last 60 WealthPulse posts."""
+    c_kw = _wealth_keywords(candidate_title)
+    if not c_kw:
+        return False
+    for rt in recent_titles:
+        r_kw = _wealth_keywords(rt)
+        if not r_kw:
+            continue
+        overlap = c_kw & r_kw
+        union = c_kw | r_kw
+        jaccard = len(overlap) / len(union) if union else 0.0
+        if len(overlap) >= 3 or jaccard >= 0.42:
+            return True
+    return False
+
+
+def _generate_fresh_playbook_topic(pillar: str, seen: set, recent_titles: list[str]) -> tuple[str, str, str] | None:
+    """Generates a 100% unique, non-repeating Money/AI Playbook topic via Gemini."""
     if not GEMINI_API_KEY:
         return None
-    prompt = (
-        f"You are a viral Personal Finance & AI Tools strategist for 'WealthPulse AI'.\n"
-        f"Pillar: {pillar}\n"
-        "Invent ONE ultra-practical, save-worthy 60-second playbook topic (NOT corporate tech gossip).\n"
-        "Examples of winning angles: '3 Free AI Prompts That Save 5 Hours a Week', 'The $5/Day Rule That Builds $100,000', "
-        "'Stop Keeping Cash in a 0.1% Savings Account', 'How to Turn 1 AI Skill Into $500/Week'.\n"
-        "Return ONLY valid JSON with keys:\n"
-        '- "title": punchy 6-10 word curiosity/benefit title\n'
-        '- "context": 2-3 sentences of concrete, actionable numbers/steps for the scriptwriter.'
-    )
-    data = _call_gemini_json(prompt)
-    if isinstance(data, dict) and data.get("title") and data.get("context"):
-        t = str(data["title"]).strip()
-        tid = hashlib.sha256(t.lower().encode()).hexdigest()[:12]
-        if tid not in seen:
-            return pillar, t, str(data["context"]).strip()
+    avoid_block = "\n".join(f"- {t}" for t in recent_titles[:15]) if recent_titles else "- (none yet)"
+    for _attempt in range(3):
+        prompt = (
+            f"You are a viral Personal Finance & AI Tools strategist for 'WealthPulse AI'.\n"
+            f"Pillar: {pillar}\n"
+            "Invent ONE brand-new, ultra-practical, save-worthy 60-second playbook topic (NOT corporate tech gossip).\n"
+            "STRICT ANTI-DUPLICATE RULE: Do NOT repeat, rephrase, or overlap with ANY of these recently posted topics:\n"
+            f"{avoid_block}\n\n"
+            "Return ONLY valid JSON with keys:\n"
+            '- "title": punchy 6-10 word curiosity/benefit title on a completely fresh angle\n'
+            '- "context": 2-3 sentences of concrete, actionable numbers/steps for the scriptwriter.'
+        )
+        data = _call_gemini_json(prompt)
+        if isinstance(data, dict) and data.get("title") and data.get("context"):
+            t = str(data["title"]).strip()
+            tid = hashlib.sha256(t.lower().encode()).hexdigest()[:12]
+            if tid not in seen and not _is_similar_wealth_topic(t, recent_titles):
+                return pillar, t, str(data["context"]).strip()
     return None
 
 
 def fetch_fresh_topic(pillar_override: str | None = None, top_pillar: str | None = None) -> tuple[str, str, str]:
-    """Returns (pillar, title, context_snippet): 100% actionable Money/AI Playbooks (zero generic tech gossip)."""
+    """Returns (pillar, title, context_snippet): 100% unique actionable Money/AI Playbooks."""
     seen = set(_load_json(WEALTH_SEEN_FILE, []))
+    hist = _load_json(WEALTH_HISTORY_FILE, [])
+    recent_titles = [str(h.get("headline") or h.get("title") or "") for h in hist[:60] if isinstance(h, dict)]
 
     # 1. 100% actionable Playbooks: 80% Contrarian Money & Investing Rules, 20% AI Money Workflows
     if pillar_override and pillar_override != "auto":
@@ -253,15 +282,19 @@ def fetch_fresh_topic(pillar_override: str | None = None, top_pillar: str | None
             weights=[40, 25, 15, 20],
             k=1,
         )[0]
-    fresh = _generate_fresh_playbook_topic(target_p, seen)
+    fresh = _generate_fresh_playbook_topic(target_p, seen, recent_titles)
     if fresh:
         return fresh
 
-    # 2. Fallback to evergreen library
+    # 2. Fallback to evergreen library (strictly unseen + non-similar first)
     pool = [t for t in EVERGREEN_TOPICS if not pillar_override or pillar_override == "auto" or t[0] == pillar_override]
     if not pool:
         pool = EVERGREEN_TOPICS
-    unseen_ev = [t for t in pool if hashlib.sha256(t[1].lower().encode()).hexdigest()[:12] not in seen]
+    unseen_ev = [
+        t for t in pool
+        if hashlib.sha256(t[1].lower().encode()).hexdigest()[:12] not in seen
+        and not _is_similar_wealth_topic(t[1], recent_titles)
+    ]
     chosen = random.choice(unseen_ev or pool)
     return chosen[0], chosen[1], chosen[2]
 
