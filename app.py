@@ -12,8 +12,9 @@ from config import (
 )
 from youtube_publisher import is_news_youtube_configured, publish_news_to_youtube_shorts
 from news_fetcher import fetch_latest_news
+from news_bulletin_pipeline import run_tamil_news_bulletin
 from pipeline import (
-    create_ai_news_reel_for_article, create_ai_evergreen_reel, load_history,
+    load_history,
     load_seen_articles, is_article_seen, load_rejected_articles, is_article_rejected,
     clear_old_pending_news
 )
@@ -253,29 +254,10 @@ def api_news_clear_pending():
 def api_create_reel():
     data = request.get_json(silent=True) or {}
     auto_publish = data.get("auto_publish", True)
-    publish_youtube = data.get("publish_youtube")
-    article = {
-        "title": (data.get("title") or "").strip(),
-        "summary": (data.get("summary") or "").strip(),
-        "category": (data.get("category") or "breaking").strip(),
-        "link": (data.get("link") or "").strip(),
-        "source": (data.get("source") or "செய்தி மையம் AI").strip(),
-        "image_url": (data.get("image_url") or "").strip() or None
-    }
-
-    if not article["title"]:
-        # Auto-pick freshest news article
-        articles = fetch_latest_news(limit_per_feed=1)
-        if not articles:
-            return jsonify({"success": False, "error": "No breaking news stories found."}), 400
-        article = articles[0]
-
     try:
-        result = create_ai_news_reel_for_article(article, auto_publish=auto_publish, publish_to_youtube=publish_youtube)
-        if result.get("success") and auto_publish:
-            reel_info = result.get("reel", {})
-            if (reel_info.get("status") or "").startswith("Published") or reel_info.get("fb_video_id") or reel_info.get("youtube_video_id"):
-                scheduler.record_post_event(reel_info.get("headline", article.get("title", "")))
+        result = run_tamil_news_bulletin(max_stories=3, dry_run=not auto_publish)
+        if result.get("success") and auto_publish and not result.get("skipped"):
+            scheduler.record_post_event("Tamil News Bulletin")
         return jsonify(result)
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
@@ -366,24 +348,6 @@ def api_news_youtube_toggle():
 @app.route("/api/history", methods=["GET"])
 def api_history():
     return jsonify({"success": True, "history": load_history()})
-
-@app.route("/api/evergreen/generate", methods=["POST"])
-def api_evergreen_generate():
-    """
-    Triggers generation of an Evergreen Reel (History, GK, Science, or Story).
-    """
-    data = request.get_json(silent=True) or {}
-    auto_publish = data.get("auto_publish", True)
-    publish_youtube = data.get("publish_youtube")
-    try:
-        res = create_ai_evergreen_reel(auto_publish=auto_publish, publish_to_youtube=publish_youtube)
-        if res.get("success") and auto_publish:
-            reel_info = res.get("reel", {})
-            if (reel_info.get("status") or "").startswith("Published") or reel_info.get("fb_video_id") or reel_info.get("youtube_video_id"):
-                scheduler.record_post_event(reel_info.get("headline", ""))
-        return jsonify(res)
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
 
 @app.route("/api/christian/status", methods=["GET"])
 def api_christian_status():

@@ -1,12 +1,10 @@
 """
-WealthPulse AI — Automated 9:16 Personal Finance & AI Tools Reels Pipeline.
+WealthPulse AI — Automated 9:16 Personal Finance & AI Tools Reels Pipeline (Hyperframes).
 
-1. Fetches fresh AI Tools & Personal Finance stories from free RSS feeds (or rotates evergreen frameworks).
-2. Generates a punchy 35–45s global English script + caption via Gemini (with curated fallback).
-3. Synthesizes crisp neural voiceover (alternating en-US-AndrewNeural & en-US-AvaNeural).
-4. Fetches 2 unique copyright-free Pixabay fintech/AI video clips (deduped via pixabay_seen.json).
-5. Renders 9:16 vertical video with WealthPulse AI Obsidian/Emerald/Gold UI, progress bar & 2.5s CTA.
-6. Publishes directly to the WealthPulse AI Facebook Page as a Reel + posts a seed engagement comment.
+1. Generates 100% unique actionable Money & AI Playbook topics with strict keyword/Jaccard deduplication.
+2. Directs Playbook Editorial motion-graphics scenes via Gemini + neural Edge-TTS word timings.
+3. Renders animated 9:16 vertical videos in `wealth_hyperframes/` with music + SFX + Save-This CTA card.
+4. Publishes to WealthPulse AI Facebook Reels & YouTube Shorts.
 """
 
 import argparse
@@ -20,16 +18,13 @@ import shutil
 import subprocess
 import tempfile
 import time
-import feedparser
 import requests
-from PIL import Image, ImageDraw, ImageFont
-from urllib.parse import quote, quote_plus
+from urllib.parse import quote
 
 from config import (
     BASE_DIR,
     OUTPUT_DIR,
     GEMINI_API_KEY,
-    PIXABAY_API_KEY,
     WEALTH_FB_PAGE_ID,
     WEALTH_FB_ACCESS_TOKEN,
     WEALTH_DAILY_TARGET,
@@ -38,12 +33,8 @@ from config import (
     WEALTH_YOUTUBE_CLIENT_SECRET,
     WEALTH_YOUTUBE_REFRESH_TOKEN,
     WEALTH_YOUTUBE_PRIVACY_STATUS,
-    VIDEO_WIDTH,
-    VIDEO_HEIGHT,
     redact_url_secrets,
 )
-from ffmpeg_utils import get_video_encode_args
-from pixabay_fetcher import _load_seen_ids, _save_seen_id, _file_sha256
 
 WEALTH_SEEN_FILE = os.path.join(BASE_DIR, "wealth_seen_topics.json")
 WEALTH_HISTORY_FILE = os.path.join(BASE_DIR, "wealth_history.json")
@@ -57,34 +48,12 @@ WEALTH_VOICES = (
     "en-US-AvaMultilingualNeural",
 )
 
-WEALTH_RSS_FEEDS = [
-    ("ai_tools", "https://techcrunch.com/category/artificial-intelligence/feed/"),
-    ("ai_tools", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"),
-    ("money_habits", "https://www.cnbc.com/id/21324812/device/rss/rss.html"),
-    ("investing", "https://finance.yahoo.com/news/rssindex"),
-]
-
 PILLARS = {
-    "ai_tools": {
-        "badge": "AI TOOL OF THE DAY",
-        "queries": ["artificial intelligence", "laptop coding", "futuristic tech", "modern desk"],
-    },
-    "money_habits": {
-        "badge": "SMART MONEY HABITS",
-        "queries": ["finance money", "business laptop", "city skyline", "coffee desk"],
-    },
-    "investing": {
-        "badge": "INVESTING & WEALTH",
-        "queries": ["stock market", "business chart", "modern skyscraper", "gold coins"],
-    },
-    "side_hustle": {
-        "badge": "AI SIDE HUSTLE",
-        "queries": ["remote work", "freelancer laptop", "creative studio", "startup office"],
-    },
-    "mindset": {
-        "badge": "WEALTH MINDSET",
-        "queries": ["luxury city night", "chess strategy", "sunrise mountain", "modern architecture"],
-    },
+    "ai_tools": {"badge": "AI TOOL OF THE DAY"},
+    "money_habits": {"badge": "SMART MONEY HABITS"},
+    "investing": {"badge": "INVESTING & WEALTH"},
+    "side_hustle": {"badge": "AI SIDE HUSTLE"},
+    "mindset": {"badge": "WEALTH MINDSET"},
 }
 
 EVERGREEN_TOPICS = [
@@ -573,154 +542,6 @@ async def _tts_with_timings(text: str, voice: str, out_mp3: str) -> list[dict]:
     return timings
 
 
-_STOP_WORDS = {
-    "the", "a", "an", "is", "are", "was", "were", "be", "been", "being", "to", "of",
-    "in", "on", "for", "with", "and", "or", "but", "if", "so", "at", "by", "as", "from",
-    "into", "about", "than", "then", "when", "what", "how", "who", "why", "where",
-    "you", "your", "yours", "it", "its", "that", "this", "these", "those", "they",
-    "them", "their", "we", "our", "us", "he", "she", "his", "her", "can", "could",
-    "will", "would", "should", "may", "might", "do", "does", "did", "have", "has",
-    "had", "just", "not", "no", "yes", "very", "more", "most", "some", "any", "all",
-    "also", "even", "only", "ever", "never", "really", "actually", "instead", "because",
-}
-
-_POWER_WORDS = {
-    "ai", "free", "wealth", "wealthy", "invest", "investing", "automate", "automation",
-    "compound", "compounding", "profit", "income", "habit", "habits", "save", "saving",
-    "tools", "tool", "prompt", "prompts", "budget", "budgeting", "passive", "smart",
-    "secret", "mistake", "broke", "rich", "future", "money", "million", "thousand",
-    "hundred", "hours", "daily", "faster", "freedom", "return", "growth", "hustle",
-    "skill", "skills", "business", "client", "laptop", "bucket", "rule", "focus",
-}
-
-
-def _create_wealth_word_subtitles(words: list[dict], total_duration: float, work_dir: str) -> str | None:
-    """
-    Renders ONLY impactful keywords (numbers, $ amounts, AI/finance power words) as BIG BOLD (88px)
-    pop-ups synchronized to the voiceover, spaced cleanly so the video stays uncluttered and punchy.
-    """
-    if not words:
-        return None
-    sub_dir = os.path.join(work_dir, "subs")
-    os.makedirs(sub_dir, exist_ok=True)
-
-    font_sm = None
-    font_lg = None
-    for fp in (
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-        "/System/Library/Fonts/Helvetica.ttc",
-    ):
-        if os.path.exists(fp):
-            try:
-                font_sm = ImageFont.truetype(fp, 74)
-                font_lg = ImageFont.truetype(fp, 94)
-                break
-            except Exception:
-                pass
-    if font_lg is None:
-        font_sm = font_lg = ImageFont.load_default()
-
-    # Select only punchy keywords; numbers/currency ALWAYS pop up
-    selected = []
-    last_end = -2.0
-    for w_item in words:
-        raw = str(w_item.get("word", "")).strip()
-        clean = raw.strip(".,!?;:\"'()[]")
-        low = clean.lower()
-        start_t = float(w_item["start"])
-        has_num = any(ch.isdigit() or ch in "$%" for ch in clean)
-        is_power = low in _POWER_WORDS
-        if not clean or low in _STOP_WORDS:
-            continue
-        if not has_num and start_t < last_end + 0.5:
-            continue
-        if has_num and start_t < last_end and selected:
-            prev = selected[-1]
-            selected[-1] = (prev[0], prev[1], max(prev[1] + 0.25, start_t - 0.05), prev[3])
-        if has_num or is_power or len(clean) >= 7:
-            hold_end = min(total_duration - 2.6, max(float(w_item["end"]) + 0.45, start_t + 0.85))
-            if hold_end > start_t + 0.25:
-                selected.append((clean.upper(), start_t, hold_end, has_num or is_power))
-                last_end = hold_end
-
-    if not selected:
-        return None
-
-    playlist_path = os.path.join(sub_dir, "subs.txt")
-    entries = []
-    cur_t = 0.0
-    blank_png = os.path.join(sub_dir, "blank.png")
-    Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0)).save(blank_png, "PNG")
-
-    # Randomized safe-zone anchor regions (x_align, y_pos) avoiding top header (<420) & bottom CTA (>1520)
-    spots = [
-        ("left", 500),
-        ("right", 620),
-        ("center", 1060),
-        ("left", 1180),
-        ("right", 1280),
-        ("center", 560),
-        ("left", 1040),
-        ("right", 1140),
-    ]
-    random.shuffle(spots)
-
-    def _render_floating_word(txt, fnt, color, x_align, y_pos, path):
-        img = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(img)
-        bb = draw.textbbox((0, 0), txt, font=fnt)
-        tw = bb[2] - bb[0]
-        margin = 76
-        if x_align == "left":
-            tx = margin
-        elif x_align == "right":
-            tx = max(margin, VIDEO_WIDTH - tw - margin)
-        else:
-            tx = (VIDEO_WIDTH - tw) // 2
-        # Soft layered drop shadow + crisp dark outline (no background box)
-        for ox, oy, alpha in ((6, 8, 160), (4, 5, 200), (0, 0, 255)):
-            if ox == 0 and oy == 0:
-                draw.text((tx, y_pos), txt, font=fnt, fill=color, stroke_width=4, stroke_fill=(8, 12, 22, 235))
-            else:
-                draw.text((tx + ox, y_pos + oy), txt, font=fnt, fill=(0, 0, 0, alpha))
-        img.save(path, "PNG")
-
-    for idx, (word_txt, start_t, end_t, is_emerald) in enumerate(selected):
-        if start_t - cur_t > 0.04:
-            entries.append((blank_png, start_t - cur_t))
-
-        x_align, y_pos = spots[idx % len(spots)]
-        accent = (16, 185, 129, 255) if is_emerald else (245, 158, 11, 255)
-        dur = end_t - start_t
-
-        # 2-step pop-in animation: 74px (0.08s) -> 94px (rest of duration)
-        if dur > 0.18:
-            p_pop = os.path.join(sub_dir, f"kw_{idx:03d}_a.png")
-            p_main = os.path.join(sub_dir, f"kw_{idx:03d}_b.png")
-            _render_floating_word(word_txt, font_sm, accent, x_align, y_pos + 10, p_pop)
-            _render_floating_word(word_txt, font_lg, accent, x_align, y_pos, p_main)
-            entries.append((p_pop, 0.08))
-            entries.append((p_main, dur - 0.08))
-        else:
-            p_main = os.path.join(sub_dir, f"kw_{idx:03d}_b.png")
-            _render_floating_word(word_txt, font_lg, accent, x_align, y_pos, p_main)
-            entries.append((p_main, dur))
-        cur_t = end_t
-
-    if total_duration > cur_t:
-        entries.append((blank_png, total_duration - cur_t))
-
-    with open(playlist_path, "w", encoding="utf-8") as f:
-        for p, d in entries:
-            f.write(f"file '{p}'\n")
-            f.write(f"duration {max(0.04, d):.3f}\n")
-        if entries:
-            f.write(f"file '{entries[-1][0]}'\n")
-    return playlist_path
-
-
 def _ffprobe_duration(path: str) -> float:
     ffprobe = shutil.which("ffprobe") or "ffprobe"
     try:
@@ -732,190 +553,6 @@ def _ffprobe_duration(path: str) -> float:
         return float(r.stdout.strip())
     except Exception:
         return 0.0
-
-
-def fetch_fintech_videos(pillar: str, count: int = 2) -> list[str]:
-    """Fetches 2 unique copyright-free Pixabay HD clips matching the fintech/AI pillar."""
-    api_key = PIXABAY_API_KEY.strip() if PIXABAY_API_KEY else os.getenv("PIXABAY_API_KEY", "").strip()
-    if not api_key:
-        return []
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-    seen = set(_load_seen_ids())
-    queries = list(PILLARS.get(pillar, PILLARS["ai_tools"])["queries"])
-    random.shuffle(queries)
-    clips = []
-
-    for q in queries:
-        if len(clips) >= count:
-            break
-        try:
-            url = f"https://pixabay.com/api/videos/?key={api_key}&q={quote_plus(q)}&order=popular&safesearch=true&per_page=25"
-            resp = requests.get(url, timeout=12)
-            if resp.status_code != 200:
-                continue
-            hits = [h for h in resp.json().get("hits", []) if h.get("duration", 0) >= 5 and f"wv_{h.get('id')}" not in seen]
-            random.shuffle(hits)
-            for h in hits[:4]:
-                vids = h.get("videos", {})
-                tv = vids.get("medium") or vids.get("large") or vids.get("small")
-                if not tv or not tv.get("url"):
-                    continue
-                vid_id = h["id"]
-                out_p = os.path.join(OUTPUT_DIR, f"wealth_clip_{vid_id}_{int(time.time())}.mp4")
-                vr = requests.get(tv["url"], stream=True, timeout=25)
-                if vr.status_code == 200:
-                    with open(out_p, "wb") as f:
-                        for ch in vr.iter_content(1024 * 512):
-                            if ch:
-                                f.write(ch)
-                    if os.path.getsize(out_p) > 20000:
-                        chash = _file_sha256(out_p)
-                        if chash not in seen:
-                            _save_seen_id(f"wv_{vid_id}")
-                            _save_seen_id(chash)
-                            seen.add(f"wv_{vid_id}")
-                            seen.add(chash)
-                            clips.append(out_p)
-                            break
-                        os.remove(out_p)
-        except Exception as e:
-            print(f"Notice: Pixabay fintech fetch notice: {redact_url_secrets(e)}")
-    return clips
-
-
-def _build_wealth_overlay_png(badge: str, headline: str, out_png: str) -> str:
-    """Renders the WealthPulse AI Obsidian/Emerald/Gold 9:16 top header & hook card."""
-    img = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-
-    def _font(sz):
-        for fp in (
-            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-            "/System/Library/Fonts/Helvetica.ttc",
-        ):
-            if os.path.exists(fp):
-                try:
-                    return ImageFont.truetype(fp, sz)
-                except Exception:
-                    pass
-        return ImageFont.load_default()
-
-    # Subtle dark top band for header/headline readability (keep bottom full-bleed video)
-    draw.rectangle([(0, 0), (VIDEO_WIDTH, 375)], fill=(10, 15, 30, 155))
-
-    # Top Obsidian pill with Metallic Gold border (solid opaque)
-    pill_y0, pill_y1 = 84, 168
-    draw.rounded_rectangle([(64, pill_y0), (VIDEO_WIDTH - 64, pill_y1)], radius=42, fill=(10, 15, 30, 255), outline=(245, 158, 11, 255), width=3)
-    f_badge = _font(30)
-    b_txt = f"WEALTHPULSE AI • {badge}"
-    bb = draw.textbbox((0, 0), b_txt, font=f_badge)
-    pill_cy = (pill_y0 + pill_y1) // 2
-    draw.text(((VIDEO_WIDTH - (bb[2] - bb[0])) // 2, pill_cy - (bb[3] + bb[1]) // 2), b_txt, font=f_badge, fill=(245, 158, 11, 255))
-
-    # Headline hook card (wrapped to 2 lines with clean breathing room)
-    f_head = _font(46)
-    words = headline.split()
-    lines, cur = [], ""
-    for w in words:
-        test = (cur + " " + w).strip()
-        if len(test) <= 28:
-            cur = test
-        else:
-            if cur:
-                lines.append(cur)
-            cur = w
-    if cur:
-        lines.append(cur)
-    y = 205
-    for ln in lines[:2]:
-        lb = draw.textbbox((0, 0), ln, font=f_head)
-        draw.text(((VIDEO_WIDTH - (lb[2] - lb[0])) // 2, y), ln, font=f_head, fill=(255, 255, 255, 255))
-        y += 66
-
-    img.save(out_png, "PNG")
-    return out_png
-
-
-def _build_wealth_cta_png(out_png: str) -> str:
-    img = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-    font = None
-    for fp in (
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-        "/System/Library/Fonts/Helvetica.ttc",
-    ):
-        if os.path.exists(fp):
-            try:
-                font = ImageFont.truetype(fp, 38)
-                break
-            except Exception:
-                pass
-    if font is None:
-        font = ImageFont.load_default()
-    cta_y0, cta_y1 = VIDEO_HEIGHT - 332, VIDEO_HEIGHT - 224
-    draw.rounded_rectangle([(84, cta_y0), (VIDEO_WIDTH - 84, cta_y1)], radius=54, fill=(10, 15, 30, 255), outline=(16, 185, 129, 255), width=3)
-    txt = "Save this & Follow @WealthPulseAI"
-    bb = draw.textbbox((0, 0), txt, font=font)
-    cta_cy = (cta_y0 + cta_y1) // 2
-    draw.text(((VIDEO_WIDTH - (bb[2] - bb[0])) // 2, cta_cy - (bb[3] + bb[1]) // 2), txt, font=font, fill=(255, 255, 255, 255))
-    img.save(out_png, "PNG")
-    return out_png
-
-
-def _build_wealth_callout_png(label: str, value: str, sub_txt: str, out_png: str) -> str | None:
-    """Renders the Mid-Reel Stat / Tool Callout Card with generous dynamic badge padding."""
-    if not value:
-        return None
-    img = Image.new("RGBA", (VIDEO_WIDTH, VIDEO_HEIGHT), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-
-    def _font(sz):
-        for fp in (
-            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-            "/System/Library/Fonts/Helvetica.ttc",
-        ):
-            if os.path.exists(fp):
-                try:
-                    return ImageFont.truetype(fp, sz)
-                except Exception:
-                    pass
-        return ImageFont.load_default()
-
-    f_lbl = _font(30)
-    f_val = _font(62 if len(value) <= 20 else 48)
-    f_sub = _font(30)
-
-    cx0, cy0, cx1, cy1 = 100, 685, VIDEO_WIDTH - 100, 965
-    draw.rounded_rectangle([(cx0, cy0), (cx1, cy1)], radius=36, fill=(10, 15, 30, 255), outline=(16, 185, 129, 255), width=4)
-
-    # Dynamic-width solid gold badge pill with crisp dark navy text
-    lbl_clean = (label or "KEY TAKEAWAY").upper()[:24]
-    lb = draw.textbbox((0, 0), lbl_clean, font=f_lbl)
-    lbl_w = lb[2] - lb[0]
-    pill_half_w = min(380, (lbl_w // 2) + 42)
-    draw.rounded_rectangle(
-        [(VIDEO_WIDTH // 2 - pill_half_w, cy0 + 28), (VIDEO_WIDTH // 2 + pill_half_w, cy0 + 82)],
-        radius=26, fill=(245, 158, 11, 255), outline=(245, 158, 11, 255), width=2
-    )
-    draw.text(((VIDEO_WIDTH - lbl_w) // 2, cy0 + 55 - (lb[3] + lb[1]) // 2), lbl_clean, font=f_lbl, fill=(10, 15, 30, 255))
-
-    val_clean = value.strip()[:30]
-    vb = draw.textbbox((0, 0), val_clean, font=f_val)
-    draw.text(((VIDEO_WIDTH - (vb[2] - vb[0])) // 2, cy0 + 150 - (vb[3] + vb[1]) // 2), val_clean, font=f_val, fill=(16, 185, 129, 255))
-
-    if sub_txt:
-        sub_clean = sub_txt.strip()[:44]
-        sb = draw.textbbox((0, 0), sub_clean, font=f_sub)
-        draw.text(((VIDEO_WIDTH - (sb[2] - sb[0])) // 2, cy0 + 226 - (sb[3] + sb[1]) // 2), sub_clean, font=f_sub, fill=(203, 213, 225, 245))
-
-    img.save(out_png, "PNG")
-    return out_png
 
 
 def _align_sentence_word_timings(raw_sents: list[str], word_timings: list[dict] | None, total_dur: float) -> list[tuple[float, float, list[dict]]]:
@@ -1349,109 +986,8 @@ def render_wealth_reel_hyperframes(audio_path: str, duration: float, badge: str,
         subprocess.run(cmd, check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return out_video
     except Exception as e:
-        print(f"Notice: Hyperframes render fallback triggered ({e}); using FFmpeg+Pixabay renderer.")
+        print(f"Notice: Hyperframes render failed ({e}).")
         return None
-
-
-def render_wealth_reel(clips: list[str], audio_path: str, duration: float, badge: str, headline: str, out_video: str,
-                       word_timings: list[dict] | None = None, callout: tuple[str, str, str] | None = None) -> str:
-    ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
-    fps = 25
-    total_dur = max(8.0, duration + 0.35)
-    work_dir = os.path.dirname(out_video)
-    header_png = _build_wealth_overlay_png(badge, headline, os.path.join(work_dir, "wealth_header.png"))
-    cta_png = _build_wealth_cta_png(os.path.join(work_dir, "wealth_cta.png"))
-    callout_png = _build_wealth_callout_png(*callout, os.path.join(work_dir, "wealth_callout.png")) if callout else None
-    sub_playlist = _create_wealth_word_subtitles(word_timings or [], total_dur, work_dir)
-
-    input_args = []
-    filter_parts = []
-    if clips:
-        n = len(clips)
-        seg = total_dur / n
-        concat_in = ""
-        for i, c in enumerate(clips):
-            input_args.extend(["-stream_loop", "-1", "-t", f"{seg:.2f}", "-i", c])
-            fade = ",fade=t=in:st=0:d=0.4" if i > 0 else ""
-            filter_parts.append(
-                f"[{i}:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
-                f"fps={fps},setsar=1,eq=contrast=1.06:saturation=1.08{fade}[v{i}];"
-            )
-            concat_in += f"[v{i}]"
-        filter_parts.append(f"{concat_in}concat=n={n}:v=1:a=0[vbg];")
-        base_idx = n
-    else:
-        input_args = ["-f", "lavfi", "-t", f"{total_dur:.2f}", "-i", f"color=c=#0A0F1E:s=1080x1920:r={fps}"]
-        filter_parts.append("[0:v]setsar=1[vbg];")
-        base_idx = 1
-
-    header_idx = base_idx
-    cta_idx = base_idx + 1
-    voice_idx = base_idx + 2
-    next_idx = base_idx + 3
-    extra = ["-i", header_png, "-i", cta_png, "-i", audio_path]
-
-    sub_idx = None
-    if sub_playlist and os.path.exists(sub_playlist):
-        extra.extend(["-f", "concat", "-safe", "0", "-i", sub_playlist])
-        sub_idx = next_idx
-        next_idx += 1
-
-    callout_idx = None
-    if callout_png and os.path.exists(callout_png):
-        extra.extend(["-i", callout_png])
-        callout_idx = next_idx
-        next_idx += 1
-
-    action_bg = os.path.join(BASE_DIR, "assets", "audio", "wealth_action_bg.mp3")
-    bg_music = action_bg if (os.path.exists(action_bg) and os.path.getsize(action_bg) > 50000) else os.path.join(BASE_DIR, "assets", "audio", "news_bg.mp3")
-    bg_idx = None
-    if os.path.exists(bg_music) and os.path.getsize(bg_music) > 50000:
-        extra.extend(["-stream_loop", "-1", "-i", bg_music])
-        bg_idx = next_idx
-        next_idx += 1
-
-    cta_start = max(0.0, total_dur - 2.5)
-    v_cur = "[vbg]"
-    v_filter = "".join(filter_parts) + f"{v_cur}[{header_idx}:v]overlay=0:0[vhdr];"
-    v_cur = "[vhdr]"
-    if callout_idx is not None:
-        c_start = max(3.0, total_dur * 0.36)
-        c_end = min(cta_start - 0.5, c_start + 6.0)
-        if c_end > c_start + 1.0:
-            v_filter += f"{v_cur}[{callout_idx}:v]overlay=0:0:enable='between(t,{c_start:.2f},{c_end:.2f})'[vcall];"
-            v_cur = "[vcall]"
-    if sub_idx is not None:
-        v_filter += f"{v_cur}[{sub_idx}:v]overlay=0:0[vsub];"
-        v_cur = "[vsub]"
-    v_filter += (
-        f"{v_cur}[{cta_idx}:v]overlay=0:0:enable='gte(t,{cta_start:.2f})'[vcta];"
-        f"color=c=#10B981:s=1080x12:r={fps}[vpbar];"
-        f"[vcta][vpbar]overlay=x='-W+(W*t/{total_dur:.2f})':y=H-12:shortest=1[vout]"
-    )
-
-    if bg_idx is not None:
-        a_filter = (
-            f";[{voice_idx}:a]volume=1.0,asplit=2[av1][av2];"
-            f"[{bg_idx}:a]volume=0.06,afade=t=out:st={max(0.0, total_dur - 2.0):.2f}:d=2.0[abg];"
-            f"[abg][av1]sidechaincompress=threshold=0.035:ratio=4.0:attack=60:release=350[ducked];"
-            f"[av2][ducked]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
-        )
-        audio_map = "[aout]"
-    else:
-        a_filter = ""
-        audio_map = f"{voice_idx}:a"
-
-    cmd = [
-        ffmpeg, "-y", "-threads", "0", *input_args, *extra,
-        "-filter_complex", v_filter + a_filter,
-        "-map", "[vout]", "-map", audio_map,
-        *get_video_encode_args(), "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "192k",
-        "-t", f"{total_dur:.2f}", "-movflags", "+faststart", out_video
-    ]
-    subprocess.run(cmd, check=True, timeout=240, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return out_video
 
 
 def publish_wealth_reel_to_youtube(video_path: str, headline: str, caption: str) -> dict:

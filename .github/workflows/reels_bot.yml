@@ -187,15 +187,6 @@ jobs:
           VOICE_RATE: "+5%"
           SENTENCE_GAP_MS: "650"
         run: |
-          FORCE="${{ github.event.inputs.force }}"
-          YOUTUBE="${{ github.event.inputs.youtube }}"
-          ARGS="--once"
-          if [ "$FORCE" = "true" ]; then
-            ARGS="$ARGS --force"
-          fi
-          if [ "$YOUTUBE" = "true" ]; then
-            ARGS="$ARGS --youtube"
-          fi
           echo "📺 Executing 2-Hour Tamil Breaking News Bulletin (Hyperframes)..."
           python3 news_bulletin_pipeline.py --max-stories 3
 
@@ -226,7 +217,7 @@ jobs:
           rm -rf generated/* || true
 
           git checkout -- news_hyperframes/index.html news_hyperframes/reel_data.js 2>/dev/null || true
-          git add seen_articles.json reels_history.json mac_heartbeat.json evergreen_state.json rejected_articles.json news_seen_topics.json fb_block_state.json replied_comments.json long_form_state.json analytics_state.json pending_uploads.json youtube_quota_state.json 2>/dev/null || true
+          git add seen_articles.json reels_history.json mac_heartbeat.json rejected_articles.json news_seen_topics.json fb_block_state.json replied_comments.json long_form_state.json analytics_state.json pending_uploads.json youtube_quota_state.json 2>/dev/null || true
 
           if git diff --staged --quiet; then
             echo "No state changes to commit."

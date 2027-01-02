@@ -42,7 +42,7 @@ def _fetch_youtube_trending_christian_topics(max_results: int = 8) -> list[str]:
         if not token:
             return []
         published_after = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        q = "Christmas Jesus OR Bible promise OR Christian prayer" if datetime.now().month == 12 else "Jesus OR Bible verse OR Christian prayer"
+        q = "Jesus OR Bible verse OR Christian prayer"
         resp = requests.get(
             "https://www.googleapis.com/youtube/v3/search",
             params={
@@ -135,9 +135,6 @@ def _fetch_youtube_trending_hashtags(channel: str = "christian") -> list[str]:
         if channel == "news":
             q = "Tamil breaking news OR Sri Lanka Tamil news"
             lang = "ta"
-        elif datetime.now().month == 12:
-            q = "Christmas Jesus prayer OR Bible verse"
-            lang = "en"
         else:
             q = "Jesus Bible verse OR Christian prayer"
             lang = "en"
@@ -201,11 +198,6 @@ def get_trending_hashtags(channel: str = "christian", limit: int = 4) -> list[st
             norm = _normalize_hashtag(topic)
             if norm and norm not in tags:
                 tags.append(norm)
-
-    if channel == "christian" and datetime.now().month == 12:
-        for seasonal in ("#Christmas", "#JesusIsBorn", "#Advent"):
-            if seasonal not in tags:
-                tags.insert(0, seasonal)
 
     _HASHTAG_CACHE[channel] = (now, tags)
     return tags[:limit]

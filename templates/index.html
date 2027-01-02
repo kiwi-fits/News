@@ -911,13 +911,9 @@
     <div class="quick-actions-bar">
         <span class="quick-actions-label">Quick Actions</span>
         <div class="quick-actions-group">
-            <button class="ios-btn ios-btn-primary" onclick="generateAutoReel()" title="Generate & Post Next Breaking News Reel">
+            <button class="ios-btn ios-btn-primary" onclick="generateAutoReel()" title="Generate & Post 2-Hour Hyperframes Tamil News Bulletin">
                 <svg class="sf-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                <span>Post Breaking Reel</span>
-            </button>
-            <button class="ios-btn ios-btn-teal" onclick="triggerEvergreenReel()" id="btnEvergreen" title="Create an engaging History, Science, GK, or Story Reel">
-                <svg class="sf-icon" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
-                <span>Post Evergreen</span>
+                <span>Post 2h Bulletin</span>
             </button>
             <button class="ios-btn ios-btn-indigo" onclick="triggerLongFormVideo('news', 'btnNewsLongForm')" id="btnNewsLongForm" title="Generate & Post 16:9 Daily News Roundup to Facebook & YouTube">
                 <svg class="sf-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"></rect><polygon points="10 9 16 12 10 15 10 9"></polygon></svg>
@@ -1881,11 +1877,13 @@
                 });
                 const data = await res.json();
 
-                if (data.success && data.reel) {
-                    showToast('🎉 Reel created and published to Facebook!', '#059669');
+                if (data.success && (data.reel || data.fb || data.yt || data.video_path)) {
+                    showToast('🎉 Bulletin Reel created and published!', '#059669');
                     loadNewsStream();
                             loadAllStatus();
                     switchTab('posted');
+                } else if (data.skipped) {
+                    showToast('No fresh unseen Tamil breaking news right now.', '#d97706');
                 } else {
                     showToast('Error: ' + (data.error || 'Pipeline failed'), '#dc2626');
                 }
@@ -1922,31 +1920,6 @@
                 return;
             }
             runPipeline({ title, summary, category, image_url: imageUrl }, 'spinnerCustom', 'btnCustomReel');
-        }
-
-        async function triggerEvergreenReel() {
-            const btn = document.getElementById('btnEvergreen');
-            if (btn) btn.disabled = true;
-            showToast("Generating Evergreen Reel (History/GK/Story)...", "#0284c7");
-            try {
-                const res = await fetch('/api/evergreen/generate', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ auto_publish: true })
-                });
-                const data = await res.json();
-                if (data.success) {
-                    showToast("🎉 Evergreen Reel published to Facebook!", "#059669");
-                    loadNewsStream();
-                    syncScheduler();
-                } else {
-                    showToast("Failed: " + (data.error || "Unknown error"), "#dc2626");
-                }
-            } catch (e) {
-                showToast("Error generating evergreen reel: " + e.message, "#dc2626");
-            } finally {
-                if (btn) btn.disabled = false;
-            }
         }
 
         // Stop Local Server

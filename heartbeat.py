@@ -15,7 +15,6 @@ STATE_FILES = [
     "mac_heartbeat.json",
     "seen_articles.json",
     "reels_history.json",
-    "evergreen_state.json",
     "rejected_articles.json",
     "news_seen_topics.json",
     "fb_block_state.json",

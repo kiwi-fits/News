@@ -6,8 +6,8 @@ import html
 import time
 import requests
 from urllib.parse import urljoin, urlparse, parse_qs
-from PIL import Image, ImageFilter, ImageEnhance, ImageDraw
-from config import OUTPUT_DIR, VIDEO_WIDTH, VIDEO_HEIGHT
+from PIL import Image, ImageFilter
+from config import OUTPUT_DIR
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -269,64 +269,3 @@ def download_authentic_image(image_url, filename_prefix="news_photo"):
     except Exception as e:
         print(f"Notice: Image download error ({image_url}): {e}")
     return None
-
-def download_authentic_video(video_url, filename_prefix="news_video"):
-    """Downloads genuine news video clip (capped at 50MB) and saves as .mp4."""
-    if not video_url:
-        return None
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-    out_path = os.path.join(OUTPUT_DIR, f"{filename_prefix}_{time.time_ns()}.mp4")
-    try:
-        with _session.get(video_url, stream=True, timeout=30) as resp:
-            if resp.status_code == 200:
-                bytes_written = 0
-                with open(out_path, "wb") as f:
-                    for chunk in resp.iter_content(chunk_size=65536):
-                        if chunk:
-                            f.write(chunk)
-                            bytes_written += len(chunk)
-                            if bytes_written > 50 * 1024 * 1024:
-                                print("⚠️ Video exceeds 50MB. Skipping.")
-                                if os.path.exists(out_path):
-                                    os.remove(out_path)
-                                return None
-                if os.path.exists(out_path) and os.path.getsize(out_path) > 10000:
-                    return out_path
-    except Exception as e:
-        print(f"Notice: Video download error ({video_url}): {e}")
-    return None
-
-def create_ambient_vertical_canvas(source_image_path, output_path):
-    """
-    Transforms any standard news photo into a full 1080x1920 (9:16 vertical)
-    broadcast canvas with dual-layer framing:
-    - Ambient blurred + dimmed background
-    - Crisp focused center visual with subtle edge glow
-    Note: Watermark cleaning is already done in download_authentic_image().
-    """
-    with Image.open(source_image_path) as raw:
-        raw = raw.convert("RGB")
-
-        # 1. Background: Resize to fill 1080x1920, heavy blur, dimmed by 35%
-        bg = raw.resize((VIDEO_WIDTH, VIDEO_HEIGHT), Image.Resampling.LANCZOS)
-        bg = bg.filter(ImageFilter.GaussianBlur(radius=28))
-        enhancer = ImageEnhance.Brightness(bg)
-        bg = enhancer.enhance(0.50)
-
-        # 2. Foreground: Center visual scaled to 1080 width
-        fg_w = VIDEO_WIDTH
-        scale_ratio = fg_w / raw.width
-        fg_h = int(raw.height * scale_ratio)
-        fg = raw.resize((fg_w, fg_h), Image.Resampling.LANCZOS)
-
-        # Center vertically around Y = 460
-        fg_y = 460
-        bg.paste(fg, (0, fg_y))
-
-        # Thin clean edge dividers
-        draw = ImageDraw.Draw(bg)
-        draw.line([(0, fg_y), (VIDEO_WIDTH, fg_y)], fill=(255, 255, 255, 45), width=1)
-        draw.line([(0, fg_y + fg_h), (VIDEO_WIDTH, fg_y + fg_h)], fill=(255, 255, 255, 45), width=1)
-
-        bg.save(output_path, "JPEG", quality=95)
-        return output_path
