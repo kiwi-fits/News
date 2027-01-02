@@ -1,5 +1,25 @@
 [
   {
+    "timestamp": "2027-01-02 07:02:57",
+    "pillar": "ai_tools",
+    "headline": "Three Free AI Prompts Saving Five Hours",
+    "voice": "en-US-BrianMultilingualNeural",
+    "heroes": [
+      "Lightning",
+      "Light bulb",
+      "Brain",
+      "Puzzle piece",
+      "Direct hit",
+      "Telescope",
+      "Airplane",
+      "Gem stone"
+    ],
+    "fb_video_id": "1165193166318303",
+    "fb_reel_url": "https://www.facebook.com/reel/1165193166318303/",
+    "youtube_video_id": "K3uoeoT8iZQ",
+    "youtube_url": "https://youtube.com/shorts/K3uoeoT8iZQ"
+  },
+  {
     "timestamp": "2027-01-02 04:03:38",
     "pillar": "money_habits",
     "headline": "Stop budgeting and use these AI prompts",
@@ -540,25 +560,6 @@
     ],
     "fb_video_id": "1719582249913946",
     "fb_reel_url": "https://www.facebook.com/reel/1719582249913946/",
-    "youtube_video_id": null,
-    "youtube_url": null
-  },
-  {
-    "timestamp": "2026-12-27 17:02:33",
-    "pillar": "money_habits",
-    "headline": "GTA VI graphics took years, your budget shouldn't",
-    "voice": "en-US-AvaMultilingualNeural",
-    "heroes": [
-      "Books",
-      "Robot",
-      "Battery",
-      "Bank",
-      "Crown",
-      "Shield",
-      "Light bulb"
-    ],
-    "fb_video_id": "2393122161464618",
-    "fb_reel_url": "https://www.facebook.com/reel/2393122161464618/",
     "youtube_video_id": null,
     "youtube_url": null
   }
